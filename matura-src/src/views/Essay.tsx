@@ -19,6 +19,7 @@ import { go, goBack } from '../ui/router';
 import { CriteriaForm, criteriaComplete, criteriaSum, WordCounter } from './sessionParts';
 import { Focus } from './Exams';
 import { EssayGrader } from './aiParts';
+import { EMPTY_PLAN, EssayPlanForm, planToText, type EssayPlan } from './essayPlan';
 
 /** Czas zalecany: ten sam, który plan rezerwuje na wypracowanie. */
 function recommendedMinutes(t: AppTask): number {
@@ -55,9 +56,12 @@ export function EssayView({ id }: { id: string }) {
 function Editor({ s }: { s: Session }) {
   const { d, updateSession, commitNow, putEssay, saveResult, today } = useStore();
   const wide = useMedia('(min-width: 1080px)');
-  const [tab, setTab] = useState<'Temat' | 'Tekst' | 'Ocena'>('Tekst');
   const chosenId = s.essayTaskId ?? s.taskIds[0];
   const t = d.tasks.get(chosenId)!;
+  const withPlan = t.subjectId === 'pol-p';
+  const [tab, setTab] = useState<'Temat' | 'Plan' | 'Tekst' | 'Ocena'>(() => (withPlan && !(s.answers[chosenId]?.text ?? '').trim() ? 'Plan' : 'Tekst'));
+  const plan: EssayPlan = { ...EMPTY_PLAN, ...(s.answers[chosenId]?.plan ?? {}) };
+  const setPlan = (p: EssayPlan) => updateSession(sid, (x) => setAnswer(x, x.essayTaskId ?? x.taskIds[0], { plan: { ...p } }, Date.now()));
   const alts = s.taskIds.map((x) => d.tasks.get(x)).filter(Boolean) as AppTask[];
   const [text, setText] = useState(s.answers[chosenId]?.text ?? '');
   const [criteria, setCriteria] = useState<Record<string, number>>(s.answers[chosenId]?.criteria ?? {});
@@ -173,7 +177,23 @@ function Editor({ s }: { s: Session }) {
       {words === 0 ? <p className="small muted">Ocena będzie możliwa po napisaniu tekstu.</p> : null}
     </div>
   );
-  const showTab = wide ? (tab === 'Ocena' ? 'Ocena' : 'Tekst') : tab;
+  const planCol = withPlan ? (
+    <div className="stack">
+      <EssayPlanForm t={t} plan={plan} onChange={setPlan} />
+      <button
+        type="button"
+        className="btn btn-primary btn-phone-block"
+        onClick={() => {
+          if (!text.trim()) setText(planToText(plan));
+          setTab('Tekst');
+        }}
+      >
+        {text.trim() ? 'Przejdź do pisania' : 'Przenieś plan do tekstu i pisz'}
+      </button>
+    </div>
+  ) : null;
+  const showTab = wide ? (tab === 'Temat' ? 'Tekst' : tab) : tab;
+  const tabs = (withPlan ? ['Temat', 'Plan', 'Tekst', 'Ocena'] : ['Temat', 'Tekst', 'Ocena']) as ('Temat' | 'Plan' | 'Tekst' | 'Ocena')[];
 
   return (
     <div className="focus">
@@ -192,7 +212,7 @@ function Editor({ s }: { s: Session }) {
           <MoreMenu items={[{ label: s.timerOn !== false ? 'Wyłącz stoper' : 'Włącz stoper', run: () => updateSession(sid, (x) => ({ ...x, timerOn: x.timerOn === false, updatedAt: Date.now() })) }]} />
         </div>
         <div className="tabs-phone" style={{ padding: '0 12px 8px' }}>
-          <Segmented full label="Widok" options={['Temat', 'Tekst', 'Ocena'] as const} value={tab} onChange={setTab} />
+          <Segmented full label="Widok" options={tabs} value={tab} onChange={setTab} />
         </div>
       </header>
       <div className="focus-body">
@@ -200,13 +220,11 @@ function Editor({ s }: { s: Session }) {
           <div className="essay-grid">
             {topicCol}
             <div className="stack">
-              <div className="row">
-                <button type="button" className="btn btn-secondary" onClick={() => setTab(showTab === 'Ocena' ? 'Tekst' : 'Ocena')}>
-                  {showTab === 'Ocena' ? 'Wróć do tekstu' : 'Oceń tekst'}
-                </button>
-              </div>
+              <Segmented label="Widok" options={tabs.filter((x) => x !== 'Temat')} value={showTab} onChange={setTab} />
               {showTab === 'Ocena' ? (
                 gradeCol
+              ) : showTab === 'Plan' ? (
+                planCol
               ) : (
                 <>
                   {textCol}
@@ -219,6 +237,8 @@ function Editor({ s }: { s: Session }) {
           </div>
         ) : showTab === 'Temat' ? (
           topicCol
+        ) : showTab === 'Plan' ? (
+          planCol
         ) : showTab === 'Ocena' ? (
           gradeCol
         ) : (

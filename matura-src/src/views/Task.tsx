@@ -10,6 +10,11 @@ import { taskRef } from '../logic/planner';
 import { fmtClock } from '../logic/format';
 import { AnswerCard, checkMessage, SelfGrade } from '../ui/AnswerCard';
 import { AudioPlayer } from '../ui/AudioPlayer';
+import { Transcript, TtsPlayer, useTranscript } from '../ui/TtsPlayer';
+import { NoteButtons } from './Notes';
+import { MathText } from '../ui/MathText';
+import { TIPS } from '../data/wskazowki';
+import { generatorsFor } from '../logic/variants';
 import { ContextSheet, TaskSheet } from '../ui/TaskImage';
 import { FormulasButton } from '../ui/Formulas';
 import { displayNr } from '../logic/cke';
@@ -93,6 +98,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
   const edit = usePlanEdit();
   const wide = useMedia('(min-width: 1080px)');
   const exam = t.examId ? d.examById.get(t.examId) : undefined;
+  const transcript = useTranscript(t.audio ? t.examId ?? undefined : undefined, t.nr);
   const ref = taskRef(t.id);
   const todayItem = d.todayPlan?.items.find((i) => i.ref === ref) ?? null;
   const prevToday = d.active.results.filter((r) => r.task === t.id && r.d === today).slice(-1)[0];
@@ -210,6 +216,8 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
   });
 
   const msg = t.answer && checked ? checkMessage(t.answer, choice) : null;
+  const pts = t.auto && t.answer ? scoreClosed(t.answer, choice, t.maxPoints).points : self ?? 0;
+  const wrong = checked && pts < t.maxPoints;
   const over = sw.ms > t.minutes * 60_000;
 
   const primary = done ? (
@@ -237,7 +245,8 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
     },
   ];
 
-  const audioSrc = t.audio && exam ? `cke/${exam.audio ?? `${exam.id}.mp3`}` : null;
+  const noteTitle = `${sub.name}: ${t.label}`;
+  const audioSrc = t.audio && exam?.audio ? `cke/${exam.audio}` : null;
 
   return (
     <div className="focus">
@@ -246,13 +255,26 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
           <button type="button" className="btn btn-icon" aria-label="Zamknij" title="Zamknij" onClick={goBack}>
             <Icon name="zamknij" />
           </button>
-          <span className="where tnum">{where}</span>
+          <SubjectTag id={t.subjectId} />
+          <span className="where tnum">
+            {pos >= 0 ? `Zadanie ${pos + 1} z ${flow!.refs.length}` : where}
+            <span className="where-sub only-desk-inline"> {t.label}</span>
+          </span>
           <span className="only-desk"><FormulasButton subject={t.subjectId} /></span>
           <TimerBadge ms={sw.ms} paused={sw.paused} over={over} onClick={sw.toggle} />
+          <span className="only-desk-inline">
+            <NoteButtons noteKey={`zadanie:${t.id}`} title={noteTitle} />
+          </span>
           <MoreMenu items={menu} />
         </div>
+        {pos >= 0 ? (
+          <div className="focus-progress" aria-hidden="true">
+            <i style={{ width: `${Math.round(((pos + (done ? 1 : 0)) / flow!.refs.length) * 100)}%` }} />
+          </div>
+        ) : null}
       </header>
       <div className="focus-body">
+        {t.audio && !audioSrc && transcript ? <TtsPlayer lines={transcript} label={`Nagranie do zadania ${displayNr(t.nr)}`} exam={false} /> : null}
         {audioSrc ? <AudioPlayer src={audioSrc} start={t.audio!.start} end={t.audio!.end} label={`Nagranie do zadania ${displayNr(t.nr)}`} exam={false} plays={plays} onPlayCounted={() => setPlays((p) => p + 1)} /> : null}
         <div className="solve">
           <div className="stack">
@@ -262,6 +284,8 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
                 {t.label}, {typeText(t)}
               </span>
               <FormulasButton subject={t.subjectId} />
+              <span className="grow" />
+              <NoteButtons noteKey={`zadanie:${t.id}`} title={noteTitle} />
             </div>
             {t.context && wide ? <ContextSheet task={t} collapsible={false} /> : <TaskSheet task={t} level={sub.level} showContext={false} />}
             {t.context && !wide ? <ContextSheet task={t} collapsible /> : null}
@@ -287,6 +311,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
                   ) : null}
                 </div>
                 {checked ? <WhyCorrect t={t} choice={choice} /> : null}
+                {checked && transcript ? <Transcript lines={transcript} /> : null}
                 {checked ? (
                   <button type="button" className="btn btn-secondary" onClick={() => setRevealed((r) => !r)}>
                     {revealed ? 'Ukryj rozwiązanie' : 'Pokaż rozwiązanie'}
@@ -378,6 +403,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
             {!t.auto || checked ? <Explain key={t.id} t={t} /> : null}
             {checked || revealed ? <OfflineExplain key={`oe-${t.id}`} t={t} /> : null}
             <CardsFromTask t={t} />
+            {done && wrong ? <FixCard t={t} /> : null}
             {done ? (
               <div className="row">
                 <button type="button" className="btn btn-secondary" onClick={again}>
@@ -397,5 +423,40 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
       </div>
       {swap && todayItem ? <SwapSheet date={today} item={todayItem} onClose={() => setSwap(false)} /> : null}
     </div>
+  );
+}
+
+/** Po błędzie z matematyki: typowy błąd w temacie i poprawka na wariantach „do skutku”. */
+function FixCard({ t }: { t: AppTask }) {
+  if (t.subjectId !== 'mat-p' && t.subjectId !== 'mat-r') return null;
+  const topic = t.topics.find((x) => generatorsFor(t.subjectId as 'mat-p' | 'mat-r', x).length) ?? null;
+  const tips = t.topics.flatMap((x) => TIPS[x]?.bledy ?? []).slice(0, 2);
+  if (!topic && !tips.length) return null;
+  return (
+    <section className="card stack-2 fix-card">
+      <b>Popraw to od razu</b>
+      {tips.length ? (
+        <>
+          <span className="small muted">W tym typie zadań najczęściej myli się tu:</span>
+          <ul className="small" style={{ margin: 0, paddingLeft: '1.25rem' }}>
+            {tips.map((x) => (
+              <li key={x}>
+                <MathText text={x} />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {topic ? (
+        <div>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => go({ name: 'cwiczenie', subject: t.subjectId as 'mat-p' | 'mat-r', topic, goal: true })}>
+            Rozwiąż podobne aż do skutku
+          </button>
+          <span className="hint" style={{ display: 'block', marginTop: 4 }}>
+            To samo zadanie z innymi liczbami, aż rozwiążesz 2 razy z rzędu bez podpowiedzi.
+          </span>
+        </div>
+      ) : null}
+    </section>
   );
 }

@@ -12,6 +12,18 @@
 //   blokuje tylko ten przedmiot; arkusz za długi na jeden dzień jest dzielony
 //   na części (polski: arkusz 1 i arkusz 2);
 // - ręczne zmiany (nadpisania dnia) są stosowane przy każdym przeliczeniu.
+//
+// Wersja 6 (na podstawie badań nad uczeniem się):
+// - wspólne fazy dla wszystkich przedmiotów: do 1 marca nowe działy, od 1 marca
+//   arkusze i zadania mieszane (interleaving), ostatnie 2 tygodnie przed pierwszym
+//   egzaminem powtórki i arkusze na czas (Rohrer i Taylor 2007, Dunlosky i in. 2013);
+// - arkusz próbny raz w tygodniu, w ostatnich tygodniach co 3–4 dni;
+// - jeden lżejszy dzień w tygodniu: połowa czasu, tylko powtórki i fiszki
+//   (odpoczynek i zapas chronią przed wypaleniem);
+// - zadania zaplanowane w ostatnich dniach i niezrobione wracają najpierw;
+// - odstępy powtórek 1, 3, 7, 14, 30 dni (Cepeda i in. 2008: dłuższe odstępy
+//   przy odległym egzaminie), a w ostatnich 2 tygodniach wraca każde zadanie,
+//   które kiedyś poszło słabo (przegląd błędów).
 
 import { SUBJECTS, type DayOverride, type DayPlan, type Lesson, type PlanItem, type SubjectDef, type SubjectId } from '../model';
 import { addDays, dateRange, diffDays, weekStart, weekday } from './dates';
@@ -29,13 +41,28 @@ const ESSAY_EVERY = 10;
 
 export type Phase = 'nowe tematy' | 'powtórka' | 'arkusze' | 'przegląd' | 'po egzaminie';
 
-export function phaseFor(examDate: string, date: string): Phase {
+/** Granice faz liczone od pierwszego egzaminu: 1 marca i 14 dni przed egzaminem. */
+export function phaseSplit(firstExam: string): { mixed: string; final: string } {
+  const final = addDays(firstExam, -14);
+  const march = `${firstExam.slice(0, 4)}-03-01`;
+  return { mixed: march < final ? march : final, final };
+}
+
+export function phaseFor(examDate: string, date: string, firstExam: string = examDate): Phase {
   if (date >= examDate) return 'po egzaminie';
   const left = diffDays(examDate, date);
   if (left === 1) return 'przegląd';
-  if (left <= 21) return 'arkusze';
-  if (left <= 70) return 'powtórka';
+  const { mixed, final } = phaseSplit(firstExam);
+  if (date >= final) return 'arkusze';
+  if (date >= mixed) return 'powtórka';
   return 'nowe tematy';
+}
+
+/** Lżejszy dzień tygodnia: niedziela, a gdy w niedzielę nie ma nauki, sobota. */
+export function lightWeekday(dayMinutes: number[]): number | null {
+  if ((dayMinutes[0] ?? 0) > 0) return 0;
+  if ((dayMinutes[6] ?? 0) > 0) return 6;
+  return null;
 }
 
 export interface PlanTask {
@@ -84,6 +111,12 @@ export interface PlannerInput {
   lastStudied?: Partial<Record<SubjectId, string>>;
   /** Liczba fiszek do powtórki danego dnia (pozycja „Fiszki”, 5–10 min). */
   cardsDue?: (date: string) => number;
+  /** Zadania zaplanowane w ostatnich dniach i niezrobione (wracają najpierw). */
+  missed?: { id: string; date: string }[];
+  /** Zadania, które kiedyś poszły słabo (poniżej 70%): przegląd błędów w ostatnich 2 tygodniach. */
+  everWrong?: Set<string>;
+  /** Wyłącza lżejszy dzień (testy starszych zasad). */
+  noLightDay?: boolean;
 }
 
 export interface PlanResult {
@@ -113,6 +146,10 @@ export function buildPlan(input: PlannerInput): PlanResult {
   const lastExam = subjects.map((s) => s.examDate).sort().slice(-1)[0];
   if (!subjects.length) return { days: [], skipped: [] };
   const until = input.until ?? lastExam;
+  const firstExam = subjects.map((s) => s.examDate).sort()[0];
+  const lightWd = input.noLightDay ? null : lightWeekday(input.dayMinutes);
+  const missedLeft = new Map((input.missed ?? []).map((m) => [m.id, m.date]));
+  const finalReviewed = new Set<string>();
 
   const sim = new Map<string, SimTask>();
   for (const t of input.tasks) {
@@ -161,7 +198,9 @@ export function buildPlan(input: PlannerInput): PlanResult {
 
   for (const date of dateRange(input.today, until)) {
     const wd = weekday(date);
-    const available = Math.max(0, input.dayMinutes[wd] ?? 0);
+    const light = lightWd === wd;
+    const fullMinutes = Math.max(0, input.dayMinutes[wd] ?? 0);
+    const available = light ? Math.round(fullMinutes / 2) : fullMinutes;
     const day: DayPlan = { date, weekday: wd, available, used: 0, items: [], notes: [] };
     const ov = input.overrides[date];
     daySnap = new Map();
@@ -222,7 +261,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
     const nCards = input.cardsDue?.(date) ?? 0;
     if (nCards > 0 && available > 0) push(item({ ref: `f:${date}`, kind: 'fiszki', minutes: cardsMinutes(nCards), reason: `Fiszki do powtórki: ${nCards}.` }));
 
-    const phase = new Map<SubjectId, Phase>(subjects.map((s) => [s.id, phaseFor(s.examDate, date)]));
+    const phase = new Map<SubjectId, Phase>(subjects.map((s) => [s.id, phaseFor(s.examDate, date, firstExam)]));
     const examToday = subjects.filter((s) => s.examDate === date);
     for (const s of examToday) day.notes.push(`Egzamin: ${s.name.toLowerCase()}.`);
 
@@ -231,6 +270,8 @@ export function buildPlan(input: PlannerInput): PlanResult {
       if (phase.get(s.id) !== 'przegląd') continue;
       push(item({ ref: `p:${s.id}:${date}`, kind: 'przegląd', subjectId: s.id, minutes: Math.min(30, Math.max(15, free())), reason: 'Dzień przed egzaminem: przegląd błędów, bez nowych zadań.' }));
     }
+
+    if (light && available > 0 && !examToday.length) day.notes.push('Lżejszy dzień: połowa czasu, tylko powtórki, zaległe zadania i fiszki.');
 
     if (examToday.length) {
       finalizeDay();
@@ -245,7 +286,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
     const busy = new Set<SubjectId>(day.items.filter((i) => i.kind === 'arkusz' || i.kind === 'diagnoza').map((i) => i.subjectId!) as SubjectId[]);
 
     // Diagnoza: jedna dziennie, od przedmiotu o największej ważności.
-    if (available > 0 && !day.items.some((i) => i.kind === 'diagnoza')) {
+    if (available > 0 && !light && !day.items.some((i) => i.kind === 'diagnoza')) {
       const pend = active
         .filter((s) => !diagnosed.has(s.id) && input.diagnosisMinutes[s.id] != null)
         .sort((a, b) => b.priority - a.priority)[0];
@@ -259,7 +300,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
     }
 
     // Arkusz próbny.
-    if (available > 0 && !day.items.some((i) => i.kind === 'arkusz' || i.kind === 'diagnoza')) {
+    if (available > 0 && !light && !day.items.some((i) => i.kind === 'arkusz' || i.kind === 'diagnoza')) {
       let placed: PlanItem | null = null;
       if (pendingPart && !['powtórka', 'arkusze'].includes(phase.get(pendingPart.subjectId) ?? '')) pendingPart = null;
       if (pendingPart) {
@@ -286,8 +327,9 @@ export function buildPlan(input: PlannerInput): PlanResult {
           for (let i = 0; i < 7; i++) {
             const d = addDays(ws, i);
             if (d < input.today) continue;
-            // dzień z korepetycjami ma mniej siły na arkusz: przy remisie wygrywa inny dzień
-            const m = (input.dayMinutes[weekday(d)] ?? 0) - 0.5 * input.lessons.filter((l) => l.weekday === weekday(d)).length;
+            // dzień z korepetycjami ma mniej siły na arkusz: przy remisie wygrywa inny dzień;
+            // lżejszy dzień nie dostaje arkusza
+            const m = weekday(d) === lightWd ? -1 : (input.dayMinutes[weekday(d)] ?? 0) - 0.5 * input.lessons.filter((l) => l.weekday === weekday(d)).length;
             if (m > bestMin) {
               best = d;
               bestMin = m;
@@ -298,7 +340,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
         const cands = active
           .filter((s) => {
             const p = phase.get(s.id);
-            if (p === 'arkusze') return !lastMockDate || diffDays(date, lastMockDate) >= 2;
+            if (p === 'arkusze') return !lastMockDate || diffDays(date, lastMockDate) >= 3;
             if (p === 'powtórka') return mockDayOfWeek.get(ws) === date;
             return false;
           })
@@ -343,7 +385,9 @@ export function buildPlan(input: PlannerInput): PlanResult {
         const gap = last ? Math.max(0, diffDays(date, last)) : 7;
         // przedmiot z korepetycjami tego dnia: mniejsza waga (zajęcia są już nauką)
         const p = lessonSubj.has(s.id) ? s.priority * LESSON_WEIGHT : s.priority;
-        return { s: { ...s, priority: p }, score: p * (1 + gap) };
+        // zaległe zadania z przedmiotu: przedmiot idzie przed inne
+        const behind = (bySubject.get(s.id) ?? []).some((st) => missedLeft.has(st.task.id));
+        return { s: { ...s, priority: p }, score: p * (1 + gap) * (behind ? 3 : 1) };
       })
       .sort((a, b) => b.score - a.score || b.s.priority - a.s.priority)
       .slice(0, slots)
@@ -369,8 +413,26 @@ export function buildPlan(input: PlannerInput): PlanResult {
       };
       const ph = phase.get(s.id)!;
 
+      // 0. Zaległe zadania z ostatnich dni: najpierw.
+      for (const st of pool) {
+        const from = missedLeft.get(st.task.id);
+        if (!from || !fits(st.task.minutes)) continue;
+        if (place(st, st.srs.status === 'do powtórki' ? 'powtórka' : 'zadanie', `Zaległe z ${from.slice(8, 10)}.${from.slice(5, 7)}: nadrabiasz najpierw.`)) missedLeft.delete(st.task.id);
+      }
+
+      // 0b. Ostatnie 2 tygodnie: przegląd błędów (każde zadanie, które kiedyś poszło słabo, raz).
+      if (ph === 'arkusze' && input.everWrong?.size) {
+        const wrong = pool
+          .filter((st) => !st.task.essay && input.everWrong!.has(st.task.id) && !finalReviewed.has(st.task.id) && gapOk(st, date) && !has(taskRef(st.task.id)))
+          .sort((a, b) => (a.srs.lastPct ?? 0) - (b.srs.lastPct ?? 0));
+        for (const st of wrong) {
+          if (!fits(st.task.minutes)) continue;
+          if (place(st, 'powtórka', 'Przegląd błędów przed maturą: to zadanie kiedyś poszło słabo.')) finalReviewed.add(st.task.id);
+        }
+      }
+
       // 1. Wypracowanie co ESSAY_EVERY dni (polski i angielski).
-      if (s.family !== 'matematyka') {
+      if (s.family !== 'matematyka' && !light) {
         const last = lastEssay[s.id];
         if (!last || diffDays(date, last) >= ESSAY_EVERY) {
           const essay = pool
@@ -400,7 +462,8 @@ export function buildPlan(input: PlannerInput): PlanResult {
         place(st, 'powtórka', `Powtórka zadania, ostatni wynik ${st.srs.lastPct ?? 0}%.`);
       }
 
-      // 3. Zadania według priorytetu tematów.
+      // 3. Zadania według priorytetu tematów (w lżejszy dzień bez nowych zadań).
+      if (light) continue;
       const prio = input.priorities[s.id] ?? {};
       const topicOrder = Object.keys(prio)
         .map((topicId) => {
@@ -521,5 +584,7 @@ export function suggestTasks(
 }
 
 export function subjectsWithPhase(date: string, enabled: Record<SubjectId, boolean>): { s: SubjectDef; phase: Phase }[] {
-  return SUBJECTS.filter((s) => enabled[s.id]).map((s) => ({ s, phase: phaseFor(s.examDate, date) }));
+  const list = SUBJECTS.filter((s) => enabled[s.id]);
+  const first = list.map((s) => s.examDate).sort()[0];
+  return list.map((s) => ({ s, phase: phaseFor(s.examDate, date, first) }));
 }

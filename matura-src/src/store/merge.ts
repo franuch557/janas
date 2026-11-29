@@ -1,7 +1,7 @@
 // Podział stanu na dokumenty bazy i scalanie danych z dwóch urządzeń.
 // Zdarzenia łączę po id; stan, sesje i wypracowania według updatedAt.
 
-import type { AppEvent, DayOverride, Essay, Explanation, Flashcard, LocalData, MemoryNote, OralNote, Session, Stan, UserTask, WeeklyNote } from '../model';
+import type { AppEvent, DayOverride, Essay, Explanation, Flashcard, LocalData, MemoryNote, OralNote, Session, Stan, UserNote, UserTask, WeeklyNote } from '../model';
 import { mergeNotes } from '../logic/memory';
 import { mergeCards } from '../logic/flashcards';
 import { trimToBytes } from '../logic/ai';
@@ -64,6 +64,7 @@ export function toDocs(data: LocalData, today: string): Docs {
     }
   }
   if (Object.keys(data.reports).length) docs.raporty = { typ: 'raporty', items: Object.values(data.reports).sort((a, b) => a.week.localeCompare(b.week)).slice(-60) };
+  if (Object.keys(data.notes ?? {}).length) docs.notatki = { typ: 'notatki', items: trimToBytes(Object.values(data.notes), 200_000, (l) => ({ typ: 'notatki', items: l })) };
   if (Object.keys(data.oral).length) docs.ustny = { typ: 'ustny', items: trimToBytes(Object.values(data.oral), 200_000, (l) => ({ typ: 'ustny', items: l })) };
   return docs;
 }
@@ -96,11 +97,13 @@ export function fromDocs(docs: Docs, today: string): Partial<LocalData> {
   const cards: Flashcard[] = [];
   const reports: Record<string, WeeklyNote> = {};
   const oral: Record<string, OralNote> = {};
+  const notes: Record<string, UserNote> = {};
   for (const [id, body] of Object.entries(docs)) {
     if (id.startsWith('wyjasnienia-') && Array.isArray(body.items)) for (const e of body.items as Explanation[]) if (e?.taskId) explanations[e.taskId] = e;
     if (id === 'pamiec' && Array.isArray(body.notes)) memory.push(...(body.notes as MemoryNote[]));
     if (id.startsWith('fiszki') && Array.isArray(body.cards)) cards.push(...(body.cards as Flashcard[]));
     if (id === 'raporty' && Array.isArray(body.items)) for (const r of body.items as WeeklyNote[]) if (r?.week) reports[r.week] = r;
+    if (id === 'notatki' && Array.isArray(body.items)) for (const n of body.items as UserNote[]) if (n?.key) notes[n.key] = n;
     if (id === 'ustny' && Array.isArray(body.items)) for (const o of body.items as OralNote[]) if (o?.nr) oral[o.nr] = o;
   }
   out.explanations = explanations;
@@ -108,6 +111,7 @@ export function fromDocs(docs: Docs, today: string): Partial<LocalData> {
   out.cards = cards;
   out.reports = reports;
   out.oral = oral;
+  out.notes = notes;
   return out;
 }
 
@@ -121,7 +125,7 @@ export function mergeEssays(a: Essay[], b: Essay[]): Essay[] {
 }
 
 /** Pola ustawień scalane osobno: wygrywa nowsza zmiana danego pola. */
-export const STAN_FIELDS = ['onboarded', 'startedAt', 'enabled', 'dayMinutes', 'tutoring', 'lessons', 'targets', 'reminder', 'theme', 'textSize', 'reported', 'notifiedOn', 'extraPct'] as const;
+export const STAN_FIELDS = ['onboarded', 'startedAt', 'enabled', 'dayMinutes', 'tutoring', 'lessons', 'targets', 'reminder', 'theme', 'textSize', 'reported', 'notifiedOn', 'extraPct', 'weekGoal'] as const;
 type Field = (typeof STAN_FIELDS)[number];
 
 /** JSON z posortowanymi kluczami (porównania niezależne od kolejności pól). */
@@ -201,6 +205,7 @@ export function mergeStan(a: Stan, b: Stan): Stan {
     notifiedOn: out.notifiedOn ?? null,
     resetAt,
     extraPct: typeof out.extraPct === 'number' ? out.extraPct : 70,
+    weekGoal: out.weekGoal ?? null,
     fieldAt,
   };
 }
@@ -235,6 +240,7 @@ export function mergeData(local: LocalData, remote: Partial<LocalData>): LocalDa
     cards: mergeCards(local.cards, remote.cards ?? []).filter((c) => c.at >= r),
     reports: Object.fromEntries(Object.entries(newerMap(local.reports, remote.reports ?? {})).filter(([, e]) => e.at >= r)),
     oral: Object.fromEntries(Object.entries(newerMap(local.oral, remote.oral ?? {})).filter(([, e]) => e.at >= r)),
+    notes: Object.fromEntries(Object.entries(newerMap(local.notes ?? {}, remote.notes ?? {})).filter(([, e]) => e.at >= r)),
   };
 }
 

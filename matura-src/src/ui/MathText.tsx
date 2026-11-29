@@ -18,7 +18,9 @@ function inline(s: string): string {
       if (!katex && /^\$/.test(p)) return esc(p);
       if (/^\$\$[^$]+\$\$$/.test(p)) return katex!.renderToString(p.slice(2, -2), { throwOnError: false, displayMode: true });
       if (/^\$[^$\n]+\$$/.test(p)) return katex!.renderToString(p.slice(1, -1), { throwOnError: false });
-      return esc(p).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      return esc(p)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[\s(„"'\/–-])\*([^*\s][^*]*?)\*(?=[\s.,;:!?)”"'\/–-]|$)/g, '$1<em>$2</em>');
     })
     .join('');
 }

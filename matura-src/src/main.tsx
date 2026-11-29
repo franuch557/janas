@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
-import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/onest/index.css';
 import 'katex/dist/katex.min.css';
 import './styles/app.css';
 import App from './App';
@@ -12,6 +12,9 @@ import { Sync } from './store/sync';
 import { supa } from './store/supabase';
 import { Login } from './views/Login';
 import { loadData } from './store/data';
+import { registerOffline } from './logic/offline';
+
+registerOffline();
 
 // W artefakcie (window.claude) dane trzyma capability `db`; na stronie GitHub Pages (tryb `pages`)
 // konto w Supabase. Serwer deweloperski i testy działają jak dotąd, bez logowania.

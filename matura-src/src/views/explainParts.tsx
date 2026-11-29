@@ -117,7 +117,8 @@ export function WhyCorrect({ t, choice }: { t: AppTask; choice: Record<string, s
   const why = useWhy(t.id);
   const items = t.answer?.items ?? [];
   const wrong = items.filter((i) => i.correct && choice[i.id] !== i.correct);
-  const [open, setOpen] = useState(wrong.length > 0);
+  // wyjaśnienie od razu rozwinięte (można je zwinąć)
+  const [open, setOpen] = useState(true);
   if (!items.length) return null;
   const key = items.length === 1 ? items[0].correct : null;
   const title = key ? `Dlaczego odpowiedź ${key}?` : 'Dlaczego tak jest w kluczu?';

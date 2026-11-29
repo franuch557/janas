@@ -1,7 +1,10 @@
 // Raport tygodniowy na Starcie („Twój tydzień”) i historia w Postępie.
 
 import { useStore } from '../store/AppStore';
-import { reportWeekFor, weeklyPrompt, weeklyReport, type WeeklyReport } from '../logic/weekly';
+import { reportWeekFor, weakTopics, weeklyPrompt, weeklyReport, type WeeklyReport } from '../logic/weekly';
+import { weekGoalMinutes } from '../logic/milestones';
+import { weekday } from '../logic/dates';
+import { go } from '../ui/router';
 import { addDays, fmtRange } from '../logic/dates';
 import { fmtHours, zadan } from '../logic/format';
 import { AiStatus, useAi, useAiCall } from '../ui/ai';
@@ -47,6 +50,7 @@ export function WeeklyCard() {
         <span className="small muted">{fmtRange(week, addDays(week, 6))}</span>
       </div>
       <ReportBody r={r} />
+      {weekday(today) === 0 ? <NextWeek week={week} r={r} /> : null}
       {summary ? <p>{summary}</p> : null}
       {call.busy && call.text ? <p>{call.text}</p> : null}
       <AiStatus call={call} streaming />
@@ -87,5 +91,41 @@ export function ReportHistory() {
         </details>
       ))}
     </section>
+  );
+}
+
+/** Niedziela: co poprawić i jak wygląda kolejny tydzień w planie (bez Claude'a). */
+function NextWeek({ week, r }: { week: string; r: WeeklyReport }) {
+  const { d, data, today } = useStore();
+  const weak = weakTopics(d.active.results, week);
+  const goal = weekGoalMinutes(data.stan.dayMinutes, data.stan.weekGoal);
+  const min = Math.round(r.sec / 60);
+  const next = d.plan.days.filter((x) => x.date > today && x.date <= addDays(today, 7));
+  const items = next.flatMap((x) => x.items);
+  const mins = items.reduce((a, i) => a + i.minutes, 0);
+  const mocks = next.filter((x) => x.items.some((i) => i.kind === 'arkusz'));
+  const reviews = items.filter((i) => i.kind === 'powtórka').length;
+  return (
+    <div className="stack-2 next-week">
+      <h3 style={{ margin: 0 }}>Co poprawić</h3>
+      <ul className="small" style={{ margin: 0, paddingLeft: '1.25rem' }}>
+        {goal ? <li>{min >= goal ? `Cel tygodnia osiągnięty (${min} z ${goal} min).` : `Do celu tygodnia zabrakło ${goal - min} min. Spróbuj dołożyć 15 minut w 2–3 dni.`}</li> : null}
+        {weak.map((w) => (
+          <li key={`${w.subj}-${w.topic}`}>
+            {shortTopic(w.topic)}: {w.pct}% w tym tygodniu.{' '}
+            <button type="button" className="linkbtn" onClick={() => go(w.subj === 'mat-p' || w.subj === 'mat-r' ? { name: 'cwiczenie', subject: w.subj, topic: w.topic, goal: true } : { name: 'zadania', subject: w.subj, topic: w.topic })}>
+              Ćwicz
+            </button>
+          </li>
+        ))}
+        {!weak.length ? <li>Żaden temat nie spadł poniżej 70%. Tak trzymaj.</li> : null}
+      </ul>
+      <h3 style={{ margin: '8px 0 0' }}>Kolejny tydzień</h3>
+      <p className="small tnum" style={{ margin: 0 }}>
+        {items.length ? `${items.length} pozycji w planie, ok. ${String(Math.round(mins / 6) / 10).replace('.', ',')} h` : 'Plan na kolejny tydzień jest pusty.'}
+        {mocks.length ? `, arkusz: ${mocks.map((x) => new Date(x.date + 'T12:00').toLocaleDateString('pl-PL', { weekday: 'long' })).join(', ')}` : ''}
+        {reviews ? `, ${reviews} powtórek` : ''}.
+      </p>
+    </div>
   );
 }

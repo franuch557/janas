@@ -80,3 +80,14 @@ export function reportWeekFor(today: string): string | null {
 export function weeklyPrompt(r: WeeklyReport, names: (id: string) => string): string {
   return `[typ: tydzien]\nUczeń przygotowuje się do matury. Podsumuj jego tydzień w 3–4 krótkich zdaniach po polsku: co poszło dobrze, na co uważać, jedna konkretna rada na następny tydzień. Bez wymyślania danych.\n\nZadania: ${r.tasks}, czas nauki: ${Math.round(r.sec / 60)} min, wynik: ${r.pct ?? 'brak'}% (poprzedni tydzień: ${r.prevPct ?? 'brak'}%).\nLepiej: ${r.better.map((b) => `${names(b.topic)} (+${b.delta} p.p.)`).join(', ') || 'brak'}.\nGorzej: ${r.worse.map((w) => `${names(w.topic)} (${w.delta} p.p.)`).join(', ') || 'brak'}.`;
 }
+
+/** Najsłabsze tematy tygodnia (co najmniej 2 zadania, wynik poniżej 70%). */
+export function weakTopics(results: ResultEvent[], ws: string, n = 2): { subj: SubjectId; topic: string; pct: number }[] {
+  const a = byTopic(results.filter((r) => inWeek(r.d, ws) && r.max > 0));
+  return [...a.values()]
+    .filter((v) => v.n >= 2 && v.max > 0 && v.topic !== 'inne')
+    .map((v) => ({ subj: v.subj, topic: v.topic, pct: Math.round((v.pts / v.max) * 100) }))
+    .filter((v) => v.pct < 70)
+    .sort((x, y) => x.pct - y.pct)
+    .slice(0, n);
+}

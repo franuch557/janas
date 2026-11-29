@@ -9,8 +9,10 @@ import { Banner, Confirm, Segmented, Switch, TimeSelect } from '../ui/common';
 import { useSyncInfo } from '../App';
 import { Icon } from '../ui/icons';
 import { askNotifications, notificationsSupported } from './reminder';
+import { OfflineSection } from './offlineParts';
 
 export const MINUTES = [0, 15, 30, 45, 60, 90] as const;
+const WEEK_GOALS = [0, 180, 300, 420, 600] as const;
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 export function weekHours(dm: number[]): string {
@@ -100,24 +102,29 @@ export function SettingsView() {
   };
 
   return (
-    <div className="page" style={{ maxWidth: 720 }}>
+    <div className="page settings-page" style={{ maxWidth: 720 }}>
       <h1 className="ptitle">Ustawienia</h1>
-      <section className="stack">
-        <h2>Nauka</h2>
-        <div className="card flush">
+      <section className="stack set-group">
+        <h2>Przedmioty i egzaminy</h2>
+        <div className="card flush list">
           {SUBJECTS.map((x) => (
             <label className="checkrow" key={x.id}>
               <input type="checkbox" checked={s.enabled[x.id]} onChange={(e) => set((st) => ({ ...st, enabled: { ...st.enabled, [x.id]: e.target.checked } }))} />
               <span className="grow">{x.name}</span>
-              <span className="small muted">{fmtDayMonth(x.examDate)}</span>
+              <span className="small muted tnum">{fmtDayMonth(x.examDate)} 2027</span>
             </label>
           ))}
         </div>
+        <p className="set-hint">Harmonogram CKE na 2027 rok, termin główny, godz. 9:00. Plan obejmuje tylko zaznaczone przedmioty.</p>
+      </section>
+
+      <section className="stack set-group">
+        <h2>Plan i czas nauki</h2>
         <div className="card flush list">
           <Row label="Czas nauki w dni tygodnia" hint={weekHours(s.dayMinutes)}>
             <div className="stack">
               {ORDER.map((wd) => (
-                <div key={wd} className="stack-2">
+                <div key={wd} className="day-min">
                   <span className="small">{capitalize(dayName(wd))}</span>
                   <Segmented
                     full
@@ -133,27 +140,21 @@ export function SettingsView() {
               ))}
             </div>
           </Row>
-          <Row label="Daty egzaminów" hint="Harmonogram CKE na 2027 rok, termin główny, godz. 9:00.">
-            <div className="stack-2">
-              {SUBJECTS.map((x) => (
-                <div className="row-between" key={x.id}>
-                  <span>{x.name}</span>
-                  <span className="tnum muted">{fmtDayMonth(x.examDate)} 2027</span>
-                </div>
-              ))}
-            </div>
+          <Row label="Cel tygodniowy" hint={s.weekGoal ? `Własny cel: ${String(Math.round((s.weekGoal / 60) * 10) / 10).replace('.', ',')} h. Pasek jest na Starcie w karcie „Ten tydzień”.` : 'Cel to suma minut z dni tygodnia powyżej. Pasek jest na Starcie w karcie „Ten tydzień”.'}>
+            <Segmented
+              full
+              label="Cel tygodniowy"
+              options={WEEK_GOALS}
+              value={(s.weekGoal ?? 0) as (typeof WEEK_GOALS)[number]}
+              onChange={(v) => set((st) => ({ ...st, weekGoal: v || null }))}
+              render={(v) => (v ? `${v / 60} h` : 'z planu')}
+            />
           </Row>
           <div className="li static" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
             <span style={{ fontWeight: 600 }}>Korepetycje</span>
             <span className="small muted">Plan liczy je jako naukę przedmiotu: tego dnia daje z niego mniej zadań.</span>
             <LessonsEditor stan={s} set={set} />
           </div>
-        </div>
-      </section>
-
-      <section className="stack">
-        <h2>Przypomnienie</h2>
-        <div className="card flush list">
           <div className="li static" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
             <div className="switch-row">
               <span style={{ fontWeight: 600 }}>Przypominaj o nauce</span>
@@ -168,8 +169,8 @@ export function SettingsView() {
             </div>
             <span className="hint">
               {notificationsSupported()
-                ? 'Po tej godzinie, jeśli dziś nic nie zrobisz, na starcie pojawi się przypomnienie. Gdy przeglądarka pozwala, dostaniesz też powiadomienie.'
-                : 'Po tej godzinie, jeśli dziś nic nie zrobisz, na starcie pojawi się przypomnienie.'}
+                ? 'Po tej godzinie, jeśli dziś nic nie zrobisz, dostaniesz powiadomienie (gdy przeglądarka pozwala).'
+                : 'Ta przeglądarka nie pokazuje powiadomień. Postęp dnia widać na Starcie w karcie „Ten tydzień”.'}
             </span>
           </div>
           <div className="li static">
@@ -181,7 +182,7 @@ export function SettingsView() {
         </div>
       </section>
 
-      <section className="stack">
+      <section className="stack set-group">
         <h2>Wygląd</h2>
         <div className="card flush list">
           <Row label="Motyw">
@@ -193,9 +194,10 @@ export function SettingsView() {
         </div>
       </section>
 
+      <OfflineSection />
       <AccountSection />
-      <section className="stack">
-        <h2>Dane</h2>
+      <section className="stack set-group">
+        <h2>Zapis i kopie</h2>
         <div className="card flush list">
           <div className="li static">
             <span style={{ color: info.color }}>
@@ -234,7 +236,7 @@ export function SettingsView() {
         {sync.message && (sync.state === 'blad' || sync.state === 'offline') ? <Banner tone="bad" icon="chmuraBlad">{sync.message}</Banner> : null}
       </section>
 
-      <div>
+      <div className="set-danger">
         <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)}>
           Usuń wszystkie dane
         </button>

@@ -36,6 +36,11 @@ const P: Record<string, string> = {
   ogien: 'M12 21c4 0 7-2.7 7-6.6 0-3.4-2.3-5.4-4-7.4-.5 2-1.6 3-3 3.5C12 7 11 4.5 9 3c.3 3-1.7 5-3 7-1 1.5-1 2.7-1 4.4C5 18.3 8 21 12 21z',
   uchwyt: 'M8 7h8M8 12h8M8 17h8',
   dzwonek: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',
+  udostepnij: 'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
+  mikrofon: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
+  stop: 'M7 7h10v10H7z',
+  notatka: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h5',
+  zakladka: 'M6 3h12v18l-6-4-6 4z',
 };
 
 export function Icon({ name, size = 24, title }: { name: keyof typeof P | string; size?: number; title?: string }) {

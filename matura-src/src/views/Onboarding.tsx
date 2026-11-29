@@ -4,12 +4,15 @@ import { SUBJECTS, type SubjectId } from '../model';
 import { useStore } from '../store/AppStore';
 import { DIAGNOSIS_MINUTES } from '../logic/diagnosis';
 import { zadan } from '../logic/format';
-import { Progress, Segmented, Switch, SubjectTag, TimeSelect } from '../ui/common';
+import { Segmented, Switch, SubjectTag, TimeSelect } from '../ui/common';
+import { TARGET_OPTIONS } from '../logic/tiers';
+import { fmtDayMonth } from '../logic/dates';
 import { go } from '../ui/router';
 import { askNotifications, notificationsSupported } from './reminder';
 import { weekHours } from './Settings';
 
 const OPTS = [15, 30, 45, 60, 90] as const;
+const STEPS = ['Przedmioty', 'Czas nauki', 'Cel i diagnoza'];
 
 export function Onboarding() {
   const { data, updateStan, d, ready } = useStore();
@@ -36,26 +39,32 @@ export function Onboarding() {
   }
   return (
     <div className="onb">
-      <div className="stack-2">
-        <div className="row-between">
-          <span className="muted tnum">Krok {step} z 4</span>
-          {step < 4 ? (
-            <button type="button" className="btn btn-quiet" onClick={() => finish('#start')}>
-              Pomiń
-            </button>
-          ) : null}
-        </div>
-        <Progress value={step} max={4} label={`Krok ${step} z 4`} />
+      <div className="row-between onb-top">
+        <ol className="onb-steps" aria-label="Kroki">
+          {STEPS.map((n, k) => (
+            <li key={n} className={k + 1 === step ? 'on' : k + 1 < step ? 'done' : undefined} aria-current={k + 1 === step ? 'step' : undefined}>
+              <span className="onb-n tnum">{k + 1}</span>
+              <span className="onb-l">{n}</span>
+            </li>
+          ))}
+        </ol>
+        {step < 3 ? (
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => finish('#start')}>
+            Pomiń
+          </button>
+        ) : null}
       </div>
       <div className="onb-body onb-card">
         {step === 1 ? (
           <>
             <h1>Z czego zdajesz maturę?</h1>
+            <p className="muted">Plan obejmie tylko zaznaczone przedmioty. Zmienisz to później w ustawieniach.</p>
             <div className="card flush">
               {SUBJECTS.map((x) => (
                 <label className="checkrow" key={x.id}>
                   <input type="checkbox" checked={s.enabled[x.id]} onChange={(e) => updateStan((st) => ({ ...st, enabled: { ...st.enabled, [x.id]: e.target.checked } }))} />
                   <span className="grow">{x.name}</span>
+                  <span className="small muted tnum">{fmtDayMonth(x.examDate)}</span>
                 </label>
               ))}
             </div>
@@ -80,32 +89,50 @@ export function Onboarding() {
                 </div>
               </div>
             </div>
-          </>
-        ) : step === 3 ? (
-          <>
-            <h1>Kiedy ci przypominać?</h1>
-            <p className="muted">Jeśli o tej godzinie nic jeszcze nie zrobisz, aplikacja przypomni o nauce.</p>
-            <div className="field">
-              <span className="label">Godzina przypomnienia</span>
-              <TimeSelect id="onb-time" label="Godzina przypomnienia" value={s.reminder.time} onChange={(v) => updateStan((st) => ({ ...st, reminder: { ...st.reminder, time: v } }))} />
+            <div className="card flush">
+              <label className="switch-row li static">
+                <span className="grow">
+                  <span style={{ fontWeight: 600 }}>Przypominaj o nauce</span>
+                  <br />
+                  <span className="small muted">Jeśli o tej godzinie nic jeszcze nie zrobisz.</span>
+                </span>
+                <Switch
+                  checked={s.reminder.enabled}
+                  onChange={(v) => {
+                    updateStan((st) => ({ ...st, reminder: { ...st.reminder, enabled: v } }));
+                    if (v && notificationsSupported()) void askNotifications();
+                  }}
+                  label="Przypominaj o nauce"
+                />
+              </label>
+              <div className="li static">
+                <span className="grow" style={{ fontWeight: 600 }}>
+                  Godzina
+                </span>
+                <TimeSelect id="onb-time" label="Godzina przypomnienia" value={s.reminder.time} disabled={!s.reminder.enabled} onChange={(v) => updateStan((st) => ({ ...st, reminder: { ...st.reminder, time: v } }))} />
+              </div>
             </div>
-            <label className="switch-row">
-              <span style={{ fontWeight: 600 }}>Przypominaj o nauce</span>
-              <Switch checked={s.reminder.enabled} onChange={(v) => updateStan((st) => ({ ...st, reminder: { ...st.reminder, enabled: v } }))} label="Przypominaj o nauce" />
-            </label>
           </>
         ) : (
           <>
-            <h1>Zacznij od diagnozy.</h1>
-            <p>Około 30 minut na przedmiot, prawdziwe zadania CKE. Wynik ustawi plan i prognozę. Przedmioty możesz robić osobno, w różne dni.</p>
+            <h1>Jaki wynik chcesz mieć i od czego zaczynamy?</h1>
+            <p className="muted">Cel mówi planowi, na których działach się skupić. Diagnoza (około 30 minut na przedmiot, prawdziwe zadania CKE) ustawi plan i prognozę. Przedmioty możesz robić w różne dni.</p>
             <div className="stack">
               {enabled.map((x) => {
                 const sel = d.diagnosis[x.id];
+                const opts = TARGET_OPTIONS[x.id] ?? [30, 50, 70, 90];
                 return (
-                  <div className="card row-between" key={x.id}>
-                    <div className="stack-2">
+                  <div className="card onb-subj" key={x.id}>
+                    <div className="stack-2 grow">
                       <SubjectTag id={x.id} long />
-                      <span className="small muted">{sel.enough ? `${Math.max(DIAGNOSIS_MINUTES, sel.minutes)} min, ${zadan(sel.taskIds.length)}` : d.packsLoading ? 'Ładowanie zadań…' : 'Za mało zadań do diagnozy'}</span>
+                      <Segmented
+                        label={`Cel: ${x.name}`}
+                        options={[0, ...opts]}
+                        value={s.targets?.[x.id] ?? 0}
+                        onChange={(v) => updateStan((st) => ({ ...st, targets: { ...(st.targets ?? {}), [x.id]: v === 0 ? undefined : v } }))}
+                        render={(v) => (v === 0 ? 'bez celu' : `${v}%`)}
+                      />
+                      <span className="small muted">{sel.enough ? `Diagnoza: ${Math.max(DIAGNOSIS_MINUTES, sel.minutes)} min, ${zadan(sel.taskIds.length)}` : d.packsLoading ? 'Ładowanie zadań…' : 'Za mało zadań do diagnozy'}</span>
                     </div>
                     <button type="button" className="btn btn-secondary" disabled={!sel.enough} onClick={() => finish(`#diagnoza-${x.id}`)}>
                       Zacznij
@@ -131,29 +158,6 @@ export function Onboarding() {
           <button type="button" className="btn btn-primary" onClick={() => setStep(3)}>
             Dalej
           </button>
-        ) : step === 3 ? (
-          <>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => {
-                updateStan((st) => ({ ...st, reminder: { ...st.reminder, enabled: false } }));
-                setStep(4);
-              }}
-            >
-              Bez przypomnień
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (s.reminder.enabled && notificationsSupported()) void askNotifications();
-                setStep(4);
-              }}
-            >
-              Dalej
-            </button>
-          </>
         ) : (
           <>
             <button type="button" className="btn btn-quiet" onClick={() => finish('#start')}>

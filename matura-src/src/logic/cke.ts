@@ -2,8 +2,11 @@
 // Plik danych może mieć tylko część pól z kontraktu, więc każde pole jest
 // sprawdzane osobno, a zadanie bez punktacji nie trafia do katalogu.
 
+import transcriptList from '../../data/transkrypcje-lista.json';
 import type { Family, Level } from '../types';
 import { subjectFor, type SubjectId } from '../model';
+
+const TRANSCRIPTS = new Set<string>(transcriptList as string[]);
 
 export interface ClosedItem {
   id: string;
@@ -184,8 +187,9 @@ export function normalizeExams(raw: unknown): CkeExam[] {
       let mins = Math.max(2, Math.round(pace * mp));
       if (essay) mins = sub.family === 'polski' ? 90 : 30;
       const audioRaw = isObj(t.audio) ? { start: num(t.audio.start), end: num(t.audio.end) } : null;
-      // zadanie ze słuchania bez nagrania w pakiecie: pomijam (arkusz nie jest wtedy pełny)
-      if (audioRaw && !str(e.audio)) {
+      // zadanie ze słuchania bez nagrania w pakiecie: pomijam (arkusz nie jest wtedy pełny),
+      // chyba że jest transkrypcja CKE – wtedy nagranie czyta głos syntezy mowy
+      if (audioRaw && !str(e.audio) && !TRANSCRIPTS.has(`${String(e.id)}:${String(t.nr)}`)) {
         missingAudio = true;
         continue;
       }

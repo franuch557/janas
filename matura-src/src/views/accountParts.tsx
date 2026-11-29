@@ -26,7 +26,7 @@ export function AccountSection() {
     }
   };
   return (
-    <section className="stack">
+    <section className="stack set-group">
       <h2>Konto</h2>
       <div className="card stack-2">
         <p>

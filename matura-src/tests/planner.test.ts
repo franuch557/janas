@@ -54,11 +54,13 @@ function input(over: Partial<PlannerInput> = {}): PlannerInput {
 
 const taskItems = (days: ReturnType<typeof buildPlan>['days']) => days.flatMap((d) => d.items.filter((i) => i.taskId).map((i) => ({ date: d.date, id: i.taskId!, subj: i.subjectId })));
 
-describe('fazy liczone od dat egzaminów', () => {
-  it('kolejne fazy matematyki rozszerzonej (egzamin 11 maja)', () => {
-    expect(phaseFor('2027-05-11', '2027-02-28')).toBe('nowe tematy');
-    expect(phaseFor('2027-05-11', '2027-03-02')).toBe('powtórka');
-    expect(phaseFor('2027-05-11', '2027-04-20')).toBe('arkusze');
+describe('wspólne fazy od pierwszego egzaminu', () => {
+  it('kolejne fazy matematyki rozszerzonej (egzamin 11 maja, pierwszy egzamin 4 maja)', () => {
+    const first = '2027-05-04';
+    expect(phaseFor('2027-05-11', '2027-02-28', first)).toBe('nowe tematy');
+    expect(phaseFor('2027-05-11', '2027-03-01', first)).toBe('powtórka');
+    expect(phaseFor('2027-05-11', '2027-04-19', first)).toBe('powtórka');
+    expect(phaseFor('2027-05-11', '2027-04-20', first)).toBe('arkusze');
     expect(phaseFor('2027-05-11', '2027-05-10')).toBe('przegląd');
     expect(phaseFor('2027-05-11', '2027-05-11')).toBe('po egzaminie');
   });
@@ -170,7 +172,7 @@ describe('plan', () => {
   });
 
   it('arkusz nie w sobotę z korepetycjami, gdy niedziela ma tyle samo czasu', () => {
-    const { days } = buildPlan(input({ today: '2027-03-08', until: '2027-04-04' }));
+    const { days } = buildPlan(input({ today: '2027-03-08', until: '2027-04-04', noLightDay: true }));
     for (const d of days) if (d.items.some((i) => i.kind === 'arkusz') && d.weekday === 6) expect(d.items.some((i) => i.kind === 'korepetycje')).toBe(false);
   });
 
@@ -247,5 +249,36 @@ describe('ręczne zmiany planu', () => {
       expect(t.topics[0]).toBe('ciagi');
       expect(t.id).not.toBe('mat-p-ciagi-0');
     }
+  });
+});
+
+describe('plan, wersja 6', () => {
+  it('lżejszy dzień (niedziela): połowa czasu, bez arkusza i nowych zadań', () => {
+    const { days } = buildPlan(input({ today: '2027-03-08', until: '2027-04-04' }));
+    const sundays = days.filter((d) => d.weekday === 0 && d.available > 0);
+    expect(sundays.length).toBeGreaterThan(0);
+    for (const d of sundays) {
+      expect(d.items.some((i) => i.kind === 'arkusz' || i.kind === 'diagnoza' || i.kind === 'wypracowanie')).toBe(false);
+      expect(d.items.some((i) => i.kind === 'zadanie' && !i.reason.startsWith('Zaległe'))).toBe(false);
+      expect(d.notes.some((n) => n.startsWith('Lżejszy dzień'))).toBe(true);
+    }
+  });
+
+  it('zaległe zadanie wraca jako pierwsze', () => {
+    const base = input({ today: '2027-01-12', until: '2027-01-12' });
+    const pick = base.tasks.find((t) => !t.essay && t.subjectId === 'mat-p')!;
+    const { days } = buildPlan({ ...base, missed: [{ id: pick.id, date: '2027-01-10' }] });
+    const it = days[0].items.find((i) => i.taskId === pick.id);
+    expect(it?.reason).toMatch(/^Zaległe z 10\.01/);
+  });
+
+  it('ostatnie 2 tygodnie: wraca zadanie, które kiedyś poszło słabo', () => {
+    const base = input({ today: '2027-04-21', until: '2027-04-25' });
+    const t = base.tasks.find((x) => !x.essay && x.subjectId === 'mat-p')!;
+    const srs = new Map(base.srs);
+    srs.set(t.id, { status: 'zrobione', step: 4, nextReview: null, lastDate: '2027-03-01', lastPct: 100, attempts: 4 });
+    const { days } = buildPlan({ ...base, srs, everWrong: new Set([t.id]) });
+    const hit = days.flatMap((d) => d.items).find((i) => i.taskId === t.id);
+    expect(hit?.reason).toMatch(/Przegląd błędów/);
   });
 });

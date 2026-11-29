@@ -88,3 +88,34 @@ Trapez ma podstawy $7$ i $11$ oraz wysokość $4$. Oblicz jego pole.
 2. $= \frac{72}{2} = 36$.
 Odpowiedź: $36$
 Wynik: 36
+
+## Czworokąty: własności
+- **Równoległobok**: przeciwległe boki równe i równoległe, przekątne dzielą się na połowy, kąty przy jednym boku sumują się do $180°$.
+- **Romb**: wszystkie boki równe, przekątne są prostopadłe i dzielą się na połowy; pole $P = \frac{d_1 \cdot d_2}{2}$.
+- **Prostokąt**: przekątne równe; **kwadrat** ma przekątną $d = a\sqrt{2}$.
+- **Trapez**: co najmniej jedna para boków równoległych; pole $P = \frac{(a + b) \cdot h}{2}$. W trapezie równoramiennym kąty przy podstawie są równe.
+
+> Pole równoległoboku: $P = a \cdot h$ albo $P = a \cdot b \cdot \sin\alpha$
+> Pole rombu: $P = \frac{d_1 \cdot d_2}{2}$
+> Pole trapezu: $P = \frac{(a + b) \cdot h}{2}$
+
+### Przykład: pole rombu
+Przekątne rombu mają długości $6$ i $8$. Oblicz pole i długość boku.
+1. $P = \frac{6 \cdot 8}{2} = 24$.
+2. Przekątne dzielą się na połowy pod kątem prostym: połowy mają $3$ i $4$.
+3. Bok z twierdzenia Pitagorasa: $\sqrt{3^2 + 4^2} = 5$.
+Odpowiedź: $P = 24$, bok $5$
+
+### Przykład: trapez równoramienny
+Podstawy trapezu równoramiennego mają $10$ i $4$, a ramię $5$. Oblicz wysokość i pole.
+1. Rzut ramienia na dłuższą podstawę: $\frac{10 - 4}{2} = 3$.
+2. Wysokość: $h = \sqrt{5^2 - 3^2} = 4$.
+3. $P = \frac{(10 + 4) \cdot 4}{2} = 28$.
+Odpowiedź: $h = 4$, $P = 28$
+
+### Sprawdź się: przekątna kwadratu
+Bok kwadratu ma długość $5\sqrt{2}$. Oblicz długość przekątnej.
+1. $d = a\sqrt{2} = 5\sqrt{2} \cdot \sqrt{2}$.
+2. $5 \cdot 2 = 10$.
+Odpowiedź: $10$
+Wynik: 10

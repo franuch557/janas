@@ -12,10 +12,14 @@ describe('powtórki 1, 3, 7, 14 dni', () => {
   it('odstęp zależy od wyniku', () => {
     expect([30, 55, 75, 95].map(intervalFor)).toEqual([1, 3, 7, 14]);
   });
-  it('wynik ≥ 90% po powtórce 14-dniowej kończy zadanie', () => {
+  it('wynik ≥ 90% po 14 dniach daje jeszcze powtórkę po 30 dniach, potem koniec', () => {
     let s = nextSrs(NEW_SRS, 95, '2026-12-01');
     expect(s.status).toBe('do powtórki');
+    expect(s.nextReview).toBe('2026-12-15');
     s = nextSrs(s, 92, '2026-12-15');
+    expect(s.status).toBe('do powtórki');
+    expect(s.nextReview).toBe('2027-01-14');
+    s = nextSrs(s, 95, '2027-01-14');
     expect(s.status).toBe('zrobione');
     expect(s.nextReview).toBeNull();
   });
@@ -152,14 +156,19 @@ describe('odmiana i liczby po polsku', () => {
 });
 
 describe('arkusz angielskiego bez nagrania', () => {
-  const raw = (audio: string | null) => ({ exams: [{ id: 'MJAP-P0-100-2406', family: 'angielski', level: 'podstawowy', year: 2024, session: 'czerwiec', maxPoints: 2, minutes: 120, audio, tasks: [
+  const raw = (audio: string | null, id = 'MJAP-P0-100-2406') => ({ exams: [{ id, family: 'angielski', level: 'podstawowy', year: 2024, session: 'czerwiec', maxPoints: 2, minutes: 120, audio, tasks: [
     { nr: '1', maxPoints: 1, type: 'otwarte', topics: ['ang-sluchanie'], audio: { start: 30, end: 300 } },
     { nr: '4', maxPoints: 1, type: 'otwarte', topics: ['ang-czytanie'], audio: null },
   ] }] });
-  it('pomija zadania ze słuchania i nie jest pełnym arkuszem', () => {
-    const [e] = normalizeExams(raw(null));
+  it('bez nagrania i bez transkrypcji pomija słuchanie i nie jest pełnym arkuszem', () => {
+    const [e] = normalizeExams(raw(null, 'MJAP-P0-100-9906'));
     expect(e.tasks.map((t) => t.nr)).toEqual(['4']);
     expect(e.complete).toBe(false);
+  });
+  it('bez nagrania, ale z transkrypcją CKE zostaje pełny (czyta głos syntezy mowy)', () => {
+    const [e] = normalizeExams(raw(null));
+    expect(e.tasks.map((t) => t.nr)).toEqual(['1', '4']);
+    expect(e.complete).toBe(true);
   });
   it('z nagraniem jest pełny', () => {
     const [e] = normalizeExams(raw('MJAP-P0-100-2406.mp3'));

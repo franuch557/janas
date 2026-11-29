@@ -7,7 +7,8 @@ import { BOOKS, bookById, bookText, EPOCHS, epochOverview, loadOral2Pack, ORAL, 
 import { cardsFromBookPrompt, oral2Prompt, oralPrompt, parseCards, parseOralPlan } from '../logic/ai';
 import { fmtClock, plural } from '../logic/format';
 import { checkBookAnswer, type QuizVerdict } from '../logic/bookQuiz';
-import { lqRef } from '../logic/bookReview';
+import { bookRecords, lqRef } from '../logic/bookReview';
+import { isDue } from '../logic/srs';
 import { AiStatus, imagesFor, useAi, useAiCall } from '../ui/ai';
 import { Sheetimg } from '../ui/TaskImage';
 import { MathText } from '../ui/MathText';
@@ -15,6 +16,8 @@ import { Empty, IconButton, Segmented, useNow } from '../ui/common';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 import { fiszek } from './Flashcards';
+import { OralAttempts } from './OralExam';
+import { NoteButtons } from './Notes';
 
 function Back({ to, label }: { to: string; label: string }) {
   return <IconButton icon="wstecz" label={label} onClick={() => go(to)} />;
@@ -31,89 +34,182 @@ const short = (b: BookEntry) => {
 const PODST = 'podstawowka';
 const PODST_GROUP = { id: PODST, nazwa: 'Ze szkoły podstawowej (kontekst)', lata: '' };
 
+type BookStatus = 'nowa' | 'w trakcie' | 'do powtórki' | 'opanowana';
+const STATUS_FILTERS = ['wszystkie', 'do powtórki', 'nowa', 'opanowana'] as const;
+
+/** Liczba pytań sprawdzających w opracowaniu (sekcja „Sprawdź swoją wiedzę”). */
+function quizTotal(id: string): number {
+  const b = bookById(id);
+  if (!b) return 0;
+  let n = 0;
+  for (const sec of b.sekcje) {
+    if (kindOf(sec.tytul) !== 'quiz') continue;
+    const k = sec.bloki.findIndex((x) => x.typ === 'akapit' && /klucz odpowiedzi/i.test(x.tekst));
+    if (k >= 0) n += sec.bloki.slice(0, k).filter((x) => x.typ === 'punkt').length;
+  }
+  return n;
+}
+
+/** Stan lektury z odpowiedzi w quizie: ile pytań zrobione, ile dobrze, czy coś wraca dziś. */
+export function useBookProgress() {
+  const { d, today } = useStore();
+  return useMemo(() => {
+    const recs = bookRecords(d.active.ticks);
+    const out = new Map<string, { done: number; ok: number; total: number; due: number; status: BookStatus }>();
+    for (const b of BOOKS) {
+      const mine = [...recs].filter(([k]) => k.startsWith(`lq:${b.id}:`));
+      const total = quizTotal(b.id);
+      const ok = mine.filter(([, r]) => (r.lastPct ?? 0) >= 100).length;
+      const due = mine.filter(([, r]) => isDue(r, today)).length;
+      const status: BookStatus = !mine.length ? 'nowa' : due ? 'do powtórki' : total && mine.length >= total && ok / Math.max(1, mine.length) >= 0.8 ? 'opanowana' : 'w trakcie';
+      out.set(b.id, { done: mine.length, ok, total, due, status });
+    }
+    return out;
+  }, [d.active.ticks, today]);
+}
+
 export function BooksView() {
   const [epoka, setEpoka] = useState('wszystkie');
+  const [status, setStatus] = useState<(typeof STATUS_FILTERS)[number]>('wszystkie');
   const [onlyOral, setOnlyOral] = useState(false);
   const [q, setQ] = useState('');
   const [info, setInfo] = useState<string | null>(null);
+  const progress = useBookProgress();
   const oralCount = new Map<string, number>();
   for (const p of ORAL?.pytania ?? []) if (p.lekturaId) oralCount.set(p.lekturaId, (oralCount.get(p.lekturaId) ?? 0) + 1);
   const needle = q.trim().toLowerCase();
-  const list = BOOKS.filter((b) => (epoka === 'wszystkie' || b.epokaId === epoka) && (!onlyOral || oralCount.has(b.id)) && (!needle || `${b.tytul} ${b.autor} ${b.gatunek}`.toLowerCase().includes(needle)));
-  const main = list.filter((b) => !b.podstawowka);
-  const sp = BOOKS.filter((b) => b.podstawowka && (epoka === 'wszystkie' || epoka === PODST) && (!onlyOral || oralCount.has(b.id)) && (!needle || `${b.tytul} ${b.autor} ${b.gatunek}`.toLowerCase().includes(needle)));
+  const match = (b: BookEntry) =>
+    (!onlyOral || oralCount.has(b.id)) && (status === 'wszystkie' || progress.get(b.id)?.status === status) && (!needle || `${b.tytul} ${b.autor} ${b.gatunek}`.toLowerCase().includes(needle));
+  const epochs = [...(EPOCHS.length ? EPOCHS : [...new Set(BOOKS.map((b) => b.epokaId))].map((id) => ({ id, nazwa: BOOKS.find((b) => b.epokaId === id)?.epoka ?? id, lata: '' })))];
   const groups = [
-    ...(EPOCHS.length ? EPOCHS : [...new Set(BOOKS.map((b) => b.epokaId))].map((id) => ({ id, nazwa: BOOKS.find((b) => b.epokaId === id)?.epoka ?? id, lata: '' }))).map((e) => ({ e, books: main.filter((b) => b.epokaId === e.id) })),
-    { e: PODST_GROUP, books: sp },
+    ...epochs.map((e, idx) => ({ e, idx, books: BOOKS.filter((b) => !b.podstawowka && b.epokaId === e.id) })),
+    { e: PODST_GROUP, idx: epochs.length, books: BOOKS.filter((b) => b.podstawowka) },
   ].filter((g) => g.books.length);
-  const mainCount = BOOKS.filter((b) => !b.podstawowka).length;
-  const spCount = BOOKS.length - mainCount;
+  const shown = groups.map((g) => ({ ...g, books: g.books.filter(match) })).filter((g) => (epoka === 'wszystkie' || g.e.id === epoka) && g.books.length);
+  const main = BOOKS.filter((b) => !b.podstawowka);
+  const mastered = main.filter((b) => progress.get(b.id)?.status === 'opanowana').length;
+  const dueBooks = BOOKS.filter((b) => progress.get(b.id)?.status === 'do powtórki').length;
+  const started = main.filter((b) => progress.get(b.id)?.status !== 'nowa').length;
+  const clear = () => {
+    setEpoka('wszystkie');
+    setStatus('wszystkie');
+    setOnlyOral(false);
+    setQ('');
+  };
   return (
-    <div className="page lk-page">
-      <header className="lk-head">
-        <div className="grow">
-          <h1 className="ptitle">Lektury</h1>
-          <p className="muted">
-            {mainCount} {plural(mainCount, 'lektura obowiązkowa', 'lektury obowiązkowe', 'lektur obowiązkowych')} w {EPOCHS.length} {plural(EPOCHS.length, 'epoce', 'epokach', 'epokach')}
-            {spCount ? ` + ${spCount} ze szkoły podstawowej` : ''}
-          </p>
-        </div>
+    <div className="page wide lk2">
+      <div className="row-between">
+        <h1 className="ptitle">Lektury</h1>
+        <span className="grow" />
+        <a className="btn btn-secondary btn-sm" href="#motywy">
+          Motywy
+        </a>
         {ORAL?.pytania.length ? (
-          <a className="btn btn-secondary" href="#ustny">
-            Ustny polski · {ORAL.pytania.length} {plural(ORAL.pytania.length, 'pytanie', 'pytania', 'pytań')}
+          <a className="btn btn-secondary btn-sm" href="#ustny">
+            Ustny polski ({ORAL.pytania.length} {plural(ORAL.pytania.length, 'pytanie', 'pytania', 'pytań')})
           </a>
         ) : null}
-      </header>
+      </div>
       {!BOOKS.length ? (
         <p className="muted">Opracowania lektur pojawią się tutaj wkrótce.</p>
       ) : (
         <>
-          <div className="lk-search">
-            <Icon name="szukaj" size={20} />
-            <input className="input" aria-label="Szukaj lektury" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj: tytuł, autor, gatunek" />
+          <section className="lk2-sum card" aria-label="Postęp w lekturach">
+            <div className="lk2-stat">
+              <b className="tnum">
+                {mastered}
+                <span className="muted"> / {main.length}</span>
+              </b>
+              <span>opanowanych lektur obowiązkowych</span>
+            </div>
+            <div className="lk2-stat">
+              <b className="tnum">{started}</b>
+              <span>zaczętych (quiz)</span>
+            </div>
+            <div className="lk2-stat">
+              <b className="tnum" style={{ color: dueBooks ? 'var(--seria-tekst)' : undefined }}>
+                {dueBooks}
+              </b>
+              <span>z pytaniami do powtórki dziś</span>
+            </div>
+            <div className="lk2-bar" aria-hidden="true">
+              <i style={{ width: `${Math.round((mastered / Math.max(1, main.length)) * 100)}%`, background: 'var(--dobrze)' }} />
+              <i style={{ width: `${Math.round(((started - mastered) / Math.max(1, main.length)) * 100)}%`, background: 'var(--atrament)' }} />
+            </div>
+          </section>
+
+          <div className="subj-tabs lk2-epochs" role="tablist" aria-label="Epoka">
+            {[{ e: { id: 'wszystkie', nazwa: 'Wszystkie', lata: '' }, idx: -1, books: BOOKS }, ...groups].map((g) => {
+              const n = g.books.length;
+              const m = g.books.filter((b) => progress.get(b.id)?.status === 'opanowana').length;
+              return (
+                <button key={g.e.id} type="button" role="tab" aria-selected={epoka === g.e.id} className="subj-tab" style={{ ['--sc' as string]: g.idx < 0 ? 'var(--tekst)' : `var(--ep-${g.idx % 8})` }} onClick={() => setEpoka(g.e.id)}>
+                  <span className={g.idx < 0 ? '' : 'subj-dot'}>{g.e.nazwa.replace(/\s*\(.*\)$/, '')}</span>
+                  <span className="subj-tab-n tnum">
+                    {m} z {n}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <div className="lk-chips" role="group" aria-label="Epoka">
-            {[{ id: 'wszystkie', nazwa: 'Wszystkie' }, ...EPOCHS, ...(spCount ? [{ id: PODST, nazwa: 'Podstawówka' }] : [])].map((e) => (
-              <button key={e.id} type="button" className="chip" aria-pressed={epoka === e.id} onClick={() => setEpoka(e.id)}>
-                {e.nazwa.replace(/\s*\(.*\)$/, '')}
-              </button>
-            ))}
+
+          <div className="lk2-tools">
+            <div className="lk-search">
+              <Icon name="szukaj" size={20} />
+              <input className="input" aria-label="Szukaj lektury" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj: tytuł, autor, gatunek" />
+            </div>
+            <Segmented label="Stan" options={STATUS_FILTERS} value={status} onChange={setStatus} />
             {oralCount.size ? (
               <button type="button" className="chip" aria-pressed={onlyOral} onClick={() => setOnlyOral((x) => !x)}>
                 Na pytania jawne
               </button>
             ) : null}
           </div>
-          {groups.length === 0 ? (
-            <Empty secondary text="Brak lektur dla tych filtrów." action={{ label: 'Wyczyść filtry', run: () => { setEpoka('wszystkie'); setOnlyOral(false); setQ(''); } }} />
+
+          {shown.length === 0 ? (
+            <Empty secondary text="Brak lektur dla tych filtrów." action={{ label: 'Wyczyść filtry', run: clear }} />
           ) : (
-            groups.map(({ e, books }) => (
-              <section className="lk-epoch" key={e.id}>
-                <div className="lk-epoch-head">
+            shown.map(({ e, idx, books }) => (
+              <section className="lk2-epoch" key={e.id} style={{ ['--ep' as string]: `var(--ep-${idx % 8})` }}>
+                <div className="lk2-epoch-head">
                   <h2>{e.nazwa}</h2>
-                  {e.lata ? <span className="lk-epoch-years">{e.lata}</span> : null}
+                  {e.lata ? <span className="muted small tnum">{e.lata}</span> : null}
                   <span className="grow" />
                   {epochOverview(e.id).length ? (
-                    <button type="button" className="lk-link" aria-expanded={info === e.id} onClick={() => setInfo((x) => (x === e.id ? null : e.id))}>
+                    <button type="button" className="link-btn small" aria-expanded={info === e.id} onClick={() => setInfo((x) => (x === e.id ? null : e.id))}>
                       {info === e.id ? 'Zwiń opis epoki' : 'O epoce'}
                     </button>
                   ) : null}
                 </div>
                 {info === e.id ? <EpochOverview id={e.id} /> : null}
-                <div className="lk-grid">
+                <div className="lk2-grid">
                   {books.map((b) => {
                     const n = oralCount.get(b.id) ?? 0;
-                    const sh = short(b);
+                    const pr = progress.get(b.id)!;
+                    const h = headline(b);
                     return (
-                      <button type="button" className="lk-card" key={b.id} onClick={() => go({ name: 'lektura', id: b.id })}>
-                        <span className="lk-card-title">{headline(b).title}</span>
-                        <span className="lk-card-author">{headline(b).sub}</span>
-                        <span className="lk-tags">
-                          {b.gatunek ? <span className="lk-tag">{b.gatunek.split(/[;,(]/)[0].trim()}</span> : null}
-                          {sh ? <span className="lk-tag">{sh}</span> : null}
-                          {n ? <span className="lk-tag lk-tag-ink">{n} {plural(n, 'pytanie jawne', 'pytania jawne', 'pytań jawnych')}</span> : null}
-                          {b.podstawowka ? <span className="lk-tag">szkoła podstawowa</span> : !b.obowiazkowa ? <span className="lk-tag lk-tag-warn">spoza listy</span> : null}
+                      <button type="button" className={`lk2-tile st-${pr.status.replace(' ', '-').replace('ó', 'o')}`} key={b.id} onClick={() => go({ name: 'lektura', id: b.id })}>
+                        <span className="lk2-top">
+                          <span className="lk2-status">{pr.status === 'do powtórki' ? `${pr.due} do powtórki` : pr.status}</span>
+                          {short(b) ? <span className="lk2-frag">{short(b)}</span> : null}
                         </span>
+                        <span className="lk2-title">{h.title}</span>
+                        <span className="lk2-author">{h.sub}</span>
+                        <span className="lk2-meta">
+                          {b.gatunek ? <span>{b.gatunek.split(/[;,(]/)[0].trim()}</span> : null}
+                          {n ? <span className="lk2-oral">{n} {plural(n, 'pytanie jawne', 'pytania jawne', 'pytań jawnych')}</span> : null}
+                          {!b.obowiazkowa && !b.podstawowka ? <span>spoza listy</span> : null}
+                        </span>
+                        {pr.total ? (
+                          <span className="lk2-quiz">
+                            <span className="lk2-qbar">
+                              <i style={{ width: `${Math.round((pr.ok / pr.total) * 100)}%` }} />
+                            </span>
+                            <span className="small muted tnum">
+                              quiz {pr.ok} z {pr.total}
+                            </span>
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}
@@ -591,6 +687,8 @@ export function BookView({ id }: { id: string }) {
   const questions = (ORAL?.pytania ?? []).filter((p) => p.lekturaId === id);
   const active = useActive(book?.sekcje.length ?? 0);
   const tocRef = useRef<HTMLElement | null>(null);
+  const tocM = useRef<HTMLDetailsElement | null>(null);
+  const pr = useBookProgress().get(id);
   useEffect(() => {
     const el = tocRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
     el?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -599,42 +697,74 @@ export function BookView({ id }: { id: string }) {
   const jump = (i: number) => document.getElementById(anchor(i))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <div className="page lk-book">
-      <header className="lk-hero">
-        <div className="row">
-          <Back to="#lektury" label="Wróć do lektur" />
-          <span className="lk-eyebrow">{entry.epoka}</span>
+      <header className="lk-bar">
+        <Back to="#lektury" label="Wróć do lektur" />
+        <div className="lk-bar-main">
+          <h1>{headline(entry).title}</h1>
+          <p className="lk-bar-sub">
+            {headline(entry).sub}
+            {entry.rok ? <span className="muted">, {entry.rok}</span> : null}
+          </p>
+          <div className="lk-bar-tags">
+            <span className="lk2-status">{entry.epoka.replace(/\s*\(.*\)$/, '')}</span>
+            {entry.gatunek ? <span className="lk2-status">{entry.gatunek.split(/[;(]/)[0].trim()}</span> : null}
+            {entry.czesciowo ? <span className="lk2-status">{entry.czesciowo}</span> : null}
+            {pr && pr.total ? (
+              <span className={`lk2-status st-${pr.status.replace(' ', '-').replace('ó', 'o')}`}>
+                quiz {pr.ok} z {pr.total}
+              </span>
+            ) : null}
+            {entry.podstawowka ? <span className="lk2-status">szkoła podstawowa</span> : !entry.obowiazkowa ? <span className="lk2-status st-do-powtorki">spoza listy</span> : null}
+          </div>
         </div>
-        <h1>{headline(entry).title}</h1>
-        <p className="lk-hero-author">{headline(entry).sub}</p>
-        <div className="lk-tags">
-          {entry.rok ? <span className="lk-tag">{entry.rok}</span> : null}
-          {entry.gatunek ? <span className="lk-tag">{entry.gatunek}</span> : null}
-          {entry.czesciowo ? <span className="lk-tag">{entry.czesciowo}</span> : null}
-          {entry.podstawowka ? <span className="lk-tag">szkoła podstawowa</span> : !entry.obowiazkowa ? <span className="lk-tag lk-tag-warn">spoza listy obowiązkowej</span> : null}
+        <div className="lk-bar-actions">
+          <NoteButtons noteKey={`lektura:${entry.id}`} title={headline(entry).title} />
+          {entry.pelnyTekst ? (
+            <a className="btn btn-secondary btn-sm" href={entry.pelnyTekst} target="_blank" rel="noopener noreferrer">
+              Pełny tekst
+            </a>
+          ) : null}
+          {questions.length ? (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => document.getElementById('pytania-jawne')?.scrollIntoView({ behavior: 'smooth' })}>
+              Pytania jawne ({questions.length})
+            </button>
+          ) : null}
+          {book ? <BookCards entry={entry} text={bookText(book, entry)} /> : null}
         </div>
         {entry.podstawowka ? (
           <p className="lk-note">Lektura ze szkoły podstawowej. Nie ma jej w wykazie liceum, ale na maturze przydaje się jako kontekst w wypracowaniu i na ustnym.</p>
         ) : !entry.obowiazkowa ? (
           <p className="lk-note">Tej lektury nie ma w wykazie lektur obowiązkowych zakresu podstawowego (rozporządzenie z 28.06.2024).</p>
         ) : null}
-        <div className="lk-actions">
-          {entry.pelnyTekst ? (
-            <a className="btn btn-secondary" href={entry.pelnyTekst} target="_blank" rel="noopener noreferrer">
-              Pełny tekst
-            </a>
-          ) : null}
-          {questions.length ? (
-            <button type="button" className="btn btn-secondary" onClick={() => document.getElementById('pytania-jawne')?.scrollIntoView({ behavior: 'smooth' })}>
-              Pytania jawne ({questions.length})
-            </button>
-          ) : null}
-          {book ? <BookCards entry={entry} text={bookText(book, entry)} /> : null}
-        </div>
       </header>
       {!book ? (
         <p className="muted">Opracowanie tej lektury pojawi się wkrótce.</p>
       ) : (
         <div className="lk-layout">
+          <details className="lk-toc-m" ref={tocM}>
+            <summary>
+              <span className="muted small">Spis treści</span>
+              <b>{tocName(book.sekcje[active]?.tytul ?? '')}</b>
+              <span className="small muted tnum">
+                {active + 1} z {book.sekcje.length}
+              </span>
+            </summary>
+            <div className="lk-toc-m-list">
+              {book.sekcje.map((sec, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-current={active === i ? 'true' : undefined}
+                  onClick={() => {
+                    if (tocM.current) tocM.current.open = false;
+                    jump(i);
+                  }}
+                >
+                  {tocName(sec.tytul)}
+                </button>
+              ))}
+            </div>
+          </details>
           <nav className="lk-toc" aria-label="Sekcje opracowania" ref={tocRef}>
             {book.sekcje.map((sec, i) => (
               <button key={i} type="button" aria-current={active === i ? 'true' : undefined} onClick={() => jump(i)}>
@@ -667,8 +797,10 @@ export function BookView({ id }: { id: string }) {
 }
 
 export function OralView() {
+  const { data } = useStore();
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<'jawne' | 'niejawne'>('jawne');
+  const [st, setSt] = useState<'wszystkie' | 'do zrobienia' | 'przygotowane'>('wszystkie');
   if (!ORAL || !ORAL.pytania.length) {
     return (
       <div className="page" style={{ maxWidth: 760 }}>
@@ -680,7 +812,11 @@ export function OralView() {
       </div>
     );
   }
-  const list = ORAL.pytania.filter((p) => !q.trim() || `${p.nr} ${p.tresc} ${p.lektura}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const ready = (nr: string) => !!(data.oral[nr]?.text?.trim() || data.oral[nr]?.plan);
+  const readyN = ORAL.pytania.filter((p) => ready(p.nr)).length;
+  const list = ORAL.pytania.filter(
+    (p) => (!q.trim() || `${p.nr} ${p.tresc} ${p.lektura}`.toLowerCase().includes(q.trim().toLowerCase())) && (st === 'wszystkie' || (st === 'przygotowane') === ready(p.nr)),
+  );
   return (
     <div className="page" style={{ maxWidth: 760 }}>
       <div className="row">
@@ -692,25 +828,51 @@ export function OralView() {
       ) : null}
       {tab === 'niejawne' ? <Oral2List /> : (
       <>
-      <p className="small muted">{[ORAL.zrodlo, ORAL.rok].filter(Boolean).join(', ')}</p>
-      <div className="field">
-        <label htmlFor="oq">Szukaj pytania</label>
-        <input id="oq" className="input" value={q} onChange={(e) => setQ(e.target.value)} />
+      <section className="card ox-cta">
+        <span className="grow">
+          <b>Próbna matura ustna</b>
+          <br />
+          <span className="small muted">Losowy zestaw, 15 min przygotowania, nagrywana wypowiedź i samoocena.</span>
+        </span>
+        <button type="button" className="btn btn-primary" onClick={() => go({ name: 'ustny-egzamin' })}>
+          <Icon name="mikrofon" size={20} /> Zacznij
+        </button>
+      </section>
+      <OralAttempts />
+      <section className="card oral-sum" aria-label="Postęp w pytaniach jawnych">
+        <div className="row-between">
+          <span>
+            <b className="tnum">{readyN}</b> <span className="muted">z {ORAL.pytania.length} pytań przygotowanych</span>
+          </span>
+          <span className="small muted">CKE{ORAL.rok ? `, ${ORAL.rok}` : ''}</span>
+        </div>
+        <div className="lk2-bar" aria-hidden="true">
+          <i style={{ width: `${Math.round((readyN / ORAL.pytania.length) * 100)}%`, background: 'var(--dobrze)' }} />
+        </div>
+      </section>
+      <div className="lk2-tools">
+        <div className="lk-search">
+          <Icon name="szukaj" size={20} />
+          <input className="input" aria-label="Szukaj pytania" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj: numer, lektura, słowo z pytania" />
+        </div>
+        <Segmented label="Stan" options={['wszystkie', 'do zrobienia', 'przygotowane'] as const} value={st} onChange={setSt} />
       </div>
-      <div className="card flush list">
-        {list.map((p) => (
-          <button type="button" className="li" key={p.nr} onClick={() => go({ name: 'ustny-pytanie', nr: p.nr })}>
-            <span className="tnum muted" style={{ minWidth: 32 }}>
-              {p.nr}.
-            </span>
-            <span className="grow">
-              {p.tresc}
-              <br />
-              <span className="small muted">{p.lektura}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      {list.length === 0 ? (
+        <Empty secondary text="Brak pytań dla tych filtrów." action={{ label: 'Wyczyść filtry', run: () => { setQ(''); setSt('wszystkie'); } }} />
+      ) : (
+        <div className="card flush list oral-list">
+          {list.map((p) => (
+            <button type="button" className={`li${ready(p.nr) ? ' ready' : ''}`} key={p.nr} onClick={() => go({ name: 'ustny-pytanie', nr: p.nr })}>
+              <span className="oral-nr tnum">{p.nr}</span>
+              <span className="grow">
+                <span className="oral-q">{p.tresc}</span>
+                <span className="small muted">{p.lektura}</span>
+              </span>
+              <span className={`lk2-status oral-st`}>{ready(p.nr) ? 'przygotowane' : 'do zrobienia'}</span>
+            </button>
+          ))}
+        </div>
+      )}
       </>
       )}
     </div>

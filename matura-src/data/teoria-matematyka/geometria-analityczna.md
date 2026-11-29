@@ -28,6 +28,35 @@ Oblicz długość odcinka o końcach $A = (1, 2)$ i $B = (7, 10)$.
 Odpowiedź: $10$
 Wynik: 10
 
+## Funkcja liniowa
+Funkcja liniowa ma wzór $f(x) = ax + b$. Jej wykresem jest prosta.
+- $a$ – **współczynnik kierunkowy**: dla $a > 0$ funkcja rośnie, dla $a < 0$ maleje, dla $a = 0$ jest stała.
+- $b$ – punkt przecięcia z osią $Oy$: $(0, b)$.
+- Miejsce zerowe (dla $a \neq 0$): $x_0 = -\frac{b}{a}$.
+
+> Proste $y = a_1x + b_1$ i $y = a_2x + b_2$ są równoległe, gdy $a_1 = a_2$
+> Proste są prostopadłe, gdy $a_1 \cdot a_2 = -1$
+> Współczynnik kierunkowy prostej przez punkty $A$ i $B$: $a = \frac{y_B - y_A}{x_B - x_A}$
+
+### Przykład: wzór prostej przez dwa punkty
+Wyznacz wzór funkcji liniowej, której wykres przechodzi przez $A = (1, 3)$ i $B = (3, 7)$.
+1. $a = \frac{7 - 3}{3 - 1} = \frac{4}{2} = 2$.
+2. Podstawiamy punkt $A$: $3 = 2 \cdot 1 + b$, więc $b = 1$.
+Odpowiedź: $f(x) = 2x + 1$
+
+### Przykład: prosta prostopadła
+Wyznacz prostą prostopadłą do $y = 2x - 5$ przechodzącą przez punkt $P = (4, 1)$.
+1. Prostopadła: $2 \cdot a = -1$, więc $a = -\frac{1}{2}$.
+2. $1 = -\frac{1}{2} \cdot 4 + b$, czyli $1 = -2 + b$, $b = 3$.
+Odpowiedź: $y = -\frac{1}{2}x + 3$
+
+### Sprawdź się: miejsce zerowe
+Podaj miejsce zerowe funkcji $f(x) = -3x + 12$.
+1. $-3x + 12 = 0$.
+2. $x = 4$.
+Odpowiedź: $4$
+Wynik: 4
+
 ## Prosta
 Postać kierunkowa: $y = ax + b$, gdzie $a$ to **współczynnik kierunkowy**, $b$ – punkt przecięcia z osią $OY$.
 

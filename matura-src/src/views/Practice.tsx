@@ -15,6 +15,7 @@ import { Empty, Segmented, SubjectTag } from '../ui/common';
 import { Icon } from '../ui/icons';
 import { go, goBack } from '../ui/router';
 import { shortTopic } from './planParts';
+import { TIPS } from '../data/wskazowki';
 
 export type PracticeMode = 'przyklad' | 'luki' | 'samodzielnie';
 const MODES: { id: PracticeMode; label: string }[] = [
@@ -53,8 +54,11 @@ export function sameBlank(input: string, want: string): boolean {
   return n(a) === n(want);
 }
 
-export function PracticeView({ subject, topic }: { subject: SubjectId; topic: string }) {
+export function PracticeView({ subject, topic, goal }: { subject: SubjectId; topic: string; goal?: number }) {
   const { d, saveResult } = useStore();
+  const [streak, setStreak] = useState(0);
+  const [tries, setTries] = useState(0);
+  const tips = TIPS[topic]?.bledy.slice(0, 2) ?? [];
   const gens = generatorsFor(subject, topic);
   // ile razy ćwiczony każdy generator (wyniki „gen-<id>-<ziarno>”)
   const counts = useMemo(() => {
@@ -68,7 +72,8 @@ export function PracticeView({ subject, topic }: { subject: SubjectId; topic: st
     const c = (id: string) => counts[id] + (extra[id] ?? 0);
     const g = [...gens].sort((a, b) => c(a.id) - c(b.id))[0];
     const n = c(g.id);
-    const mode: PracticeMode = n === 0 ? 'przyklad' : n === 1 ? 'luki' : 'samodzielnie';
+    // „do skutku”: od razu samodzielnie (przykład i luki można wybrać ręcznie)
+    const mode: PracticeMode = goal ? 'samodzielnie' : n === 0 ? 'przyklad' : n === 1 ? 'luki' : 'samodzielnie';
     return { gen: g.id, seed: 1000 + n * 31 + Math.floor(Math.random() * 900), mode, at: Date.now() };
   };
   const [cur, setCur] = useState(() => pick());
@@ -92,7 +97,7 @@ export function PracticeView({ subject, topic }: { subject: SubjectId; topic: st
           <button type="button" className="btn btn-icon" aria-label="Zamknij" title="Zamknij" onClick={goBack}>
             <Icon name="zamknij" />
           </button>
-          <span className="where">Ćwiczenie: {shortTopic(topic)}</span>
+          <span className="where">{goal ? 'Poprawka' : 'Ćwiczenie'}: {shortTopic(topic)}</span>
         </div>
       </header>
       <div className="focus-body">
@@ -103,13 +108,62 @@ export function PracticeView({ subject, topic }: { subject: SubjectId; topic: st
               {g.name} · wariant z innymi liczbami · {v.maxPoints} pkt · {sub.short}
             </span>
           </div>
+          {goal ? (
+            <section className={`card stack-2 goal-card${streak >= goal ? ' done' : ''}`} aria-live="polite">
+              <div className="row-between">
+                <b>{streak >= goal ? 'Opanowane!' : `Do skutku: ${streak} z ${goal} dobrze z rzędu`}</b>
+                <span className="small muted tnum">{tries ? `${tries} ${tries === 1 ? 'próba' : tries < 5 ? 'próby' : 'prób'}` : ''}</span>
+              </div>
+              <div className="goal-dots" aria-hidden="true">
+                {Array.from({ length: goal }, (_, i) => (
+                  <i key={i} className={i < streak ? 'on' : ''} />
+                ))}
+              </div>
+              {streak >= goal ? (
+                <>
+                  <p className="small" style={{ margin: 0 }}>Rozwiązane {goal} razy z rzędu. Ten typ zadania wróci w powtórkach za kilka dni.</p>
+                  <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={goBack}>
+                      Wróć
+                    </button>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setStreak(0)}>
+                      Ćwicz dalej
+                    </button>
+                  </div>
+                </>
+              ) : tips.length ? (
+                <div className="stack-2">
+                  <span className="small" style={{ fontWeight: 600 }}>Tu najczęściej robi się błąd:</span>
+                  <ul className="small" style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                    {tips.map((x) => (
+                      <li key={x}>
+                        <MathText text={x} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
           <Segmented label="Tryb ćwiczenia" options={MODES.map((x) => x.id)} value={m} onChange={(x) => setMode(x)} render={(x) => MODES.find((y) => y.id === x)!.label} />
           <section className="card stack-2">
             <MathText text={v.question} />
           </section>
           {m === 'przyklad' ? <Worked key={`${v.seed}-p`} v={v} onDone={() => (save(0, 0, { note: 'przykład' }), next())} /> : null}
           {m === 'luki' ? <Blanks key={`${v.seed}-l`} v={v} onSave={(p) => save(p, v.maxPoints, { note: 'z lukami' })} onNext={next} /> : null}
-          {m === 'samodzielnie' ? <Solo key={`${v.seed}-s`} v={v} onSave={(p, hints, fb) => save(p, v.maxPoints, { hints, feedback: fb })} onNext={next} /> : null}
+          {m === 'samodzielnie' ? (
+            <Solo
+              key={`${v.seed}-s`}
+              v={v}
+              onSave={(p, hints, fb) => {
+                save(p, v.maxPoints, { hints, feedback: fb });
+                setTries((x) => x + 1);
+                // do serii liczy się tylko pełny wynik bez podpowiedzi
+                setStreak((x) => (p >= v.maxPoints && hints === 0 ? x + 1 : 0));
+              }}
+              onNext={next}
+            />
+          ) : null}
           <div className="row">
             <button type="button" className="btn btn-quiet" onClick={() => go({ name: 'bledy' })}>
               Moje błędy

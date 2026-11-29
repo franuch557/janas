@@ -1,9 +1,11 @@
 import { LearnSession } from './learnParts';
+import { ListenReview, speakable } from './listenCards';
 import { ocrImages } from '../logic/ocr';
 import { useEffect, useMemo, useState } from 'react';
 import { SUBJECTS, subjectDef, type Flashcard, type SubjectId } from '../model';
 import { newId, useStore } from '../store/AppStore';
 import { cardsFromPhotoPrompt, cardsFromWeakPrompt, parseCards, parseCardText, type CardDraft } from '../logic/ai';
+import { gradeAnswer, type CardVerdict } from '../logic/cardGrade';
 import { cardState, deckStats, dueCards, gradeCard, GRADES, isLeech, ivlLabel, newLeft, requeueAt, schedule, type Grade } from '../logic/flashcards';
 import { activeNotes } from '../logic/memory';
 import { count } from '../logic/format';
@@ -20,40 +22,48 @@ export const fiszek = (n: number) => count(n, 'fiszka', 'fiszki', 'fiszek');
 export const NEW_PER_DAY = 20;
 
 /**
- * Powtórka jak w Anki: przód → „Pokaż odpowiedź” → Nie umiem / Trudne / Dobrze / Łatwe.
- * „Nie umiem” odkłada kartę kilka pozycji dalej w tej samej sesji, aż wejdzie.
- * Skróty: spacja = pokaż, 1–4 = ocena.
+ * Powtórka: duża karta na środku, odpowiedź wpisana z głowy, a aplikacja sama
+ * ocenia (literówki, słowa kluczowe, czas odpowiedzi) i ustala następny termin
+ * jak w Anki. Ocenę można poprawić jednym kliknięciem.
+ * Skróty: Enter = sprawdź / dalej, Esc w polu = nie wiem.
  */
 export function CardReview({ cards, onDone }: { cards: Flashcard[]; onDone: (n: number) => void }) {
   const { data, updateData, today } = useStore();
   const [queue, setQueue] = useState<string[]>(() => cards.map((c) => c.id));
-  const [shown, setShown] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [verdict, setVerdict] = useState<CardVerdict | null>(null);
+  const [grade, setGrade] = useState<Grade | null>(null);
   const [done, setDone] = useState(0);
+  const [startAt, setStartAt] = useState(() => Date.now());
   const byId = new Map(data.cards.map((c) => [c.id, c]));
   const c = queue.length ? byId.get(queue[0]) ?? cards.find((x) => x.id === queue[0]) : undefined;
 
-  const answer = (g: Grade) => {
-    if (!c) return;
-    const next = gradeCard(c, g, today, Date.now());
-    updateData((d) => ({ ...d, cards: d.cards.map((x) => (x.id === c.id ? next : x)) }));
-    setShown(false);
+  const check = (giveUp = false) => {
+    if (!c || verdict) return;
+    const v = giveUp ? { grade: 'again' as Grade, score: 0, label: 'Nie wiem', kind: 'źle' as const } : gradeAnswer(typed, c.back, (Date.now() - startAt) / 1000);
+    setVerdict(v);
+    setGrade(v.grade);
+  };
+  const next = () => {
+    if (!c || !grade) return;
+    const upd = gradeCard(c, grade, today, Date.now());
+    updateData((d) => ({ ...d, cards: d.cards.map((x) => (x.id === c.id ? upd : x)) }));
     const rest = queue.slice(1);
-    if (next.due <= today) rest.splice(requeueAt(rest.length, 0), 0, c.id);
+    if (upd.due <= today) rest.splice(requeueAt(rest.length, 0), 0, c.id);
     else setDone((n) => n + 1);
+    setVerdict(null);
+    setGrade(null);
+    setTyped('');
+    setStartAt(Date.now());
     if (!rest.length) onDone(done + 1);
     setQueue(rest);
   };
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
-      if (!shown && (e.key === ' ' || e.key === 'Enter')) {
+      if (verdict && e.key === 'Enter') {
         e.preventDefault();
-        setShown(true);
-      } else if (shown && /^[1-4]$/.test(e.key)) {
-        e.preventDefault();
-        answer(GRADES[Number(e.key) - 1].id);
+        next();
       }
     };
     window.addEventListener('keydown', on);
@@ -63,36 +73,78 @@ export function CardReview({ cards, onDone }: { cards: Flashcard[]; onDone: (n: 
   if (!c) return null;
   const left = new Set(queue).size;
   return (
-    <div className="stack">
+    <div className="fc-review">
       <div className="row-between small muted tnum">
         <span>
           Zostało: {fiszek(left)}, {c.deckName}
         </span>
         {isLeech(c) ? <Tag tone="warn">trudna karta</Tag> : c.reviews === 0 ? <Tag tone="ink">nowa</Tag> : null}
       </div>
-      <div className="card flashcard" aria-live="polite">
-        <MathText text={c.front} />
-        {shown ? (
-          <div className="back reveal">
+      <div className={`fc-card${verdict ? ` v-${verdict.kind === 'źle' ? 'zle' : verdict.kind}` : ''}`} aria-live="polite">
+        <div className="fc-front">
+          <MathText text={c.front} />
+        </div>
+        {verdict ? (
+          <div className="fc-back reveal">
+            <span className="fc-k">Odpowiedź</span>
             <MathText text={c.back} />
-            {c.example ? <p className="small">{c.example}</p> : null}
+            {c.example ? <p className="small muted">{c.example}</p> : null}
           </div>
         ) : null}
       </div>
-      {shown ? (
-        <div className="grades" role="group" aria-label="Jak dobrze pamiętasz?">
-          {GRADES.map((g, i) => (
-            <button key={g.id} type="button" className={`btn ${g.id === 'good' ? 'btn-primary' : 'btn-secondary'} grade-${g.id}`} onClick={() => answer(g.id)}>
-              <span>{g.label}</span>
-              <span className="small tnum">{ivlLabel(schedule(c, g.id).ivl)}</span>
-              <span className="sr-only">, klawisz {i + 1}</span>
+      {!verdict ? (
+        <form
+          className="fc-answer"
+          onSubmit={(e) => {
+            e.preventDefault();
+            check();
+          }}
+        >
+          <label htmlFor="fc-in" className="sr-only">
+            Twoja odpowiedź
+          </label>
+          <input
+            id="fc-in"
+            className="input"
+            autoFocus
+            autoComplete="off"
+            placeholder="Wpisz odpowiedź z głowy"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                check(true);
+              }
+            }}
+          />
+          <div className="fc-btns">
+            <button type="button" className="btn btn-secondary" onClick={() => check(true)}>
+              Nie wiem
             </button>
-          ))}
-        </div>
+            <button type="submit" className="btn btn-primary">
+              Sprawdź
+            </button>
+          </div>
+        </form>
       ) : (
-        <button type="button" className="btn btn-primary btn-block" onClick={() => setShown(true)}>
-          Pokaż odpowiedź
-        </button>
+        <div className="fc-result">
+          <div className={`fc-verdict v-${verdict.kind === 'źle' ? 'zle' : verdict.kind}`}>
+            <Icon name={verdict.kind === 'dobrze' ? 'ok' : 'zle'} />
+            <span>
+              <b>{verdict.label}</b>
+              {typed.trim() ? <span className="muted">, wpisano: „{typed.trim()}”</span> : null}
+            </span>
+            <span className="fc-when tnum">wróci: {ivlLabel(schedule(c, grade!).ivl)}</span>
+          </div>
+          <div className="fc-fix">
+            <span className="small muted">Ocena aplikacji:</span>
+            <Segmented label="Popraw ocenę" options={GRADES.map((g) => g.id)} value={grade} onChange={setGrade} render={(g) => GRADES.find((x) => x.id === g)!.label} />
+          </div>
+          <button type="button" className="btn btn-primary btn-block" onClick={next} autoFocus>
+            Dalej
+          </button>
+        </div>
       )}
     </div>
   );
@@ -369,11 +421,13 @@ export function FlashcardsView() {
   const enabled = SUBJECTS.filter((s) => data.stan.enabled[s.id]);
   const [subject, setSubject] = useState<SubjectId>(enabled[0]?.id ?? 'ang-p');
   const [reviewing, setReviewing] = useState<Flashcard[] | null>(null);
+  const [listening, setListening] = useState<Flashcard[] | null>(null);
   const [learnMode, setLearnMode] = useState(false);
   const [doneN, setDoneN] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<{ list: CardDraft[]; name: string } | null>(null);
   const [browse, setBrowse] = useState<string | null>(null);
   const [delDeck, setDelDeck] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const live = data.cards.filter((c) => !c.deleted);
   const due = dueCards(live, today, newLeft(live, today, NEW_PER_DAY));
   const dueReview = due.filter((c) => c.reviews > 0).length;
@@ -394,8 +448,12 @@ export function FlashcardsView() {
     const ref = `f:${today}`;
     if (!d.active.ticks.some((t) => t.ref === ref && t.d === today)) tick(ref);
   };
-  const onDrafts = (list: CardDraft[], name: string) => setDrafts({ list, name });
+  const onDrafts = (list: CardDraft[], name: string) => {
+    setAdding(false);
+    setDrafts({ list, name });
+  };
 
+  if (listening) return <ListenReview cards={listening} onClose={() => setListening(null)} />;
   if (reviewing) {
     return (
       <div className="page" style={{ maxWidth: 640 }}>
@@ -410,46 +468,65 @@ export function FlashcardsView() {
     );
   }
   return (
-    <div className="page" style={{ maxWidth: 760 }}>
-      <h1>Fiszki</h1>
+    <div className="page fc-page" style={{ maxWidth: 760 }}>
+      <div className="row-between">
+        <h1 className="ptitle">Fiszki</h1>
+        <span className="grow" />
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAdding(true)}>
+          Dodaj fiszki
+        </button>
+      </div>
       {doneN != null ? <p className="feedback ok">Gotowe. Nauczone dziś w tej sesji: {fiszek(doneN)}.</p> : null}
       {live.length === 0 ? (
-        <Empty secondary text="Nie masz jeszcze fiszek. Dodaj je ze zdjęcia, z tekstu, przy zadaniach z angielskiego, w lekturach albo z tego, co ci słabo idzie." />
+        <Empty text="Nie masz jeszcze fiszek. Dodaj je ze zdjęcia, z tekstu, przy zadaniach z angielskiego, w lekturach albo z tego, co ci słabo idzie." action={{ label: 'Dodaj fiszki', run: () => setAdding(true) }} />
       ) : (
-        <section className="card stack">
-          <h2>Na dziś: {fiszek(due.length)}</h2>
-          <p className="small muted tnum">
-            Powtórki: {dueReview}, nowe: {due.length - dueReview} (najwyżej {NEW_PER_DAY} nowych dziennie). Karty, których nie pamiętasz, wracają częściej, a te, które znasz, coraz rzadziej.
-          </p>
-          {due.length ? (
-            <div className="row" style={{ flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-primary btn-phone-block" onClick={() => (setLearnMode(false), setReviewing(due.slice(0, 50)))}>
-                Powtórka ({Math.min(50, due.length)})
-              </button>
-              <button type="button" className="btn btn-secondary btn-phone-block" onClick={() => (setLearnMode(true), setReviewing(due.slice(0, 20)))}>
-                Ucz się: wybór → wpisywanie ({Math.min(20, due.length)})
-              </button>
+        <section className="card fc-today" aria-labelledby="fc-dzis">
+          <div className="fc-today-main">
+            <span className="fc-today-n tnum">{due.length}</span>
+            <div>
+              <h2 id="fc-dzis">{due.length ? 'fiszek na dziś' : 'Na dziś wszystko powtórzone'}</h2>
+              <p className="small muted tnum">
+                Powtórki: {dueReview}, nowe: {due.length - dueReview} (najwyżej {NEW_PER_DAY} nowych dziennie). Odpowiadasz z głowy, a aplikacja sama ocenia i ustala, kiedy karta wróci.
+              </p>
             </div>
-          ) : (
-            <p className="muted">Na dziś wszystko powtórzone.</p>
-          )}
-          {leeches.length ? (
-            <button type="button" className="btn btn-secondary btn-phone-block" onClick={() => setReviewing(leeches.slice(0, 30))}>
-              Trudne karty ({leeches.length})
-            </button>
-          ) : null}
+          </div>
+          <div className="fc-today-btns">
+            {due.length ? (
+              <>
+                <button type="button" className="btn btn-primary" onClick={() => (setLearnMode(false), setReviewing(due.slice(0, 50)))}>
+                  Powtórka ({Math.min(50, due.length)})
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => (setLearnMode(true), setReviewing(due.slice(0, 20)))}>
+                  Nauka nowych ({Math.min(20, due.length)})
+                </button>
+                {due.some(speakable) ? (
+                  <button type="button" className="btn btn-secondary" onClick={() => setListening(due.filter(speakable).slice(0, 30))}>
+                    <Icon name="graj" size={18} /> Na słuchawkach
+                  </button>
+                ) : null}
+              </>
+            ) : null}
+            {leeches.length ? (
+              <button type="button" className="btn btn-secondary" onClick={() => setReviewing(leeches.slice(0, 30))}>
+                Trudne karty ({leeches.length})
+              </button>
+            ) : null}
+          </div>
         </section>
       )}
-      <section className="stack">
-        <h2>Dodaj fiszki</h2>
-        <Segmented label="Przedmiot" options={enabled.map((s) => s.id)} value={subject} onChange={setSubject} render={(v) => subjectDef(v)!.short} />
-        <PhotoCards subject={subject} onDrafts={onDrafts} />
-        <TextCards onDrafts={onDrafts} />
-        {ai.available ? <WeakCards subject={subject} onDrafts={onDrafts} /> : null}
-      </section>
+      {adding ? (
+        <Sheet title="Dodaj fiszki" onClose={() => setAdding(false)} wide>
+          <div className="stack">
+            <Segmented label="Przedmiot" options={enabled.map((s) => s.id)} value={subject} onChange={setSubject} render={(v) => subjectDef(v)!.short} />
+            <PhotoCards subject={subject} onDrafts={onDrafts} />
+            <TextCards onDrafts={onDrafts} />
+            {ai.available ? <WeakCards subject={subject} onDrafts={onDrafts} /> : null}
+          </div>
+        </Sheet>
+      ) : null}
       {decks.length ? (
-        <section className="stack">
-          <h2>Talie</h2>
+        <section className="stack set-group">
+          <h2>Talie ({decks.length})</h2>
           <div className="card flush list">
             {decks.map(([id, dk]) => {
               const st = deckStats(dk.cards, today);

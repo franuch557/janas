@@ -52,7 +52,7 @@ export function lsKeys(): string[] {
 }
 
 /** Puste dane funkcji z Claude'em (wyjaśnienia, pamięć, fiszki, raporty, ustny). */
-export const EMPTY_AI = (): Pick<LocalData, 'explanations' | 'memory' | 'cards' | 'reports' | 'oral'> => ({ explanations: {}, memory: [], cards: [], reports: {}, oral: {} });
+export const EMPTY_AI = (): Pick<LocalData, 'explanations' | 'memory' | 'cards' | 'reports' | 'oral' | 'notes'> => ({ explanations: {}, memory: [], cards: [], reports: {}, oral: {}, notes: {} });
 
 export function emptyData(today: string): LocalData {
   return { stan: defaultStan(today), events: [], sessions: {}, essays: [], ...EMPTY_AI() };
@@ -92,6 +92,7 @@ export function fixStan(raw: unknown, today: string): Stan {
     reported: Array.isArray(s.reported) ? s.reported : [],
     userTasks: Array.isArray(s.userTasks) ? s.userTasks : [],
     extraPct: Number.isFinite(Number(s.extraPct)) ? Math.max(0, Math.min(100, Number(s.extraPct))) : 70,
+    weekGoal: Number(s.weekGoal) > 0 ? Math.min(3000, Math.round(Number(s.weekGoal))) : null,
     updatedAt: Number(s.updatedAt) || 0,
   };
 }
@@ -115,6 +116,7 @@ export function parseLocal(raw: string | null, today: string): LocalData {
       cards: arrOr(o.cards),
       reports: objOr(o.reports, {}),
       oral: objOr(o.oral, {}),
+      notes: objOr(o.notes, {}),
     };
   } catch {
     return emptyData(today);

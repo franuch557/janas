@@ -13,6 +13,7 @@ import { GENERATORS } from '../logic/variants';
 /** Tematy z wariantami zadań (dla planu). */
 const PRACTICE_TOPICS: Partial<Record<SubjectId, string[]>> = {};
 for (const g of GENERATORS) (PRACTICE_TOPICS[g.subjectId] ??= []).includes(g.topic) || PRACTICE_TOPICS[g.subjectId]!.push(g.topic);
+import { missedTasks, readPlanHistory } from '../logic/planHistory';
 import { buildPlan, mockKey, type PlanExam, type PlanResult, type PlanTask } from '../logic/planner';
 import { selectDiagnosis, DIAGNOSIS_MINUTES, type DiagnosisSelection } from '../logic/diagnosis';
 import { topicsFor } from '../data/taxonomy';
@@ -179,6 +180,8 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     priorities,
     lastStudied,
     cardsDue: (date) => data.cards.filter((c) => !c.deleted && (date === today ? c.due <= date || c.reviewedOn === date : c.due === date)).length,
+    missed: missedTasks(readPlanHistory(), today, active.results),
+    everWrong: new Set(active.results.filter((r) => r.max > 0 && r.d < today && (r.pts / r.max) * 100 < 70).map((r) => r.task)),
   });
 
   const resultsByDay = new Map<string, ResultEvent[]>();

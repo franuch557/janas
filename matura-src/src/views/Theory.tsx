@@ -1,9 +1,12 @@
 // Teoria z matematyki: każdy dział jako krótkie lekcje (teoria, wzory) i przykłady rozwiązywane
 // krok po kroku. Treść: data/teoria-matematyka/<temat>.md (opracowanie własne aplikacji).
 
+import { NoteButtons } from './Notes';
+import { VocabDecks } from './vocabParts';
 import { useEffect, useState } from 'react';
 import { MATH_TOPICS } from '../data/taxonomy';
 import { TIPS } from '../data/wskazowki';
+import { HUMAN_TOPICS, MATH_SOURCES } from '../data/teoriaZrodla';
 import { parseTheory, type TheoryExample, type TheoryPart, type TopicTheory } from '../logic/theory';
 import { sameBlank } from './Practice';
 import { GENERATORS } from '../logic/variants';
@@ -12,7 +15,11 @@ import { MathText } from '../ui/MathText';
 import { Empty, IconButton } from '../ui/common';
 import { go } from '../ui/router';
 
-const files = import.meta.glob('../../data/teoria-matematyka/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+const files = {
+  ...import.meta.glob('../../data/teoria-matematyka/*.md', { query: '?raw', import: 'default' }),
+  ...import.meta.glob('../../data/teoria-polski/*.md', { query: '?raw', import: 'default' }),
+  ...import.meta.glob('../../data/teoria-angielski/*.md', { query: '?raw', import: 'default' }),
+} as Record<string, () => Promise<string>>;
 const loaderFor = (topic: string) => Object.entries(files).find(([k]) => k.endsWith(`/${topic}.md`))?.[1];
 export const hasTheory = (topic: string) => !!loaderFor(topic);
 
@@ -140,7 +147,9 @@ function Part({ p }: { p: TheoryPart }) {
 }
 
 function TopicPage({ topic }: { topic: string }) {
-  const t = MATH_TOPICS.find((x) => x.id === topic);
+  const human = HUMAN_TOPICS.find((x) => x.id === topic);
+  const t = MATH_TOPICS.find((x) => x.id === topic) ?? (human ? { id: human.id, name: human.name, levels: ['podstawowy', 'rozszerzony'] as string[] } : undefined);
+  const sources = human ? human.sources : MATH_SOURCES[topic] ?? [];
   const { data, error } = useTheory(topic);
   const tips = TIPS[topic];
   if (!t || !loaderFor(topic)) return <Empty text="Nie ma jeszcze teorii do tego działu." action={{ label: 'Wszystkie działy', run: () => go({ name: 'teoria', topic: null }) }} />;
@@ -149,7 +158,8 @@ function TopicPage({ topic }: { topic: string }) {
     <div className="page th-page">
       <div className="row">
         <IconButton icon="wstecz" label="Wszystkie działy" onClick={() => go({ name: 'teoria', topic: null })} />
-        <span className="lk-eyebrow">{rozsz ? 'Matematyka rozszerzona' : 'Matematyka'}</span>
+        <span className="lk-eyebrow grow">{human ? (human.subject === 'pol-p' ? 'Język polski' : 'Język angielski') : rozsz ? 'Matematyka rozszerzona' : 'Matematyka'}</span>
+        <NoteButtons noteKey={`teoria:${topic}`} title={`Teoria: ${t.name}`} />
       </div>
       <h1>{t.name}</h1>
       {error ? <p className="muted">Nie udało się wczytać teorii. Odśwież stronę.</p> : null}
@@ -158,6 +168,19 @@ function TopicPage({ topic }: { topic: string }) {
       ) : (
         <>
           {data.intro ? <MathText className="th-intro" text={data.intro} /> : null}
+          {sources.length ? (
+            <p className="small muted th-src">
+              {human ? 'Opracowanie własne aplikacji. Źródła do porównania: ' : 'Do porównania na matemaks.pl: '}
+              {sources.map((x, i) => (
+                <span key={x.url}>
+                  {i ? ', ' : ''}
+                  <a href={x.url} target="_blank" rel="noopener noreferrer">
+                    {x.label}
+                  </a>
+                </span>
+              ))}
+            </p>
+          ) : null}
           {data.lessons.length > 1 ? (
             <nav className="chips" aria-label="Lekcje">
               {data.lessons.map((l, i) => (
@@ -184,6 +207,7 @@ function TopicPage({ topic }: { topic: string }) {
               ))}
             </section>
           ))}
+          {topic === 'en-slownictwo' ? <VocabDecks /> : null}
           {tips?.bledy.length ? (
             <section className="card stack">
               <h2>Najczęstsze błędy</h2>
@@ -196,6 +220,16 @@ function TopicPage({ topic }: { topic: string }) {
               </ul>
             </section>
           ) : null}
+          {human ? (
+            <div className="row">
+              <button type="button" className="btn btn-primary" onClick={() => go({ name: 'zadania', subject: human.subject, topic: null })}>
+                Zadania CKE z przedmiotu
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => go({ name: 'teoria', topic: null })}>
+                Inne tematy
+              </button>
+            </div>
+          ) : (
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={() => go({ name: 'cwiczenie', subject: rozsz ? 'mat-r' : 'mat-p', topic })}>
               Przećwicz ten dział
@@ -209,6 +243,7 @@ function TopicPage({ topic }: { topic: string }) {
               Zadania CKE z działu
             </button>
           </div>
+          )}
         </>
       )}
     </div>
@@ -218,13 +253,15 @@ function TopicPage({ topic }: { topic: string }) {
 export function TheoryView({ topic }: { topic: string | null }) {
   if (topic) return <TopicPage topic={topic} />;
   const groups = [
-    { name: 'Poziom podstawowy i rozszerzony', list: MATH_TOPICS.filter((t) => t.levels.includes('podstawowy')) },
-    { name: 'Tylko poziom rozszerzony', list: MATH_TOPICS.filter((t) => !t.levels.includes('podstawowy')) },
+    { name: 'Matematyka: poziom podstawowy i rozszerzony', list: MATH_TOPICS.filter((t) => t.levels.includes('podstawowy')) },
+    { name: 'Matematyka: tylko poziom rozszerzony', list: MATH_TOPICS.filter((t) => !t.levels.includes('podstawowy')) },
+    { name: 'Język polski', list: HUMAN_TOPICS.filter((t) => t.subject === 'pol-p') },
+    { name: 'Język angielski', list: HUMAN_TOPICS.filter((t) => t.subject === 'ang-p') },
   ];
   return (
     <div className="page">
-      <h1>Teoria z matematyki</h1>
-      <p className="muted">Każdy dział krok po kroku: najpierw teoria i wzory, potem przykłady z rozwiązaniem pokazywanym krok po kroku.</p>
+      <h1>Teoria</h1>
+      <p className="muted">Każdy temat krok po kroku: najpierw teoria, potem przykłady z rozwiązaniem pokazywanym krok po kroku i zadanie „Sprawdź się”.</p>
       {groups.map((g) => (
         <section key={g.name} className="stack">
           <h2>{g.name}</h2>

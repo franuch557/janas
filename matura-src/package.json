@@ -10,7 +10,7 @@
     "test": "vitest run",
     "import-cke": "node scripts/import-cke.mjs",
     "validate": "node scripts/validate-exams.mjs",
-    "build:pages": "tsc --noEmit && vite build --mode pages && node tools/pakiety-na-pliki.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages && node tools/pakiety-na-pliki.mjs && node tools/offline-lista.mjs",
     "pages:publish": "node tools/pages-publish.mjs",
     "build:jeden-plik": "tsc --noEmit && vite build --mode jeden-plik && node tools/jeden-plik.mjs",
     "embed-images": "node scripts/embed-images.mjs",
@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/onest": "^5.3.1",
     "@huggingface/transformers": "^3.7.6",
     "@supabase/supabase-js": "^2.119.2",
     "fflate": "^0.8.2",

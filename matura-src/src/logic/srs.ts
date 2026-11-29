@@ -1,7 +1,7 @@
 import { addDays } from './dates';
 
 /** Odstępy powtórek w dniach. */
-export const INTERVALS = [1, 3, 7, 14] as const;
+export const INTERVALS = [1, 3, 7, 14, 30] as const;
 
 /**
  * Odstęp do następnej powtórki zależny od ostatniego wyniku:
@@ -32,15 +32,17 @@ export interface SrsState {
 export const NEW_SRS: SrsState = { status: 'nowe', step: 0, nextReview: null, lastDate: null, lastPct: null, attempts: 0 };
 
 /**
- * Stan powtórki po kolejnym wyniku. Wynik od 90% po powtórce z odstępem
- * 14 dni kończy zadanie: nie wraca już do planu.
+ * Stan powtórki po kolejnym wyniku. Wynik od 90% po powtórce 14-dniowej daje
+ * jeszcze jedną po 30 dniach; wynik od 90% po niej kończy zadanie.
  */
 export function nextSrs(prev: SrsState, pct: number, date: string): SrsState {
   const r = Math.max(0, Math.min(100, Math.round(pct)));
-  const finished = r >= 90 && prev.step === 3 && prev.attempts > 0;
+  const finished = r >= 90 && prev.step === 4 && prev.attempts > 0;
   // ponowna próba tego samego dnia po słabym wyniku: najwyżej 3 dni (jeszcze nie utrwalone)
   const sameDayRetry = prev.lastDate === date && (prev.lastPct ?? 100) < 50;
-  const step = sameDayRetry ? Math.min(stepFor(r), 1) : stepFor(r);
+  const base = sameDayRetry ? Math.min(stepFor(r), 1) : stepFor(r);
+  // ≥ 90% po powtórce 14-dniowej: następna za 30 dni
+  const step = r >= 90 && prev.step >= 3 && prev.attempts > 0 ? 4 : base;
   return {
     status: finished ? 'zrobione' : 'do powtórki',
     step,

@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { SUBJECTS } from '../model';
 import type { DayPlan, PlanItem } from '../model';
 import { useStore } from '../store/AppStore';
-import { addDays, capitalize, dayName, fmtRange, fmtWeekdayDay, weekStart, weekday } from '../logic/dates';
+import { addDays, capitalize, dayName, diffDays, fmtDayMonth, fmtRange, fmtWeekdayDay, weekStart, weekday } from '../logic/dates';
 import { count, fmtNum, zadan } from '../logic/format';
 import { pct } from '../logic/scoring';
-import { Confirm, Empty, IconButton, MoreMenu, SubjectTag, Tag } from '../ui/common';
+import { Confirm, Empty, IconButton, MoreMenu, SubjectTag, Tag, useMedia } from '../ui/common';
+import { Icon } from '../ui/icons';
+import { phaseSplit } from '../logic/planner';
 import { AddSheet, itemTitle, openItem, SwapSheet, usePlanEdit } from './planParts';
 import { PacksBanner, SyncBanner } from './Start';
 
@@ -85,7 +88,15 @@ function DayCard({ date, plan, editing, onAdd, onSwap }: { date: string; plan: D
           <span className="small muted">wolne</span>
         )}
       </div>
-      {!past ? (
+      {past ? (
+        items.length ? (
+          <div>
+            {items.map((it, i) => (
+              <Row key={it.ref} date={date} item={it} editing={false} first={i === 0} last={i === items.length - 1} onSwap={() => onSwap(it)} />
+            ))}
+          </div>
+        ) : null
+      ) : (
         <div>
           {plan?.notes.map((n) => (
             <p key={n} className="small muted">
@@ -99,6 +110,102 @@ function DayCard({ date, plan, editing, onAdd, onSwap }: { date: string; plan: D
             Dodaj zadanie
           </button>
         </div>
+      )}
+    </section>
+  );
+}
+
+/** Oś czasu do matury: trzy fazy nauki i znacznik „dziś”. */
+function PhaseBar() {
+  const { data, today } = useStore();
+  const exams = SUBJECTS.filter((s) => data.stan.enabled[s.id]).map((s) => s.examDate).sort();
+  if (!exams.length || exams[0] < today) return null;
+  const first = exams[0];
+  const last = exams[exams.length - 1];
+  const start = [data.stan.startedAt, today].filter(Boolean).sort()[0] as string;
+  const { mixed: p2, final: p3 } = phaseSplit(first);
+  const phases = [
+    { name: 'Nowe działy i podstawy', from: start, to: p2 < p3 ? p2 : p3 },
+    { name: 'Arkusze i zadania mieszane', from: p2 < p3 ? p2 : p3, to: p3 },
+    { name: 'Powtórki i arkusze na czas', from: p3, to: first },
+  ].filter((x) => x.to > x.from);
+  const total = Math.max(1, diffDays(last, start));
+  const pos = (x: string) => `${Math.min(100, Math.max(0, (diffDays(x, start) / total) * 100))}%`;
+  const now = phases.find((x) => today >= x.from && today < x.to) ?? phases[phases.length - 1];
+  return (
+    <section className="phase card" aria-label="Fazy nauki do matury">
+      <div className="phase-head">
+        <span>
+          Teraz: <b>{now.name.toLowerCase()}</b>
+        </span>
+        <span className="muted small tnum">do {fmtDayMonth(now.to)}</span>
+      </div>
+      <div className="phase-bar">
+        {phases.map((x, i) => (
+          <span key={x.name} className={`phase-seg ph-${i + 1}${x === now ? ' now' : ''}`} style={{ left: pos(x.from), width: `calc(${pos(x.to)} - ${pos(x.from)})` }} title={`${x.name}: ${fmtDayMonth(x.from)} – ${fmtDayMonth(x.to)}`} />
+        ))}
+        <span className="phase-exams" style={{ left: pos(first), width: `calc(${pos(last)} - ${pos(first)} + 4px)` }} title="Egzaminy" />
+        <span className="phase-today" style={{ left: pos(today) }} aria-hidden="true" />
+      </div>
+      <div className="phase-legend">
+        {phases.map((x, i) => (
+          <span key={x.name} className={`ph-l ph-${i + 1}`}>
+            {x.name}
+            <span className="muted tnum"> {fmtDayMonth(x.from)} – {fmtDayMonth(x.to)}</span>
+          </span>
+        ))}
+        <span className="ph-l ph-ex">
+          Egzaminy<span className="muted tnum"> {fmtDayMonth(first)} – {fmtDayMonth(last)}</span>
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/** Kolumna dnia w widoku tygodnia na komputerze. */
+function DayColumn({ date, plan, onAdd }: { date: string; plan: DayPlan | undefined; onAdd: () => void }) {
+  const { d, today } = useStore();
+  const past = date < today;
+  const items = plan?.items ?? [];
+  const work = items.filter((i) => i.kind !== 'korepetycje');
+  const over = plan && plan.used > plan.available;
+  const studied = d.days.has(date);
+  return (
+    <section className={`day-col${date === today ? ' today' : ''}${past ? ' past' : ''}`} aria-label={fmtWeekdayDay(date)}>
+      <header className="day-col-h">
+        <span className="dc-name">{SHORT[weekday(date)]}</span>
+        <span className="dc-date tnum">{Number(date.slice(8))}</span>
+        {date === today ? <span className="dc-today">dziś</span> : null}
+      </header>
+      {plan?.notes.some((n) => n.startsWith('Lżejszy')) ? <span className="dc-light" title={plan.notes.find((n) => n.startsWith('Lżejszy'))}>lżejszy dzień</span> : null}
+      <div className="dc-sum small tnum">
+        {past ? (studied ? <span style={{ color: 'var(--dobrze-tekst)' }}>nauka zrobiona</span> : work.length ? 'pominięty' : 'wolne') : work.length ? <span style={{ color: over ? 'var(--seria-tekst)' : undefined }}>{plan!.used} min</span> : 'wolne'}
+      </div>
+      <div className="dc-items">
+        {items.map((it) => {
+          const done = d.doneOf(date, it);
+          return (
+            <button
+              key={it.ref}
+              type="button"
+              className={`dc-item${done ? ' done' : past ? ' missed' : ''}`}
+              style={it.subjectId ? { ['--sc' as string]: `var(--s-${it.subjectId})` } : undefined}
+              onClick={() => openItem(it, d)}
+              disabled={it.kind === 'korepetycje'}
+            >
+              <span className="dc-t">{itemTitle(it, d)}</span>
+              <span className="dc-m tnum">
+                {done ? <Icon name="ok" size={14} /> : null}
+                {it.minutes} min
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {!past ? (
+        <button type="button" className="dc-add" onClick={onAdd} aria-label={`Dodaj zadanie: ${fmtWeekdayDay(date)}`}>
+          + Dodaj
+        </button>
       ) : null}
     </section>
   );
@@ -111,6 +218,8 @@ export function PlanView() {
   const [adding, setAdding] = useState<string | null>(null);
   const [swap, setSwap] = useState<{ date: string; item: PlanItem } | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const wide = useMedia('(min-width: 1080px)');
+  const [sel, setSel] = useState(today);
   const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
   const byDate = new Map(d.plan.days.map((x) => [x.date, x]));
   const lastPlan = d.plan.days[d.plan.days.length - 1]?.date ?? today;
@@ -128,7 +237,7 @@ export function PlanView() {
   };
 
   return (
-    <div className="page wide">
+    <div className="page wide plan-page">
       <div className="row-between">
         <h1 className="ptitle">Plan</h1>
         <button type="button" className={`btn ${editing ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setEditing((e) => !e)}>
@@ -137,11 +246,12 @@ export function PlanView() {
       </div>
       <SyncBanner />
       <PacksBanner />
+      <PhaseBar />
       <div className="stack">
         <div className="row-between">
-          <IconButton icon="wstecz" label="Poprzedni tydzień" onClick={() => setWs(addDays(ws, -7))} disabled={ws <= weekStart(today)} />
+          <IconButton icon="wstecz" label="Poprzedni tydzień" onClick={() => { setWs(addDays(ws, -7)); setSel(addDays(ws, -7)); }} disabled={ws <= weekStart(today)} />
           <span style={{ fontWeight: 650 }}>{fmtRange(days[0], days[6])}</span>
-          <IconButton icon="dalej" label="Następny tydzień" onClick={() => setWs(addDays(ws, 7))} disabled={addDays(ws, 7) > lastPlan} />
+          <IconButton icon="dalej" label="Następny tydzień" onClick={() => { setWs(addDays(ws, 7)); setSel(addDays(ws, 7)); }} disabled={addDays(ws, 7) > lastPlan} />
         </div>
         <div className="week-strip only-phone" role="list" aria-label="Dni tygodnia">
           {days.map((date) => (
@@ -150,7 +260,8 @@ export function PlanView() {
               type="button"
               role="listitem"
               className={date === today ? 'today' : undefined}
-              onClick={() => document.getElementById(`dzien-${date}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              aria-current={!editing && date === sel ? 'true' : undefined}
+              onClick={() => (editing ? document.getElementById(`dzien-${date}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : setSel(date))}
               aria-label={fmtWeekdayDay(date)}
             >
               <span>{SHORT[weekday(date)]}</span>
@@ -173,6 +284,16 @@ export function PlanView() {
         </div>
       ) : d.plan.days.length === 0 ? (
         <Empty text="Plan pojawi się, gdy włączysz przedmioty w ustawieniach." action={{ label: 'Otwórz ustawienia', run: () => (window.location.hash = '#ustawienia') }} />
+      ) : wide && !editing ? (
+        <div className="week7">
+          {days.map((date) => (
+            <DayColumn key={date} date={date} plan={byDate.get(date)} onAdd={() => setAdding(date)} />
+          ))}
+        </div>
+      ) : !wide && !editing ? (
+        <div className="plan-days">
+          <DayCard date={days.includes(sel) ? sel : days[0]} plan={byDate.get(days.includes(sel) ? sel : days[0])} editing={false} onAdd={() => setAdding(days.includes(sel) ? sel : days[0])} onSwap={(item) => setSwap({ date: sel, item })} />
+        </div>
       ) : (
         <div className={`plan-days week-grid${editing ? ' editing' : ''}`}>
           {days.map((date) => (

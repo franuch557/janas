@@ -38,6 +38,36 @@ Oblicz $\dfrac{9^4 \cdot 27}{3^{9}}$.
 Odpowiedź: $9$
 Wynik: 9
 
+## Pierwiastki i usuwanie niewymierności
+Pierwiastek kwadratowy z liczby $a \geq 0$ to taka liczba $b \geq 0$, że $b^2 = a$. Pierwiastek trzeciego stopnia istnieje także z liczb ujemnych: $\sqrt[3]{-8} = -2$.
+
+> $\sqrt{a \cdot b} = \sqrt{a} \cdot \sqrt{b}$, $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$ (dla $a, b \geq 0$, $b \neq 0$)
+> Wyłączanie czynnika: $\sqrt{50} = \sqrt{25 \cdot 2} = 5\sqrt{2}$
+> Usuwanie niewymierności: $\frac{1}{\sqrt{a}} = \frac{\sqrt{a}}{a}$, a przy $\sqrt{a} \pm \sqrt{b}$ w mianowniku mnożymy przez sprzężenie
+
+> Uwaga: $\sqrt{a + b} \neq \sqrt{a} + \sqrt{b}$, np. $\sqrt{9 + 16} = 5$, a $\sqrt{9} + \sqrt{16} = 7$.
+
+### Przykład: uproszczenie sumy pierwiastków
+Oblicz $\sqrt{18} + \sqrt{32}$.
+1. $\sqrt{18} = \sqrt{9 \cdot 2} = 3\sqrt{2}$.
+2. $\sqrt{32} = \sqrt{16 \cdot 2} = 4\sqrt{2}$.
+3. $3\sqrt{2} + 4\sqrt{2} = 7\sqrt{2}$.
+Odpowiedź: $7\sqrt{2}$
+
+### Przykład: sprzężenie w mianowniku
+Usuń niewymierność z mianownika: $\frac{2}{\sqrt{3} - 1}$.
+1. Mnożymy licznik i mianownik przez $\sqrt{3} + 1$.
+2. Mianownik: $(\sqrt{3} - 1)(\sqrt{3} + 1) = 3 - 1 = 2$.
+3. $\frac{2(\sqrt{3} + 1)}{2} = \sqrt{3} + 1$.
+Odpowiedź: $\sqrt{3} + 1$
+
+### Sprawdź się: pierwiastek z iloczynu
+Oblicz $\sqrt{2} \cdot \sqrt{8}$.
+1. $\sqrt{2 \cdot 8} = \sqrt{16}$.
+2. $\sqrt{16} = 4$.
+Odpowiedź: $4$
+Wynik: 4
+
 ## Wykładnik ujemny i wymierny
 > $a^{-n} = \dfrac{1}{a^n}$ – minus w wykładniku to **odwrotność**
 > $a^{\frac{m}{n}} = \sqrt[n]{a^m}$ – mianownik to stopień pierwiastka, licznik to potęga

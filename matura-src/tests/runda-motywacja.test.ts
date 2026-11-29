@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { bestStreak, milestones, weekGoalMinutes } from '../src/logic/milestones';
+import { byLostPoints, bySlowness, topicLosses } from '../src/logic/losses';
+import { weakTopics } from '../src/logic/weekly';
+import { motifsForTopic, buildMotifs } from '../src/logic/motifs';
+import { planChecks, planToText, EMPTY_PLAN } from '../src/views/essayPlan';
+import type { ResultEvent } from '../src/model';
+
+const res = (p: Partial<ResultEvent>): ResultEvent => ({ id: Math.random().toString(36), k: 'w', at: 1, d: '2026-11-25', task: 't', subj: 'mat-p', topics: ['potegi'], pts: 0, max: 1, sec: 60, src: 'zadanie', ...p });
+
+describe('kamienie milowe', () => {
+  it('najdłuższa seria liczy dni z rzędu', () => {
+    expect(bestStreak(new Set(['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-05']))).toBe(3);
+  });
+  it('próg zadań jest zdobyty po 10 różnych zadaniach', () => {
+    const results = Array.from({ length: 10 }, (_, i) => res({ task: `t${i}` }));
+    const m = milestones({ active: { results, sessions: [], ticks: [] } as never, days: new Set(), today: '2026-11-29', cardReviews: 0, epochs: [] });
+    expect(m.find((x) => x.id === 'zad-10')?.done).toBe(true);
+    expect(m.find((x) => x.id === 'zad-50')?.detail).toBe('10 z 50');
+  });
+  it('cel tygodniowy: własny albo suma dni', () => {
+    expect(weekGoalMinutes([60, 30, 30, 30, 30, 30, 60], null)).toBe(270);
+    expect(weekGoalMinutes([60, 30, 30, 30, 30, 30, 60], 300)).toBe(300);
+  });
+});
+
+describe('słabe tematy i straty', () => {
+  it('słaby temat tygodnia ma co najmniej 2 zadania poniżej 70%', () => {
+    const r = [res({ d: '2026-11-24' }), res({ d: '2026-11-25', pts: 1 }), res({ d: '2026-11-25', topics: ['ciagi'], pts: 1 })];
+    expect(weakTopics(r, '2026-11-23').map((x) => x.topic)).toEqual(['potegi']);
+  });
+  it('utracone punkty i powolne tematy', () => {
+    const minutes = () => 2;
+    const r = [res({ task: 'a', sec: 600 }), res({ task: 'b', sec: 600 }), res({ task: 'c', topics: ['ciagi'], pts: 1, sec: 60 })];
+    const l = topicLosses(r, 'mat-p', '2026-11-29', minutes);
+    expect(byLostPoints(l)[0].topic).toBe('potegi');
+    expect(bySlowness(l).map((x) => x.topic)).toEqual(['potegi']);
+  });
+});
+
+describe('plan wypracowania', () => {
+  it('lista CKE i szkielet tekstu', () => {
+    expect(planChecks(EMPTY_PLAN).every((c) => !c.ok)).toBe(true);
+    const p = { ...EMPTY_PLAN, teza: 'Bunt bywa konieczny, ale zawsze ma swoją cenę.', lektura: 'Antygona', lekturaArg: 'Antygona grzebie brata wbrew zakazowi Kreona i płaci za to życiem.' };
+    const c = planChecks(p);
+    expect(c[0].ok && c[1].ok).toBe(true);
+    expect(planToText(p)).toContain('Antygona: Antygona grzebie');
+  });
+  it('motyw z tematu kieruje do lektur', () => {
+    const books = [{ id: 'antygona', sekcje: [{ tytul: 'Motywy literackie', bloki: [{ typ: 'punkt', etykieta: 'Bunt', tekst: 'sprzeciw wobec władzy.' }] }] }];
+    const m = buildMotifs([{ id: 'antygona', tytul: 'Antygona', autor: 'Sofokles', epoka: 'Antyk' }], (id) => books.find((b) => b.id === id) ?? null);
+    expect(motifsForTopic('Bunt i jego konsekwencje dla człowieka.', m)[0].uses[0].title).toBe('Antygona');
+  });
+});

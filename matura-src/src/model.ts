@@ -139,6 +139,8 @@ export interface Stan {
   resetAt: number;
   /** Oczekiwany wynik przedmiotu dodatkowego do rekrutacji (egzamin zawodowy), w %. */
   extraPct: number;
+  /** Cel tygodniowy w minutach; null = suma minut z dni tygodnia. */
+  weekGoal: number | null;
   /** Czas ostatniej zmiany każdego pola ustawień (scalanie po polach). */
   fieldAt?: Record<string, number>;
 }
@@ -164,6 +166,7 @@ export function defaultStan(today: string): Stan {
     notifiedOn: null,
     resetAt: 0,
     extraPct: 70,
+    weekGoal: null,
   };
 }
 
@@ -248,6 +251,8 @@ export interface SessionAnswer {
   /** Kto ocenił (samoocena albo Claude) i uzasadnienie oceny Claude'a. */
   by?: 'claude' | 'samoocena' | 'automat';
   feedback?: string;
+  /** Plan wypracowania (teza, argumenty, kontekst, wniosek). */
+  plan?: Record<string, string>;
 }
 
 export interface Session {
@@ -275,6 +280,8 @@ export interface Session {
   /** Wypracowanie: wybrany temat, tekst i stoper. */
   essayTaskId?: string | null;
   timerOn?: boolean;
+  /** Jak na maturze: czas leci także po wyjściu z aplikacji, bez pauzy. */
+  strict?: boolean;
 }
 
 // ---------- Wypracowania (dokument „wypracowania”) ----------
@@ -363,6 +370,16 @@ export interface OralNote {
   at: number;
 }
 
+/** Notatka lub zakładka ucznia przy zadaniu, lektorze albo lekcji teorii. Pusta i bez zakładki = usunięta. */
+export interface UserNote {
+  /** np. `zadanie:<id>`, `lektura:<id>`, `teoria:<temat>` */
+  key: string;
+  title: string;
+  text: string;
+  bookmark: boolean;
+  at: number;
+}
+
 export interface LocalData {
   stan: Stan;
   events: AppEvent[];
@@ -373,4 +390,5 @@ export interface LocalData {
   cards: Flashcard[];
   reports: Record<string, WeeklyNote>;
   oral: Record<string, OralNote>;
+  notes: Record<string, UserNote>;
 }

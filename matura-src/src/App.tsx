@@ -2,11 +2,15 @@ import { MemoryMapView, ReviewView } from './views/Review';
 import { PracticeView } from './views/Practice';
 import { CommuteView } from './views/Commute';
 import { MistakesView, QuizView } from './views/Quiz';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store/AppStore';
 import { FOCUS_ROUTES, go, useRoute, type Route } from './ui/router';
 import { Icon } from './ui/icons';
-import { useNow } from './ui/common';
+import { Sheet, useNow } from './ui/common';
+import { Logo } from './ui/Logo';
+import { savePlanDay } from './logic/planHistory';
+import { SUBJECTS } from './model';
+import { diffDays } from './logic/dates';
 import { dni, fmtAgo } from './logic/format';
 import { StartView } from './views/Start';
 import { PlanView } from './views/Plan';
@@ -22,9 +26,14 @@ import { useReminder } from './views/reminder';
 import { FlashcardsView } from './views/Flashcards';
 import { QuickMode } from './views/QuickMode';
 import { BookView, BooksView, OralQuestionView, OralView } from './views/Books';
+import { OralExam } from './views/OralExam';
+import { NotesView } from './views/Notes';
+import { MotifsView } from './views/Motifs';
+import { QuickPlan } from './views/QuickPlan';
+import { FormulaPractice } from './views/FormulaPractice';
 import { TheoryView } from './views/Theory';
 
-const TITLES: Record<string, string> = { plan: 'Plan', zadania: 'Zadania', arkusze: 'Arkusze', postep: 'Postęp', ustawienia: 'Ustawienia', fiszki: 'Fiszki', lektury: 'Lektury', lektura: 'Lektury', ustny: 'Ustny polski', 'ustny-pytanie': 'Ustny polski', 'mapa-pamieci': 'Mapa pamięci', teoria: 'Teoria' };
+const TITLES: Record<string, string> = { plan: 'Plan', zadania: 'Zadania', arkusze: 'Arkusze', postep: 'Postęp', ustawienia: 'Ustawienia', notatki: 'Moje notatki', motywy: 'Motywy', fiszki: 'Fiszki', lektury: 'Lektury', lektura: 'Lektury', ustny: 'Ustny polski', 'ustny-pytanie': 'Ustny polski', 'mapa-pamieci': 'Mapa pamięci', teoria: 'Teoria' };
 
 const NAV = [
   { name: 'start', label: 'Start', icon: 'start' },
@@ -36,6 +45,14 @@ const NAV = [
   { name: 'postep', label: 'Postęp', icon: 'postep' },
 ] as const;
 
+/** Na telefonie 5 zakładek + „Więcej”. */
+const PHONE_NAV = NAV.filter((n) => ['start', 'plan', 'zadania', 'fiszki', 'postep'].includes(n.name));
+const MORE_NAV = [
+  { name: 'arkusze', label: 'Arkusze', icon: 'arkusze' },
+  { name: 'lektury', label: 'Lektury', icon: 'lektury' },
+  { name: 'notatki', label: 'Moje notatki', icon: 'notatka' },
+  { name: 'ustawienia', label: 'Ustawienia', icon: 'ustawienia' },
+] as const;
 
 export function useSyncInfo() {
   const { sync } = useStore();
@@ -69,9 +86,17 @@ export function SyncButton() {
 }
 
 function Shell({ route, children }: { route: Route; children: React.ReactNode }) {
-  const { d, toasts, dismissToast } = useStore();
+  const { d, data, today, toasts, dismissToast } = useStore();
   const sync = useSyncInfo();
-  const active = route.name === 'zadanie' || route.name === 'teoria' ? 'zadania' : ['lektura', 'ustny', 'ustny-pytanie'].includes(route.name) ? 'lektury' : route.name === 'mapa-pamieci' ? 'postep' : route.name;
+  const [more, setMore] = useState(false);
+  const work = (d.todayPlan?.items ?? []).filter((i) => i.kind !== 'korepetycje');
+  const leftToday = work.filter((i) => !d.doneOf(today, i)).length;
+  const cards = data.cards.filter((c) => !c.deleted && c.due <= today && c.reviewedOn !== today).length;
+  const counts: Record<string, number> = { start: leftToday, fiszki: cards };
+  const nextExam = SUBJECTS.filter((s) => data.stan.enabled[s.id] && s.examDate >= today).sort((a, b) => a.examDate.localeCompare(b.examDate))[0];
+  const daysLeft = nextExam ? diffDays(nextExam.examDate, today) : null;
+  const syncBad = sync.color != null;
+  const active = route.name === 'zadanie' || route.name === 'teoria' ? 'zadania' : ['lektura', 'ustny', 'ustny-pytanie', 'motywy'].includes(route.name) ? 'lektury' : route.name === 'mapa-pamieci' ? 'postep' : route.name;
   const focus = FOCUS_ROUTES.has(route.name);
   const toastsEl = (
     <div className={`toasts${focus ? ' focus-mode' : ''}`} aria-live="polite">
@@ -108,7 +133,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
       </a>
       <nav className="sidebar" aria-label="Nawigacja główna">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true" />
+          <Logo size={34} />
           Matura 2027
         </div>
         {NAV.map((n) => (
@@ -117,6 +142,11 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
               <Icon name={n.icon} />
             </span>
             {n.label}
+            {counts[n.name] ? (
+              <span className="nav-n tnum" aria-label={n.name === 'start' ? `${counts[n.name]} na dziś` : `${counts[n.name]} do powtórki`}>
+                {counts[n.name]}
+              </span>
+            ) : null}
           </a>
         ))}
         <div className="spacer" />
@@ -126,6 +156,12 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
             <Icon name={sync.icon} size={18} /> {sync.text}
           </span>
         </div>
+        <a href="#notatki" className="navitem" aria-current={active === 'notatki' ? 'page' : undefined}>
+          <span className="pill">
+            <Icon name="notatka" />
+          </span>
+          Moje notatki
+        </a>
         <a href="#ustawienia" className="navitem" aria-current={active === 'ustawienia' ? 'page' : undefined}>
           <span className="pill">
             <Icon name="ustawienia" />
@@ -135,29 +171,53 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
       </nav>
       <div>
         <header className="topbar">
-          <span className="brand-mark" aria-hidden="true" />
+          <Logo size={30} />
           <span className="title" aria-hidden={route.name !== 'start' ? true : undefined}>
             {TITLES[route.name] ?? 'Matura 2027'}
           </span>
-          <SyncButton />
-          <button type="button" className="btn btn-icon" aria-label="Ustawienia" title="Ustawienia" onClick={() => go('#ustawienia')}>
-            <Icon name="ustawienia" />
-          </button>
+          {syncBad ? <SyncButton /> : null}
+          {daysLeft != null ? (
+            <a href="#start" className="top-count tnum" aria-label={`${dni(daysLeft)} do egzaminu: ${nextExam!.name.toLowerCase()}`}>
+              <b>{dni(daysLeft)}</b> do matury
+            </a>
+          ) : null}
         </header>
         <main className="main" id="tresc" tabIndex={-1}>
           {children}
         </main>
       </div>
       <nav className="bottomnav" aria-label="Nawigacja główna">
-        {NAV.map((n) => (
+        {PHONE_NAV.map((n) => (
           <a key={n.name} href={`#${n.name}`} className="navitem" aria-current={active === n.name ? 'page' : undefined}>
             <span className="pill">
               <Icon name={n.icon} />
+              {counts[n.name] ? <span className="nav-dot" aria-hidden="true" /> : null}
             </span>
             {n.label}
           </a>
         ))}
+        <button type="button" className="navitem" aria-haspopup="dialog" aria-current={MORE_NAV.some((n) => n.name === active) ? 'page' : undefined} onClick={() => setMore(true)}>
+          <span className="pill">
+            <Icon name="wiecej" />
+          </span>
+          Więcej
+        </button>
       </nav>
+      {more ? (
+        <Sheet title="Więcej" onClose={() => setMore(false)}>
+          <div className="more-list">
+            {MORE_NAV.map((n) => (
+              <a key={n.name} href={`#${n.name}`} className="more-item" aria-current={active === n.name ? 'page' : undefined} onClick={() => setMore(false)}>
+                <Icon name={n.icon} />
+                {n.label}
+              </a>
+            ))}
+          </div>
+          <p className="small muted row" style={{ color: sync.color ?? undefined }}>
+            <Icon name={sync.icon} size={18} /> {sync.text}
+          </p>
+        </Sheet>
+      ) : null}
       {toastsEl}
     </div>
   );
@@ -169,10 +229,16 @@ function useTheme() {
   useEffect(() => {
     const el = document.documentElement;
     el.lang = 'pl';
-    if (theme === 'jasny') el.setAttribute('data-theme', 'light');
-    else if (theme === 'ciemny') el.setAttribute('data-theme', 'dark');
-    else el.removeAttribute('data-theme');
     el.setAttribute('data-size', textSize);
+    // Motyw „systemowy” śledzi ustawienie telefonu/komputera na bieżąco.
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = theme === 'ciemny' || (theme === 'system' && mq.matches);
+      el.setAttribute('data-theme', dark ? 'dark' : 'light');
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
   }, [theme, textSize]);
 }
 
@@ -200,8 +266,13 @@ function useShortcuts(enabled: boolean) {
 
 export default function App() {
   const route = useRoute();
-  const { data, ready } = useStore();
+  const { data, ready, d, today } = useStore();
   useTheme();
+  // historia planu: zaległe zadania wracają w kolejnych dniach
+  const todayTasks = (d.todayPlan?.items ?? []).map((i) => i.taskId).filter((x): x is string => !!x).join(',');
+  useEffect(() => {
+    if (ready && data.stan.onboarded && !d.packsLoading) savePlanDay(today, todayTasks ? todayTasks.split(',') : []);
+  }, [ready, data.stan.onboarded, d.packsLoading, today, todayTasks]);
   useReminder();
   const focus = FOCUS_ROUTES.has(route.name);
   useShortcuts(!focus);
@@ -246,6 +317,18 @@ export default function App() {
     case 'ustawienia':
       view = <SettingsView />;
       break;
+    case 'notatki':
+      view = <NotesView />;
+      break;
+    case 'motywy':
+      view = <MotifsView />;
+      break;
+    case 'plan-wypracowania':
+      view = <QuickPlan />;
+      break;
+    case 'wzory':
+      view = <FormulaPractice />;
+      break;
     case 'fiszki':
       view = <FlashcardsView />;
       break;
@@ -256,7 +339,7 @@ export default function App() {
       view = <QuickMode key="10" minutes={10} />;
       break;
     case 'cwiczenie':
-      view = <PracticeView key={`${route.subject}-${route.topic}`} subject={route.subject} topic={route.topic} />;
+      view = <PracticeView key={`${route.subject}-${route.topic}-${route.goal ? 'g' : ''}`} subject={route.subject} topic={route.topic} goal={route.goal ? 2 : undefined} />;
       break;
     case 'sprawdzian':
       view = <QuizView />;
@@ -284,6 +367,9 @@ export default function App() {
       break;
     case 'ustny':
       view = <OralView />;
+      break;
+    case 'ustny-egzamin':
+      view = <OralExam />;
       break;
     case 'ustny-pytanie':
       view = <OralQuestionView key={route.nr} nr={route.nr} />;

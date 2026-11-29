@@ -2,6 +2,41 @@
 
 Funkcja kwadratowa to jeden z najważniejszych działów: postacie wzoru, wierzchołek, monotoniczność, największa i najmniejsza wartość, a na rozszerzeniu – zadania z parametrem i wzory Viète'a.
 
+## Funkcja i jej własności
+Funkcja przyporządkowuje każdemu argumentowi $x$ z dziedziny **dokładnie jedną** wartość $f(x)$. Z wykresu odczytujesz:
+- **dziedzinę** – zbiór argumentów (rzut wykresu na oś $Ox$),
+- **zbiór wartości** – rzut wykresu na oś $Oy$,
+- **miejsca zerowe** – argumenty, dla których $f(x) = 0$ (punkty przecięcia z osią $Ox$),
+- **monotoniczność** – przedziały, na których funkcja rośnie albo maleje,
+- **wartość największą i najmniejszą**.
+
+> $y = f(x - a)$ – wykres przesunięty o $a$ w **prawo** (dla $a < 0$ w lewo)
+> $y = f(x) + b$ – wykres przesunięty o $b$ w **górę**
+> $y = -f(x)$ – odbicie względem osi $Ox$, $y = f(-x)$ – względem osi $Oy$
+
+> Uwaga: przesunięcie w poziomie działa „odwrotnie”: $f(x - 3)$ to przesunięcie o $3$ w prawo, a $f(x + 3)$ o $3$ w lewo.
+
+### Przykład: dziedzina wzoru
+Wyznacz dziedzinę funkcji $f(x) = \frac{2}{x - 4} + \sqrt{x}$.
+1. Mianownik nie może być zerem: $x \neq 4$.
+2. Pod pierwiastkiem kwadratowym liczba nieujemna: $x \geq 0$.
+3. Łączymy warunki.
+Odpowiedź: $D = \langle 0, 4) \cup (4, +\infty)$
+
+### Przykład: przesunięcie paraboli
+Wykres $y = x^2$ przesunięto o $2$ w prawo i o $3$ w dół. Podaj wzór nowej funkcji i jej wierzchołek.
+1. O $2$ w prawo: zamieniamy $x$ na $x - 2$.
+2. O $3$ w dół: odejmujemy $3$.
+3. $y = (x - 2)^2 - 3$, wierzchołek $(2, -3)$.
+Odpowiedź: $y = (x - 2)^2 - 3$, $W = (2, -3)$
+
+### Sprawdź się: wartość funkcji
+Dla $f(x) = 3x^2 - 5x + 1$ oblicz $f(2)$.
+1. $f(2) = 3 \cdot 4 - 5 \cdot 2 + 1$.
+2. $12 - 10 + 1 = 3$.
+Odpowiedź: $3$
+Wynik: 3
+
 ## Trzy postacie funkcji kwadratowej
 
 > **ogólna:** $f(x) = ax^2 + bx + c$

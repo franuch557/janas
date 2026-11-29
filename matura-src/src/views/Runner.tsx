@@ -20,6 +20,7 @@ import { addDays } from '../logic/dates';
 import { suggestTasks } from '../logic/planner';
 import { AnswerCard, SelfGrade } from '../ui/AnswerCard';
 import { AudioPlayer } from '../ui/AudioPlayer';
+import { TtsPlayer, useTranscript } from '../ui/TtsPlayer';
 import { ContextSheet, TaskSheet } from '../ui/TaskImage';
 import { FormulasButton } from '../ui/Formulas';
 import { displayNr } from '../logic/cke';
@@ -68,6 +69,11 @@ export function Runner({ sessionId, title }: { sessionId: string; title: string 
     const cur = ref.current;
     if (!cur || cur.status !== 'trwa') return;
     const id = cur.id;
+    // jak na maturze: zegar nie staje, liczy czas rzeczywisty od startu
+    if (cur.strict) {
+      updateSession(id, (x) => (x.status === 'trwa' ? resume(x, Date.now()) : x));
+      return;
+    }
     const pauseNow = (x: Session) => pauseIfRunning(x, Date.now());
     updateSession(id, (x) => (x.status === 'trwa' ? resume(restoreAfterReload(x, Date.now(), readPulse(id)), Date.now()) : x));
     const beat = () => lsSet(LS_PULSE, JSON.stringify({ id, t: Date.now() }));
@@ -159,7 +165,8 @@ function Running({ s, tasks, title, onFinish }: { s: Session; tasks: AppTask[]; 
   const unanswered = tasks.filter((x) => !isAnswered(x, s) && !(x.alternative && tasks.some((y) => y !== x && y.alternative === x.alternative && isAnswered(y, s)))).length;
   const a = s.answers[t?.id ?? ''] ?? {};
   const last = s.current >= tasks.length - 1;
-  const audioSrc = t?.audio && exam ? `cke/${exam.audio ?? `${exam.id}.mp3`}` : null;
+  const audioSrc = t?.audio && exam?.audio ? `cke/${exam.audio}` : null;
+  const transcript = useTranscript(t?.audio ? exam?.id : undefined, t?.nr);
 
   if (!t) return null;
   return (
@@ -169,8 +176,10 @@ function Running({ s, tasks, title, onFinish }: { s: Session; tasks: AppTask[]; 
           <button type="button" className="btn btn-icon" aria-label="Przerwij" title="Przerwij" onClick={() => setConfirmExit(true)}>
             <Icon name="zamknij" />
           </button>
+          <SubjectTag id={s.subjectId} />
           <span className="where tnum">
-            Zad. {s.current + 1} z {tasks.length}
+            {s.mode === 'diagnoza' ? 'Diagnoza, ' : ''}zadanie {s.current + 1} z {tasks.length}
+            <span className="where-sub only-desk-inline"> {title}</span>
           </span>
           <span className="timer" role="timer" aria-label={left != null ? 'Czas do końca' : 'Czas'}>
             <Icon name="zegar" size={20} />
@@ -203,6 +212,16 @@ function Running({ s, tasks, title, onFinish }: { s: Session; tasks: AppTask[]; 
         ) : null}
       </header>
       <div className="focus-body">
+        {t.audio && !audioSrc && transcript ? (
+          <TtsPlayer
+            key={t.id}
+            lines={transcript}
+            label={`Nagranie do zadania ${displayNr(t.nr)}`}
+            exam
+            plays={s.plays[t.id] ?? 0}
+            onPlayCounted={() => put({ plays: { ...s.plays, [t.id]: (s.plays[t.id] ?? 0) + 1 } })}
+          />
+        ) : null}
         {audioSrc ? (
           <AudioPlayer
             key={t.id}
@@ -336,7 +355,7 @@ function Running({ s, tasks, title, onFinish }: { s: Session; tasks: AppTask[]; 
       {confirmExit ? (
         <Confirm
           title={`Przerwać ${what}?`}
-          text="Odpowiedzi zostaną zapisane i możesz wrócić później."
+          text={s.strict ? "Odpowiedzi zostaną zapisane, ale czas leci dalej jak na maturze." : "Odpowiedzi zostaną zapisane i możesz wrócić później."}
           ok="Przerwij"
           cancel="Wróć do arkusza"
           danger
@@ -581,6 +600,11 @@ export function ResultView({ s, tasks, title }: { s: Session; tasks: AppTask[]; 
   const diag = s.mode === 'diagnoza';
   const exam = s.examId ? d.examById.get(s.examId) : undefined;
   const otherParts = exam && s.partId ? exam.parts.filter((x) => x.id !== s.partId) : [];
+  // poprzednie podejście tego samego rodzaju z tego przedmiotu (arkusz albo diagnoza)
+  const prev = d.active.sessions
+    .filter((x) => x.subj === s.subjectId && x.mode === s.mode && x.at < (s.finishedAt ?? Date.now()) - 1000 && x.max > 0)
+    .sort((a, b) => b.at - a.at)[0];
+  const prevPct = prev ? pct(prev.pts, prev.max) : 0;
 
   const addWeak = () => {
     let n = 0;
@@ -611,22 +635,59 @@ export function ResultView({ s, tasks, title }: { s: Session; tasks: AppTask[]; 
       <div className="focus-body">
         <div className="result-grid">
         <div className="stack result-main">
-          <div className="stack">
-            <h1 style={{ fontSize: '1.25rem', lineHeight: '1.625rem' }}>{title}</h1>
-            <div className="big">
-              {String(score.pts).replace('.', ',')} z {score.max}, {p}%
+          <section className="card res-hero" aria-label="Wynik">
+            <h1 className="res-title">{title}</h1>
+            <div className="res-score">
+              <span className="res-pct tnum" style={{ color: p >= 70 ? 'var(--dobrze-tekst)' : p >= 30 ? 'var(--atrament)' : 'var(--zle-tekst)' }}>
+                {p}%
+              </span>
+              <span className="res-pts tnum">
+                {String(score.pts).replace('.', ',')} z {score.max} pkt
+                {prev ? (
+                  <span className={`res-delta ${p >= prevPct ? 'up' : 'down'}`}>
+                    {p >= prevPct ? '+' : '−'}
+                    {Math.abs(p - prevPct)} pp. od poprzedniego ({prevPct}%)
+                  </span>
+                ) : null}
+              </span>
             </div>
-            <p className="muted">
-              Ocenione {score.graded} z {score.total} zadań. Czas: {fmtDuration(sec)}.
+            <div className="res-bar" aria-hidden="true">
+              <i style={{ width: `${p}%` }} />
+              {fc != null ? <b style={{ left: `${fc}%` }} title={`Prognoza ${fc}%`} /> : null}
+            </div>
+            <p className="small muted tnum">
+              Ocenione {score.graded} z {score.total} zadań, czas {fmtDuration(sec)}
+              {score.closedMax > 0 ? `, zamknięte ${score.closedPts} z ${score.closedMax} pkt` : ''}
+              {fc != null ? `. Prognoza z przedmiotu: ${fc}% (kreska na pasku).` : '.'}
             </p>
-            {score.closedMax > 0 ? <p className="tnum">Zamknięte: {score.closedPts} z {score.closedMax} pkt</p> : null}
-            {fc != null ? <p>Prognoza z przedmiotu: {fc}%.</p> : null}
-            {diag ? (
-              <p style={{ fontWeight: 650 }}>
-                Diagnoza {subjectDef(s.subjectId)!.genitive.replace(/^/, 'z ')} zapisana.{fc != null ? ` Prognoza: ${fc}%.` : ''}
-              </p>
-            ) : null}
-          </div>
+            {diag ? <p style={{ fontWeight: 600, margin: 0 }}>Diagnoza {subjectDef(s.subjectId)!.genitive.replace(/^/, 'z ')} zapisana. Plan ułoży się według jej wyniku.</p> : null}
+          </section>
+          {losses.length ? (
+            <section className="card res-next" aria-labelledby="co-dalej">
+              <h2 id="co-dalej" className="side-h">
+                Co dalej: najsłabsze tematy
+              </h2>
+              <div className="res-weak">
+                {losses.slice(0, 3).map((l) => (
+                  <div className="res-weak-row" key={l.topic}>
+                    <span className="grow">
+                      <b>{shortTopic(l.topic)}</b>
+                      <span className="small muted tnum">
+                        {' '}
+                        {l.pct}%, strata {String(Math.round(l.lost * 10) / 10).replace('.', ',')} pkt
+                      </span>
+                    </span>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => go({ name: 'zadania', subject: s.subjectId, topic: l.topic })}>
+                      Ćwicz
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className="btn btn-primary btn-phone-block" onClick={addWeak}>
+                Dodaj je do planu na najbliższe dni
+              </button>
+            </section>
+          ) : null}
           {ungraded > 0 ? (
             <div className="banner info">
               <div className="bt">
@@ -637,24 +698,6 @@ export function ResultView({ s, tasks, title }: { s: Session; tasks: AppTask[]; 
                 Oceń pozostałe
               </button>
             </div>
-          ) : null}
-          {losses.length ? (
-            <section className="stack">
-              <h2>{diag ? 'Tematy do poprawy' : 'Największa strata punktów'}</h2>
-              <div className="card flush list">
-                {losses.map((l) => (
-                  <div className="li static" key={l.topic}>
-                    <span className="grow">{shortTopic(l.topic)}</span>
-                    <span className="small tnum muted">
-                      {l.pct}%, strata {String(Math.round(l.lost * 10) / 10).replace('.', ',')} pkt
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <button type="button" className={`btn ${ungraded > 0 || diag ? 'btn-secondary' : 'btn-primary'} btn-phone-block`} onClick={addWeak}>
-                Dodaj słabe tematy do planu
-              </button>
-            </section>
           ) : null}
           {diag ? (
             <DiagnosisNext subject={s.subjectId} />

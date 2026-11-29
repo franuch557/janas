@@ -12,6 +12,7 @@ export function newSession(p: {
   limitMs: number | null;
   planDate: string | null;
   now: number;
+  strict?: boolean;
 }): Session {
   return {
     typ: 'sesja',
@@ -35,6 +36,7 @@ export function newSession(p: {
     finishedAt: null,
     essayTaskId: null,
     timerOn: true,
+    ...(p.strict ? { strict: true } : {}),
   };
 }
 
@@ -111,6 +113,7 @@ export function parseSession(raw: unknown): Session | null {
     finishedAt: typeof s.finishedAt === 'number' ? s.finishedAt : null,
     essayTaskId: s.essayTaskId ?? null,
     timerOn: s.timerOn !== false,
+    ...(s.strict === true ? { strict: true } : {}),
   };
 }
 

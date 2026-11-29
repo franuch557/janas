@@ -8,16 +8,18 @@ import { fmtHours, fmtNum, plural, slow, zadan } from '../logic/format';
 import { pct } from '../logic/scoring';
 import { taskRef } from '../logic/planner';
 import { examLabel, partName } from '../logic/cke';
-import { Empty, IconButton, Progress, Segmented, Tag } from '../ui/common';
+import { Empty, IconButton, Segmented, Tag } from '../ui/common';
 import { activeNotes } from '../logic/memory';
 import { ReportHistory } from './Weekly';
+import { MilestonesSection } from './milestonesParts';
+import { byLostPoints, bySlowness, topicLosses } from '../logic/losses';
 import { go } from '../ui/router';
 import { shortTopic } from './planParts';
 import { topicLevel } from '../logic/levels';
 import { TARGET_OPTIONS, targetTopics } from '../logic/tiers';
 import { generatorsFor } from '../logic/variants';
+import { Tape } from './Start';
 
-const LEVEL_TONE = { nowy: undefined, poznany: 'ink', 'ćwiczony': 'warn', opanowany: 'ok' } as const;
 
 interface Point {
   date: string;
@@ -128,121 +130,158 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
 
   const notes = activeNotes(data.memory, sel);
 
+  const levels = topicRows.map(({ t, m }) => ({ t, m, level: topicLevel(d.active.results, sel, t.id, m?.value ?? null, today) }));
+  const levelCount = (l: string) => levels.filter((x) => x.level === l).length;
+  const minutes = d.studySec >= 3600 ? `${fmtHours(d.studySec)}` : `${Math.round(d.studySec / 60)} min`;
+
   return (
-    <div className="page wide">
+    <div className="page wide progress-page">
       <div className="row-between">
         <h1 className="ptitle">Postęp</h1>
-        <button type="button" className="btn btn-secondary" onClick={() => go('#mapa-pamieci')}>
+        <span className="grow" />
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => go('#mapa-pamieci')}>
           Mapa pamięci
         </button>
+      </div>
+      <div className="subj-tabs" role="tablist" aria-label="Przedmiot">
+        {enabled.map((s) => (
+          <button key={s.id} type="button" role="tab" aria-selected={sel === s.id} className="subj-tab" style={{ ['--sc' as string]: `var(--s-${s.id})` }} onClick={() => setSel(s.id)}>
+            <span className="subj-dot">{s.name}</span>
+            <span className="subj-tab-n tnum">{d.forecast[s.id].pct != null ? `prognoza ${d.forecast[s.id].pct}%` : 'bez prognozy'}</span>
+          </button>
+        ))}
+      </div>
+      <div className="pg-top">
+        <section className="card stack" aria-label="Prognoza">
+          <div className="row-between" style={{ alignItems: 'flex-end' }}>
+            <div>
+              <h2 className="side-h">Prognoza wyniku</h2>
+              <p className="small muted">{sub.name}</p>
+            </div>
+            {fc.pct != null ? <span className="pg-big tnum">{fc.pct}%</span> : null}
+          </div>
+          {fc.pct != null ? (
+            points.length >= 2 ? (
+              <ForecastChart points={points} subject={sel} />
+            ) : (
+              <p className="muted small">Wykres pojawi się po kolejnym tygodniu nauki.</p>
+            )
+          ) : (
+            <div className="stack-2">
+              <p>Zrób diagnozę, żeby zobaczyć prognozę.</p>
+              {d.diagnosis[sel].enough ? (
+                <div>
+                  <button type="button" className="btn btn-primary" onClick={() => go({ name: 'diagnoza', subject: sel })}>
+                    Zacznij diagnozę
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </section>
+        <TargetCard subject={sel} forecastPct={fc.pct} />
       </div>
       {tasksDone === 0 && history.length === 0 ? (
         <Empty secondary text="Tu zobaczysz serię, liczbę zadań i czas nauki po pierwszym zadaniu." action={{ label: 'Zacznij naukę', run: () => go('#start') }} />
       ) : (
-      <div className="stats">
-        <div className="card stat">
-          <div className="big">{d.streak}</div>
-          <div className="small muted">{d.streak === 1 ? 'dzień serii' : 'dni serii'}</div>
+        <div className="pg-stats">
+          <div>
+            <b className="tnum">{d.streak}</b>
+            <span>{d.streak === 1 ? 'dzień serii' : 'dni serii'}</span>
+          </div>
+          <div>
+            <b className="tnum">{tasksDone}</b>
+            <span>{plural(tasksDone, 'zadanie z wynikiem', 'zadania z wynikiem', 'zadań z wynikiem')}</span>
+          </div>
+          <div>
+            <b className="tnum">{minutes}</b>
+            <span>nauki razem</span>
+          </div>
         </div>
-        <div className="card stat">
-          <div className="big">{tasksDone}</div>
-          <div className="small muted">{plural(tasksDone, 'zadanie z wynikiem', 'zadania z wynikiem', 'zadań z wynikiem')}</div>
-        </div>
-        <div className="card stat">
-          <div className="big">{d.studySec >= 3600 ? fmtHours(d.studySec).replace(' h', '') : Math.round(d.studySec / 60)}</div>
-          <div className="small muted">{d.studySec >= 3600 ? 'h nauki' : 'min nauki'}</div>
-        </div>
-      </div>
       )}
-      <Segmented label="Przedmiot" options={enabled.map((s) => s.id)} value={sel} onChange={(v) => setSel(v)} render={(v) => subjectDef(v)!.short} />
-      <div className="two-col">
-        <div className="stack">
-          <section className="card stack" aria-label="Prognoza">
-            <div className="row-between">
-              <h2>Prognoza</h2>
-              {fc.pct != null ? <span className="big" style={{ fontSize: '2rem', lineHeight: '2.25rem' }}>{fc.pct}%</span> : null}
-            </div>
-            {fc.pct != null ? (
-              points.length >= 2 ? (
-                <ForecastChart points={points} subject={sel} />
-              ) : (
-                <p className="muted small">Wykres pojawi się po kolejnym tygodniu nauki.</p>
-              )
-            ) : (
-              <div className="stack-2">
-                <p>Zrób diagnozę, żeby zobaczyć prognozę.</p>
-                {d.diagnosis[sel].enough ? (
-                  <div>
-                    <button type="button" className="btn btn-primary" onClick={() => go({ name: 'diagnoza', subject: sel })}>
-                      Zacznij diagnozę
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            )}
-          </section>
-          <TargetCard subject={sel} forecastPct={fc.pct} />
-          <section className="stack">
-            <h2>Tematy</h2>
-            <p className="small muted">Poziom: nowy → poznany → ćwiczony → opanowany. „Opanowany” daje dopiero bezbłędne zadanie z tematu w sprawdzianie mieszanym.</p>
-            <div className="card flush list">
-              {topicRows.map(({ t, m }) => (
-                <button type="button" className="li" key={t.id} onClick={() => go({ name: 'zadania', subject: sel, topic: t.id })}>
-                  <div className="grow stack-2" style={{ gap: 4 }}>
-                    <div className="row-between">
-                      <span style={{ fontWeight: 600 }}>
-                        {shortTopic(t.id)} <Tag tone={LEVEL_TONE[topicLevel(d.active.results, sel, t.id, m?.value ?? null, today)]}>{topicLevel(d.active.results, sel, t.id, m?.value ?? null, today)}</Tag>
-                      </span>
-                      <span className="small tnum" style={{ whiteSpace: 'nowrap' }}>{m?.value != null ? `${Math.round(m.value * 100)}%` : 'nie badano'}</span>
-                    </div>
-                    {m?.value != null ? (
-                      <div className="row" style={{ flexWrap: 'nowrap' }}>
-                        <div className="grow">
-                          <Progress value={Math.round(m.value * 100)} color={`var(--s-${sel})`} />
-                        </div>
-                        {m.value < 0.5 ? <Tag tone="warn">słabe</Tag> : null}
-                      </div>
-                    ) : null}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
+
+      <section className="stack" aria-labelledby="tematy">
+        <div className="row-between" style={{ flexWrap: 'wrap' }}>
+          <h2 id="tematy" className="pane-h">
+            Tematy
+          </h2>
+          <div className="lv-legend small">
+            {(['nowy', 'poznany', 'ćwiczony', 'opanowany'] as const).map((l) => (
+              <span key={l} className={`lv-key lv-${l === 'ćwiczony' ? 'cwiczony' : l}`}>
+                {l} <span className="muted tnum">{levelCount(l)}</span>
+              </span>
+            ))}
+          </div>
         </div>
-        <div className="stack">
-          <section className="stack">
-            <div className="row-between">
-              <h2>Do powtórki</h2>
-              <span className="muted">{zadan(review.length)}</span>
-            </div>
-            {review.length ? (
-              <>
-                <div className="card flush list">
-                  {review.slice(0, 12).map(({ t, last }) => (
-                    <button type="button" className="li" key={t!.id} onClick={() => go({ name: 'zadanie', id: t!.id })}>
-                      <span className="grow">
-                        <span style={{ fontWeight: 600 }}>{t!.label}</span>
-                        <br />
-                        <span className="small muted">{last.note ? `Notatka: ${last.note}` : shortTopic(t!.topics[0])}</span>
-                      </span>
-                      <Tag tone="warn">
-                        {last.pts} z {last.max} pkt
-                      </Tag>
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  <button type="button" className="btn btn-primary btn-phone-block" onClick={repeat}>
-                    Powtórz błędy
+        <div className="topic-tiles">
+          {levels.map(({ t, m, level }) => (
+            <button
+              type="button"
+              key={t.id}
+              className={`tt-tile lv-${level === 'ćwiczony' ? 'cwiczony' : level}${m?.value != null && m.value < 0.5 ? ' weak' : ''}`}
+              style={{ ['--sc' as string]: `var(--s-${sel})` }}
+              onClick={() => go({ name: 'zadania', subject: sel, topic: t.id })}
+              aria-label={`${shortTopic(t.id)}: ${level}${m?.value != null ? `, ${Math.round(m.value * 100)}%` : ''}`}
+            >
+              <span className="tt-name">{shortTopic(t.id)}</span>
+              <span className="tt-foot">
+                <span className="tt-lv">{level}</span>
+                <span className="tnum">{m?.value != null ? `${Math.round(m.value * 100)}%` : '—'}</span>
+              </span>
+              {m?.value != null ? (
+                <span className="tt-bar">
+                  <i style={{ width: `${Math.round(m.value * 100)}%` }} />
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+        <p className="small muted">„Opanowany” daje dopiero bezbłędne zadanie z tematu w sprawdzianie mieszanym. Kliknij temat, żeby ćwiczyć.</p>
+      </section>
+
+      <section className="card stack-2" aria-label="Aktywność">
+        <h2 className="side-h">Dni nauki do matury</h2>
+        <Tape />
+      </section>
+
+      <div className="pg-more">
+        <details className="card pg-sec" open={review.length > 0}>
+          <summary>
+            <span>Do powtórki</span>
+            <span className="muted tnum">{zadan(review.length)}</span>
+          </summary>
+          {review.length ? (
+            <div className="stack">
+              <div className="card flush list">
+                {review.slice(0, 12).map(({ t, last }) => (
+                  <button type="button" className="li" key={t!.id} onClick={() => go({ name: 'zadanie', id: t!.id })}>
+                    <span className="grow">
+                      <span style={{ fontWeight: 600 }}>{t!.label}</span>
+                      <br />
+                      <span className="small muted">{last.note ? `Notatka: ${last.note}` : shortTopic(t!.topics[0])}</span>
+                    </span>
+                    <Tag tone="warn">
+                      {last.pts} z {last.max} pkt
+                    </Tag>
                   </button>
-                </div>
-              </>
-            ) : (
-              <Empty secondary text="Zadania z błędami pojawią się tutaj." action={{ label: 'Ćwicz zadania', run: () => go({ name: 'zadania', subject: sel, topic: null }) }} />
-            )}
-          </section>
-          <section className="stack">
-            <h2>Historia</h2>
+                ))}
+              </div>
+              <div>
+                <button type="button" className="btn btn-primary btn-phone-block" onClick={repeat}>
+                  Powtórz błędy
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="muted small">Zadania z błędami pojawią się tutaj.</p>
+          )}
+        </details>
+        <details className="card pg-sec">
+          <summary>
+            <span>Historia</span>
+            <span className="muted tnum">{history.length + essays.length}</span>
+          </summary>
+          <div className="stack">
             <div className="card flush list">
               {history.map((s) => {
                 const e = s.exam ? d.examById.get(s.exam) : undefined;
@@ -289,31 +328,41 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
                 </button>
               </div>
             ) : null}
-          </section>
-          <section className="stack">
-            <h2>Co mi sprawia trudność</h2>
-            {notes.length ? (
-              <div className="card flush list">
-                {notes.slice(0, 20).map((n) => (
-                  <div className="li static" key={n.id}>
-                    <span className="grow">
-                      <span>{n.note}</span>
-                      <br />
-                      <span className="small muted">
-                        {n.topic ? shortTopic(n.topic) : 'ogólnie'}, {n.type}
-                        {n.count > 1 ? `, ${n.count}×` : ''}
-                      </span>
+          </div>
+        </details>
+        <details className="card pg-sec">
+          <summary>
+            <span>Co mi sprawia trudność</span>
+            <span className="muted tnum">{notes.length}</span>
+          </summary>
+          {notes.length ? (
+            <div className="card flush list">
+              {notes.slice(0, 20).map((n) => (
+                <div className="li static" key={n.id}>
+                  <span className="grow">
+                    <span>{n.note}</span>
+                    <br />
+                    <span className="small muted">
+                      {n.topic ? shortTopic(n.topic) : 'ogólnie'}, {n.type}
+                      {n.count > 1 ? `, ${n.count}×` : ''}
                     </span>
-                    <IconButton icon="kosz" label="Usuń wpis" onClick={() => updateData((x) => ({ ...x, memory: x.memory.map((m) => (m.id === n.id ? { ...m, deleted: true, at: Date.now() } : m)) }))} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="muted">Tu pojawią się błędy, które powtarzają się w zadaniach.</p>
-            )}
-          </section>
+                  </span>
+                  <IconButton icon="kosz" label="Usuń wpis" onClick={() => updateData((x) => ({ ...x, memory: x.memory.map((m) => (m.id === n.id ? { ...m, deleted: true, at: Date.now() } : m)) }))} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="muted small">Tu pojawią się błędy, które powtarzają się w zadaniach.</p>
+          )}
+        </details>
+        <details className="card pg-sec">
+          <summary>
+            <span>Raporty tygodniowe</span>
+          </summary>
           <ReportHistory />
-        </div>
+        </details>
+        <LossesSection subject={sel} />
+        <MilestonesSection />
       </div>
     </div>
   );
@@ -368,5 +417,68 @@ function TargetCard({ subject, forecastPct }: { subject: SubjectId; forecastPct:
         <p className="small muted">Wybierz cel, żeby plan skupił się na działach, które go dają (dla matematyki według planu matemaks).</p>
       )}
     </section>
+  );
+}
+
+/** Gdzie tracisz punkty i czas (ostatnie 60 dni wybranego przedmiotu). */
+function LossesSection({ subject }: { subject: SubjectId }) {
+  const { d, today } = useStore();
+  const l = useMemo(() => topicLosses(d.active.results, subject, today, (id) => d.tasks.get(id)?.minutes ?? null), [d.active.results, d.tasks, subject, today]);
+  const lost = byLostPoints(l);
+  const slow = bySlowness(l);
+  const top = lost[0]?.lost ?? 1;
+  const mm = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
+  const math = subject === 'mat-p' || subject === 'mat-r';
+  return (
+    <details className="card pg-sec">
+      <summary>
+        <span>Gdzie tracisz punkty i czas</span>
+        <span className="muted small">60 dni</span>
+      </summary>
+      {!lost.length && !slow.length ? (
+        <p className="muted small">Za mało wyników, żeby to policzyć. Rozwiąż kilka zadań z tego przedmiotu.</p>
+      ) : (
+        <div className="stack" style={{ paddingTop: 8 }}>
+          {lost.length ? (
+            <div className="stack-2">
+              <h3 style={{ margin: 0 }}>Najwięcej utraconych punktów</h3>
+              {lost.map((x) => (
+                <div key={x.topic} className="loss-row">
+                  <span className="grow">
+                    <span className="row-between small">
+                      <b>{shortTopic(x.topic)}</b>
+                      <span className="tnum muted">
+                        −{String(x.lost).replace('.', ',')} pkt z {Math.round(x.max)} · {x.n} zad.
+                      </span>
+                    </span>
+                    <span className="lk2-bar" aria-hidden="true">
+                      <i style={{ width: `${Math.round((x.lost / top) * 100)}%`, background: 'var(--zle)' }} />
+                    </span>
+                  </span>
+                  <button type="button" className="btn btn-quiet btn-sm" onClick={() => go(math ? { name: 'cwiczenie', subject: subject as 'mat-p' | 'mat-r', topic: x.topic, goal: true } : { name: 'zadania', subject, topic: x.topic })}>
+                    Ćwicz
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {slow.length ? (
+            <div className="stack-2">
+              <h3 style={{ margin: 0 }}>Za długo w porównaniu z planem</h3>
+              <ul className="small" style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                {slow.map((x) => (
+                  <li key={x.topic}>
+                    <b>{shortTopic(x.topic)}</b>: średnio {mm(x.avgSec)} na zadanie, plan zakłada ok. {mm(x.expSec)}.
+                  </li>
+                ))}
+              </ul>
+              <p className="small muted" style={{ margin: 0 }}>Na maturze czas się kumuluje. Ćwicz te tematy z włączonym stoperem.</p>
+            </div>
+          ) : (
+            <p className="small muted" style={{ margin: 0 }}>Czas na zadania mieści się w tempie, które zakłada plan.</p>
+          )}
+        </div>
+      )}
+    </details>
   );
 }

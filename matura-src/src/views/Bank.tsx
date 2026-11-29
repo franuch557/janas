@@ -4,28 +4,27 @@ import { useStore } from '../store/AppStore';
 import type { AppTask } from '../store/derived';
 import { topicsFor } from '../data/taxonomy';
 import { addDays, fmtWeekdayDay } from '../logic/dates';
-import { count, zadan } from '../logic/format';
+import { zadan } from '../logic/format';
 import { taskRef } from '../logic/planner';
 import { Empty, IconButton, MoreMenu, Progress, Segmented, Sheet, SubjectTag, Tag, useMedia } from '../ui/common';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 import { AddTaskSheet } from './AddTask';
-import { dueCards } from '../logic/flashcards';
 import { shortTopic, taskPlanItem, typeText, usePlanEdit } from './planParts';
 import { hasTheory } from './Theory';
 import { PacksBanner } from './Start';
 
-type Filter = 'niezrobione' | 'do powtórki' | 'zamknięte' | 'otwarte';
-const FILTERS: Filter[] = ['niezrobione', 'do powtórki', 'zamknięte', 'otwarte'];
+type Kind = 'wszystkie' | 'zamknięte' | 'otwarte';
 
 function useTaskState() {
   const { d } = useStore();
   return (t: AppTask) => {
     const r = d.records.get(t.id);
-    if (!r) return { label: 'nowe', tone: undefined as undefined | 'ok' | 'warn', done: false, review: false };
+    if (!r) return { label: 'nowe', tone: undefined as undefined | 'ok' | 'warn', done: false, review: false, wrong: false };
     const last = r.history[r.history.length - 1];
     const review = r.srs.status === 'do powtórki' && last.pct < 70;
-    return { label: `${last.pts} z ${last.max} pkt`, tone: review ? ('warn' as const) : ('ok' as const), done: true, review };
+    const wrong = last.max > 0 && last.pts < last.max;
+    return { label: `${last.pts} z ${last.max} pkt`, tone: review ? ('warn' as const) : ('ok' as const), done: true, review, wrong };
   };
 }
 
@@ -63,9 +62,10 @@ function TaskRow({ t, onPickDay }: { t: AppTask; onPickDay: () => void }) {
   const edit = usePlanEdit();
   const st = useTaskState()(t);
   return (
-    <div className="li static">
+    <div className={`li static task-row${st.done ? (st.wrong ? ' wrong' : ' ok') : ''}`}>
+      <span className="task-st" aria-hidden="true" />
       <button type="button" className="li-main grow stack-2" style={{ gap: 2 }} onClick={() => openTask(t)}>
-        <span style={{ fontWeight: 600 }}>{t.label}</span>
+        <span className="task-row-t">{t.label}</span>
         <span className="small muted">{typeText(t)}</span>
         {t.summary && t.subjectId !== 'mat-p' && t.subjectId !== 'mat-r' ? <span className="small muted clamp2">{t.summary}</span> : null}
       </button>
@@ -91,44 +91,50 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
   const state = useTaskState();
   const wide = useMedia('(min-width: 1080px)');
   const [sort, setSort] = useState<'według arkuszy' | 'najsłabsze'>('według arkuszy');
-  const [filters, setFilters] = useState<Filter[]>([]);
+  const [undone, setUndone] = useState(false);
+  const [wrongOnly, setWrongOnly] = useState(false);
+  const [kind, setKind] = useState<Kind>('wszystkie');
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [adding, setAdding] = useState(false);
   const [pick, setPick] = useState<AppTask | null>(null);
+  const filtered = undone || wrongOnly || kind !== 'wszystkie';
+  const clearFilters = () => {
+    setUndone(false);
+    setWrongOnly(false);
+    setKind('wszystkie');
+  };
 
-  const dueN = dueCards(data.cards, today).length;
   const subjects = [...SUBJECTS].sort((a, b) => Number(data.stan.enabled[b.id]) - Number(data.stan.enabled[a.id]));
-  const sub = subjectDef(subject);
-  const activeSubject = sub ?? (wide ? subjects[0] : undefined);
+  const activeSubject = subjectDef(subject) ?? subjects[0];
 
   const topicRows = useMemo(() => {
-    if (!activeSubject) return [];
     const list = d.available[activeSubject.id];
     const rows = topicsFor(activeSubject.family, activeSubject.level).map((tp) => {
       const tasks = list.filter((t) => t.topics.includes(tp.id));
+      const doneN = tasks.filter((t) => d.records.has(t.id)).length;
       const m = d.mastery[activeSubject.id][tp.id];
-      return { tp, tasks, weight: d.weights[activeSubject.id][tp.id] ?? 0, mastery: m?.value ?? null };
+      return { tp, tasks, doneN, weight: d.weights[activeSubject.id][tp.id] ?? 0, mastery: m?.value ?? null };
     });
     return rows.sort((a, b) => (sort === 'najsłabsze' ? (a.mastery ?? 2) - (b.mastery ?? 2) : b.weight - a.weight));
   }, [activeSubject, d, sort]);
 
-  const activeTopic = topic ?? (wide && activeSubject ? topicRows[0]?.tp.id ?? null : null);
+  const activeTopic = topic ?? (wide ? topicRows[0]?.tp.id ?? null : null);
   const topicTasks = useMemo(() => {
-    if (!activeSubject || !activeTopic) return [];
+    if (!activeTopic) return [];
     return d.available[activeSubject.id]
       .filter((t) => t.topics.includes(activeTopic))
       .filter((t) => {
         const st = state(t);
-        if (filters.includes('niezrobione') && st.done) return false;
-        if (filters.includes('do powtórki') && !st.review) return false;
-        if (filters.includes('zamknięte') && !filters.includes('otwarte') && !t.auto) return false;
-        if (filters.includes('otwarte') && !filters.includes('zamknięte') && t.auto) return false;
+        if (undone && st.done) return false;
+        if (wrongOnly && !st.wrong) return false;
+        if (kind === 'zamknięte' && !t.auto) return false;
+        if (kind === 'otwarte' && t.auto) return false;
         return true;
       })
       .sort((a, b) => b.year - a.year || a.examId.localeCompare(b.examId) || a.nr.localeCompare(b.nr, 'pl', { numeric: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeSubject, activeTopic, d, filters]);
+  }, [activeSubject, activeTopic, d, undone, wrongOnly, kind]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -144,7 +150,7 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
   }, [query, d]);
 
   const practice = () => {
-    if (!activeSubject || !activeTopic) return;
+    if (!activeTopic) return;
     const order = topicTasks.filter((t) => !t.essay).sort((a, b) => Number(state(a).done) - Number(state(b).done));
     const pickList = order.slice(0, 5);
     if (!pickList.length) return;
@@ -152,66 +158,38 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
     openTask(pickList[0]);
   };
 
-  const subjectsPane = (
-    <div className="stack">
-      <div className="extra-links">
-        {dueN ? (
-          <button type="button" className="btn btn-secondary" onClick={() => go('#fiszki')}>
-            Fiszki na dziś: {dueN}
-          </button>
-        ) : null}
-        {data.stan.enabled['pol-p'] ? (
-          <button type="button" className="btn btn-secondary" onClick={() => go('#ustny')}>
-            Ustny polski
-          </button>
-        ) : null}
-      </div>
+  const tabs = (
+    <div className="subj-tabs" role="tablist" aria-label="Przedmiot">
       {subjects.map((s) => {
         const list = d.available[s.id];
         const doneN = list.filter((t) => d.records.has(t.id)).length;
-        const topicsN = new Set(list.flatMap((t) => t.topics)).size;
-        const current = activeSubject?.id === s.id;
+        const current = activeSubject.id === s.id;
         return (
           <button
             key={s.id}
             type="button"
-            className={`card click subj-card${current && wide ? ' on' : ''}`}
-            style={{ textAlign: 'left', ['--sc' as string]: `var(--s-${s.id})` }}
+            role="tab"
+            aria-selected={current}
+            className="subj-tab"
+            style={{ ['--sc' as string]: `var(--s-${s.id})` }}
             onClick={() => go({ name: 'zadania', subject: s.id, topic: null })}
-            aria-current={current ? 'true' : undefined}
           >
-            <div className="stack-2">
-              <span className="subj-title">
-                <span className="sdot" style={{ background: `var(--s-${s.id})` }} aria-hidden="true" />
-                {s.name}
-              </span>
-              <span className="small muted nowrap">{list.length ? `${zadan(list.length)}, ${count(topicsN, 'temat', 'tematy', 'tematów')}` : d.packsLoading ? 'Ładowanie zadań…' : 'Brak zadań'}</span>
-              {list.length ? (
-                <>
-                  <Progress value={doneN} max={list.length} color={`var(--s-${s.id})`} label={`${s.name}: zrobione`} />
-                  <span className="small muted tnum">{Math.round((doneN / list.length) * 100)}% zrobione</span>
-                </>
-              ) : null}
-            </div>
+            <span className="subj-dot">{s.name}</span>
+            <span className="subj-tab-n tnum">{list.length ? `${doneN} z ${list.length}` : d.packsLoading ? '…' : 'brak zadań'}</span>
           </button>
         );
       })}
     </div>
   );
 
-  const topicsPane = activeSubject ? (
+  const topicsPane = (
     <div className="stack">
-      {!wide ? (
-        <div className="row">
-          <IconButton icon="wstecz" label="Wróć do przedmiotów" onClick={() => go('#zadania')} />
-          <h2 className="grow">{activeSubject.name}</h2>
-        </div>
-      ) : (
-        <h2>Tematy</h2>
-      )}
-      <Segmented label="Sortuj tematy" options={['według arkuszy', 'najsłabsze'] as const} value={sort} onChange={setSort} />
-      <div className="card flush list">
-        {topicRows.map(({ tp, tasks, mastery }) => (
+      <div className="row-between">
+        <h2 className="pane-h">Tematy</h2>
+        <Segmented label="Sortuj tematy" options={['według arkuszy', 'najsłabsze'] as const} value={sort} onChange={setSort} />
+      </div>
+      <div className="card flush list topic-list">
+        {topicRows.map(({ tp, tasks, doneN, mastery }) => (
           <button
             type="button"
             key={tp.id}
@@ -219,10 +197,12 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
             aria-current={activeTopic === tp.id ? 'true' : undefined}
             onClick={() => go({ name: 'zadania', subject: activeSubject.id, topic: tp.id })}
           >
-            <div className="grow stack-2" style={{ gap: 4 }}>
-              <div className="row-between">
+            <div className="grow stack-2" style={{ gap: 6 }}>
+              <div className="row-between" style={{ alignItems: 'flex-start' }}>
                 <span style={{ fontWeight: 600 }}>{shortTopic(tp.id)}</span>
-                <span className="small muted tnum">{tasks.length} zad.</span>
+                <span className="small muted tnum nowrap">
+                  {doneN} z {tasks.length}
+                </span>
               </div>
               {mastery != null ? (
                 <div className="row" style={{ flexWrap: 'nowrap' }}>
@@ -234,6 +214,7 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
                 </div>
               ) : null}
             </div>
+            {!wide ? <Icon name="dalej" /> : null}
           </button>
         ))}
       </div>
@@ -243,75 +224,103 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
         </button>
       </div>
     </div>
-  ) : null;
+  );
 
   const idx = topicRows.findIndex((r) => r.tp.id === activeTopic);
   const neighbour = topicRows[(idx + 1) % Math.max(1, topicRows.length)];
-  const listPane =
-    activeSubject && activeTopic ? (
-      <div className="stack">
-        <div className="row">
-          {!wide ? <IconButton icon="wstecz" label="Wróć do tematów" onClick={() => go({ name: 'zadania', subject: activeSubject.id, topic: null })} /> : null}
-          <h2 className="grow">{shortTopic(activeTopic)}</h2>
-          {activeSubject.family === 'matematyka' && hasTheory(activeTopic) ? (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => go({ name: 'teoria', topic: activeTopic })}>
-              Teoria i przykłady
-            </button>
-          ) : null}
-        </div>
-        <div className="chips" role="group" aria-label="Filtry">
-          <button type="button" className="chip" aria-pressed={filters.length === 0} onClick={() => setFilters([])}>
-            wszystkie
+  const listPane = activeTopic ? (
+    <div className="stack">
+      <div className="row">
+        {!wide ? <IconButton icon="wstecz" label="Wróć do tematów" onClick={() => go({ name: 'zadania', subject: activeSubject.id, topic: null })} /> : null}
+        <h2 className="grow pane-h">{shortTopic(activeTopic)}</h2>
+        {activeSubject.family === 'matematyka' && hasTheory(activeTopic) ? (
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => go({ name: 'teoria', topic: activeTopic })}>
+            Teoria i przykłady
           </button>
-          {FILTERS.map((f) => (
-            <button key={f} type="button" className="chip" aria-pressed={filters.includes(f)} onClick={() => setFilters((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]))}>
-              {f}
-            </button>
-          ))}
-        </div>
-        {topicTasks.length === 0 ? (
-          filters.length ? (
-            <Empty text="Brak zadań dla tych filtrów." action={{ label: 'Wyczyść filtry', run: () => setFilters([]) }} />
-          ) : d.packsLoading ? (
-            <div className="card">
-              <p className="muted">Ładowanie zadań…</p>
-            </div>
-          ) : (
-            <Empty
-              text="Brak zadań w tym temacie w arkuszach z lat 2023–2026."
-              action={neighbour ? { label: 'Pokaż sąsiedni temat', run: () => go({ name: 'zadania', subject: activeSubject.id, topic: neighbour.tp.id }) } : undefined}
-            />
-          )
-        ) : (
-          <>
-            <div className="card flush list">
-              {topicTasks.map((t) => (
-                <TaskRow key={t.id} t={t} onPickDay={() => setPick(t)} />
-              ))}
-            </div>
-            {topicTasks.some((t) => !t.essay) ? (
-              <div className="actionbar" style={{ position: 'sticky', bottom: wide ? 0 : 'calc(64px + env(safe-area-inset-bottom, 0px))', borderRadius: 14, border: '1px solid var(--linia)', padding: 12 }}>
-                <button type="button" className="btn btn-primary btn-block" onClick={practice}>
-                  Ćwicz ten temat
-                </button>
-              </div>
-            ) : null}
-          </>
-        )}
+        ) : null}
       </div>
-    ) : null;
+      <div className="filters" role="group" aria-label="Filtry">
+        <button type="button" className="chip" aria-pressed={undone} onClick={() => setUndone((x) => !x)}>
+          Nierobione
+        </button>
+        <button type="button" className="chip" aria-pressed={wrongOnly} onClick={() => setWrongOnly((x) => !x)}>
+          Moje błędy
+        </button>
+        <Segmented label="Typ zadania" options={['wszystkie', 'zamknięte', 'otwarte'] as const} value={kind} onChange={setKind} />
+      </div>
+      {topicTasks.length === 0 ? (
+        filtered ? (
+          <Empty text="Brak zadań dla tych filtrów." action={{ label: 'Wyczyść filtry', run: clearFilters }} />
+        ) : d.packsLoading ? (
+          <div className="card">
+            <p className="muted">Ładowanie zadań…</p>
+          </div>
+        ) : (
+          <Empty
+            text="Brak zadań w tym temacie w arkuszach z lat 2023–2026."
+            action={neighbour ? { label: 'Pokaż sąsiedni temat', run: () => go({ name: 'zadania', subject: activeSubject.id, topic: neighbour.tp.id }) } : undefined}
+          />
+        )
+      ) : (
+        <>
+          <div className="card flush list">
+            {topicTasks.map((t) => (
+              <TaskRow key={t.id} t={t} onPickDay={() => setPick(t)} />
+            ))}
+          </div>
+          {topicTasks.some((t) => !t.essay) ? (
+            <div className="practice-bar">
+              <span className="small muted">{zadan(topicTasks.length)}</span>
+              <button type="button" className="btn btn-primary" onClick={practice}>
+                Ćwicz ten temat
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  ) : null;
 
   return (
-    <div className="page wide">
+    <div className="page wide bank-page">
       <div className="row-between">
         <h1 className="ptitle">Zadania</h1>
         <span className="grow" />
         <button type="button" className="btn btn-quiet btn-sm" onClick={() => go({ name: 'teoria', topic: null })}>
-          Teoria z matematyki
+          Teoria
         </button>
+        {activeSubject.id === 'pol-p' && data.stan.enabled['pol-p'] ? (
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => go('#ustny')}>
+            Ustny polski
+          </button>
+        ) : null}
         <IconButton icon={searching ? 'zamknij' : 'szukaj'} label={searching ? 'Zamknij wyszukiwanie' : 'Szukaj zadań'} onClick={() => { setSearching((s) => !s); setQuery(''); }} />
       </div>
       <PacksBanner />
+      {(activeSubject.id === 'mat-p' || activeSubject.id === 'mat-r') && !searching ? (
+        <section className="card ox-cta">
+          <span className="grow">
+            <b>Karta wzorów: który wzór?</b>
+            <br />
+            <span className="small muted">10 krótkich sytuacji z zadań. Uczysz się, w którym dziale karty CKE szukać wzoru.</span>
+          </span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => go('#wzory')}>
+            Ćwicz
+          </button>
+        </section>
+      ) : null}
+      {activeSubject.id === 'pol-p' && !searching ? (
+        <section className="card ox-cta">
+          <span className="grow">
+            <b>Wypracowanie krok po kroku</b>
+            <br />
+            <span className="small muted">Szybki plan w 15 minut: teza, lektury pasujące do tematu, kontekst i wniosek.</span>
+          </span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => go('#plan-wypracowania')}>
+            Szybki plan
+          </button>
+        </section>
+      ) : null}
       {searching ? (
         <div className="stack">
           <div className="field">
@@ -338,16 +347,20 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
             )
           ) : null}
         </div>
-      ) : wide ? (
-        <div className="bank three">
-          {subjectsPane}
-          {topicsPane}
-          {listPane ?? <div />}
-        </div>
       ) : (
-        <div className="bank">{listPane ?? topicsPane ?? subjectsPane}</div>
+        <>
+          {tabs}
+          {wide ? (
+            <div className="bank two">
+              {topicsPane}
+              {listPane ?? <div />}
+            </div>
+          ) : (
+            <div className="bank">{listPane ?? topicsPane}</div>
+          )}
+        </>
       )}
-      {adding ? <AddTaskSheet subject={activeSubject?.id ?? null} topic={activeTopic} onClose={() => setAdding(false)} /> : null}
+      {adding ? <AddTaskSheet subject={activeSubject.id} topic={activeTopic} onClose={() => setAdding(false)} /> : null}
       {pick ? <DayPicker t={pick} onClose={() => setPick(null)} /> : null}
     </div>
   );

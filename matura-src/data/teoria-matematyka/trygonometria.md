@@ -70,6 +70,36 @@ Kąt $\alpha$ jest ostry i $\sin\alpha = \frac{3}{5}$. Oblicz $\operatorname{tg}
 Odpowiedź: $\frac{3}{4}$
 Wynik: 3/4
 
+## Funkcje trygonometryczne dowolnego kąta (rozszerzenie)
+Kąt mierzymy także w **radianach**: $180° = \pi$, więc $90° = \frac{\pi}{2}$, $60° = \frac{\pi}{3}$.
+
+Na okręgu jednostkowym punkt dla kąta $\alpha$ ma współrzędne $(\cos\alpha, \sin\alpha)$. Znaki: w I ćwiartce wszystkie dodatnie, w II tylko sinus, w III tangens i cotangens, w IV tylko cosinus.
+
+> $\sin(180° - \alpha) = \sin\alpha$, $\cos(180° - \alpha) = -\cos\alpha$
+> $\sin(-\alpha) = -\sin\alpha$, $\cos(-\alpha) = \cos\alpha$
+> Okres: $\sin$ i $\cos$ – $2\pi$, $\operatorname{tg}$ – $\pi$; zbiór wartości $\sin$ i $\cos$: $\langle -1, 1\rangle$
+
+### Przykład: wartość dla kąta rozwartego
+Oblicz $\sin 150°$ i $\cos 150°$.
+1. $150° = 180° - 30°$, kąt w II ćwiartce.
+2. $\sin 150° = \sin 30° = \frac{1}{2}$.
+3. $\cos 150° = -\cos 30° = -\frac{\sqrt{3}}{2}$.
+Odpowiedź: $\sin 150° = \frac{1}{2}$, $\cos 150° = -\frac{\sqrt{3}}{2}$
+
+### Przykład: zbiór wartości
+Wyznacz zbiór wartości funkcji $f(x) = 3\sin x - 1$.
+1. $-1 \leq \sin x \leq 1$.
+2. Mnożymy przez $3$: $-3 \leq 3\sin x \leq 3$.
+3. Odejmujemy $1$: $-4 \leq f(x) \leq 2$.
+Odpowiedź: $\langle -4, 2\rangle$
+
+### Sprawdź się: radiany
+Ile stopni ma kąt $\frac{\pi}{6}$? Podaj samą liczbę.
+1. $\pi = 180°$.
+2. $\frac{180°}{6} = 30°$.
+Odpowiedź: $30°$
+Wynik: 30
+
 ## Równania trygonometryczne (rozszerzenie)
 Miara łukowa: $180° = \pi$ rad, więc $30° = \frac{\pi}{6}$, $45° = \frac{\pi}{4}$, $60° = \frac{\pi}{3}$, $90° = \frac{\pi}{2}$.
 

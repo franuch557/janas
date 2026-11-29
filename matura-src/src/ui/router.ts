@@ -14,14 +14,19 @@ export type Route =
   | { name: 'wypracowanie'; id: string }
   | { name: 'postep'; subject: SubjectId | null }
   | { name: 'ustawienia' }
+  | { name: 'notatki' }
+  | { name: 'motywy' }
+  | { name: 'plan-wypracowania' }
+  | { name: 'wzory' }
   | { name: 'powitanie' }
   | { name: 'fiszki' }
   | { name: 'piec-minut' }
   | { name: 'lektury' }
   | { name: 'lektura'; id: string }
   | { name: 'ustny' }
+  | { name: 'ustny-egzamin' }
   | { name: 'ustny-pytanie'; nr: string }
-  | { name: 'cwiczenie'; subject: SubjectId; topic: string }
+  | { name: 'cwiczenie'; subject: SubjectId; topic: string; goal?: boolean }
   | { name: 'sprawdzian' }
   | { name: 'bledy' }
   | { name: 'dziesiec-minut' }
@@ -30,7 +35,7 @@ export type Route =
   | { name: 'mapa-pamieci' }
   | { name: 'teoria'; topic: string | null };
 
-export const FOCUS_ROUTES = new Set(['zadanie', 'arkusz', 'diagnoza', 'wypracowanie', 'powitanie', 'piec-minut', 'cwiczenie', 'sprawdzian', 'dziesiec-minut', 'tramwaj', 'powtorki']);
+export const FOCUS_ROUTES = new Set(['zadanie', 'arkusz', 'diagnoza', 'wypracowanie', 'powitanie', 'piec-minut', 'cwiczenie', 'sprawdzian', 'dziesiec-minut', 'tramwaj', 'powtorki', 'ustny-egzamin', 'plan-wypracowania', 'wzory']);
 
 function subjectPrefix(rest: string): { subject: SubjectId | null; tail: string } {
   for (const id of SUBJECT_IDS) {
@@ -46,6 +51,10 @@ export function parseHash(hash: string): Route {
   if (h === 'plan') return { name: 'plan' };
   if (h === 'arkusze') return { name: 'arkusze' };
   if (h === 'ustawienia') return { name: 'ustawienia' };
+  if (h === 'notatki') return { name: 'notatki' };
+  if (h === 'motywy') return { name: 'motywy' };
+  if (h === 'plan-wypracowania') return { name: 'plan-wypracowania' };
+  if (h === 'wzory') return { name: 'wzory' };
   if (h === 'powitanie') return { name: 'powitanie' };
   if (h === 'fiszki') return { name: 'fiszki' };
   if (h === 'piec-minut') return { name: 'piec-minut' };
@@ -62,12 +71,17 @@ export function parseHash(hash: string): Route {
     const { subject, tail } = subjectPrefix(h.slice(9));
     return { name: 'powtorki', subject, topic: subject && tail ? tail : null };
   }
+  if (h.startsWith('poprawka-')) {
+    const { subject, tail } = subjectPrefix(h.slice(9));
+    if (subject && tail) return { name: 'cwiczenie', subject, topic: tail, goal: true };
+  }
   if (h.startsWith('cwiczenie-')) {
     const { subject, tail } = subjectPrefix(h.slice(10));
     if (subject && tail) return { name: 'cwiczenie', subject, topic: tail };
   }
   if (h.startsWith('lektura-')) return { name: 'lektura', id: h.slice(8) };
   if (h === 'ustny') return { name: 'ustny' };
+  if (h === 'ustny-egzamin') return { name: 'ustny-egzamin' };
   if (h.startsWith('ustny-')) return { name: 'ustny-pytanie', nr: h.slice(6) };
   if (h === 'zadania') return { name: 'zadania', subject: null, topic: null };
   if (h.startsWith('zadania-')) {
@@ -109,7 +123,7 @@ export function hrefOf(r: Route): string {
     case 'ustny-pytanie':
       return `#ustny-${r.nr}`;
     case 'cwiczenie':
-      return `#cwiczenie-${r.subject}-${r.topic}`;
+      return `#${r.goal ? 'poprawka' : 'cwiczenie'}-${r.subject}-${r.topic}`;
     case 'teoria':
       return `#teoria${r.topic ? `-${r.topic}` : ''}`;
     case 'powtorki':
