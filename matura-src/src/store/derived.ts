@@ -5,7 +5,7 @@ import { topicLevel } from '../logic/levels';
 import { readBlocks } from '../logic/planHistory';
 
 /** Działy matematyki z lekcją teorii (pliki data/teoria-matematyka/<dział>.md). */
-const THEORY_MATH = Object.keys(import.meta.glob('../../data/teoria-matematyka/*.md')).map((k) => k.split('/').pop()!.replace(/\.md$/, ''));
+const THEORY_MATH = Object.keys(import.meta.glob('../../data/teoria-matematyka/*.md', { query: '?raw', import: 'default' })).map((k) => k.split('/').pop()!.replace(/\.md$/, ''));
 import { SUBJECTS, type DayPlan, type LocalData, type PlanItem, type ResultEvent, type SessionEvent, type SubjectId, type UserTask } from '../model';
 import { examMinutes, examPartIds, NEW_FORMULA_EXTRA, taskLabel, type CkeExam, type CkeTask } from '../logic/cke';
 import { activeEvents, streak, studyDays, studySeconds, taskRecords, type ActiveEvents, type TaskRecord } from '../logic/events';
