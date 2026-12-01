@@ -5,6 +5,7 @@
 import transcriptList from '../../data/transkrypcje-lista.json';
 import type { Family, Level } from '../types';
 import { subjectFor, type SubjectId } from '../model';
+import { SKILL_BY_ID } from '../data/skills';
 
 const TRANSCRIPTS = new Set<string>(transcriptList as string[]);
 
@@ -151,7 +152,17 @@ export function pointSum(tasks: { maxPoints: number; alternative: string | null 
   return sum;
 }
 
-export function normalizeExams(raw: unknown): CkeExam[] {
+/**
+ * @param skillMap data/umiejetnosci-zadan.json: zadania z matematyki dostają działy
+ * z ręcznie sprawdzonych umiejętności (stare działy w exams.json mają błędy).
+ */
+export function normalizeExams(raw: unknown, skillMap?: unknown): CkeExam[] {
+  const skillsOf = (examId: string, nr: string): string[] => {
+    const m = isObj(skillMap) ? skillMap[examId] : null;
+    const v = isObj(m) ? m[nr] : null;
+    const list = Array.isArray(v) ? v : isObj(v) && Array.isArray(v.s) ? v.s : [];
+    return list.filter((s): s is string => typeof s === 'string' && !!SKILL_BY_ID[s]);
+  };
   const list = isObj(raw) && Array.isArray(raw.exams) ? raw.exams : [];
   const out: CkeExam[] = [];
   for (const e of list) {
@@ -203,7 +214,10 @@ export function normalizeExams(raw: unknown): CkeExam[] {
         type: auto ? 'zamknięte' : 'otwarte',
         auto,
         answer: auto ? answer : null,
-        topics: Array.isArray(t.topics) ? t.topics.filter((x): x is string => typeof x === 'string') : [],
+        topics: (() => {
+          const fromSkills = family === 'matematyka' ? [...new Set(skillsOf(e.id, t.nr).map((s) => SKILL_BY_ID[s].topic))] : [];
+          return fromSkills.length ? fromSkills : Array.isArray(t.topics) ? t.topics.filter((x): x is string => typeof x === 'string') : [];
+        })(),
         summary: str(t.summary)?.replace(/\uFFFD/g, '').replace(/\s+/g, ' ').trim() || null,
         context: str(t.context),
         audio: audioRaw,

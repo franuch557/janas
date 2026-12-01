@@ -2,11 +2,13 @@
 // względnym adresem cke/<examId>.json (pliki publikowane obok strony).
 
 import { normalizeExams, readPack, type CkeExam, type CkePack } from '../logic/cke';
+import { setSkillTasks } from '../logic/skillRating';
 
 /** Arkusze CKE; wypełniane przy starcie przez loadData() (store/data.ts), osobny plik zamiast głównego skryptu. */
 export const EXAMS: CkeExam[] = [];
-export function setExams(raw: unknown) {
-  EXAMS.splice(0, EXAMS.length, ...normalizeExams(raw));
+export function setExams(raw: unknown, skillMap?: unknown) {
+  EXAMS.splice(0, EXAMS.length, ...normalizeExams(raw, skillMap));
+  setSkillTasks(EXAMS, skillMap);
 }
 
 // Kryteria samooceny wypracowań; plik może jeszcze nie istnieć.

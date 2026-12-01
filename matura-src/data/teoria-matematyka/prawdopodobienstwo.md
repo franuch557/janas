@@ -1,6 +1,6 @@
-# Prawdopodobieństwo i statystyka
+# Prawdopodobieństwo
 
-Prawdopodobieństwo klasyczne to iloraz liczby zdarzeń sprzyjających przez liczbę wszystkich możliwych. Do tego statystyka: średnia, mediana, dominanta i odchylenie.
+Prawdopodobieństwo klasyczne to iloraz liczby zdarzeń sprzyjających przez liczbę wszystkich możliwych.
 
 ## Prawdopodobieństwo klasyczne
 
@@ -63,35 +63,6 @@ W urnie są $4$ kule czerwone i $6$ niebieskich. Losujemy dwie bez zwracania. Ob
 2. $\frac{12}{90} = \frac{2}{15}$.
 Odpowiedź: $\frac{2}{15}$
 Wynik: 2/15
-
-## Statystyka
-- **średnia arytmetyczna:** suma wartości podzielona przez ich liczbę,
-- **mediana:** wartość środkowa po uporządkowaniu (przy parzystej liczbie danych – średnia dwóch środkowych),
-- **dominanta:** wartość występująca najczęściej,
-- **odchylenie standardowe:** $\sigma = \sqrt{\dfrac{(x_1 - \bar{x})^2 + \dots + (x_n - \bar{x})^2}{n}}$ – mówi, jak bardzo dane są rozrzucone wokół średniej.
-
-> Uwaga: medianę liczymy **po uporządkowaniu** danych. Bez sortowania wynik zwykle wychodzi zły.
-
-### Przykład: średnia i mediana
-Dane: $3, 7, 2, 9, 4, 5$. Oblicz średnią i medianę.
-1. Średnia: $\frac{3 + 7 + 2 + 9 + 4 + 5}{6} = \frac{30}{6} = 5$.
-2. Porządkujemy: $2, 3, 4, 5, 7, 9$. Środkowe: $4$ i $5$.
-3. Mediana: $\frac{4 + 5}{2} = 4{,}5$.
-Odpowiedź: średnia $5$, mediana $4{,}5$
-
-### Przykład: odchylenie standardowe
-Oblicz odchylenie standardowe danych $2, 4, 4, 6$.
-1. Średnia: $\frac{16}{4} = 4$.
-2. Kwadraty odchyleń: $(2-4)^2 = 4$, $0$, $0$, $(6-4)^2 = 4$; suma $8$.
-3. $\sigma = \sqrt{\frac{8}{4}} = \sqrt2$.
-Odpowiedź: $\sqrt{2}$
-
-### Sprawdź się: mediana
-Wyznacz medianę danych: $7, 2, 9, 4, 4, 10, 1$.
-1. Porządkujemy: $1, 2, 4, 4, 7, 9, 10$.
-2. Środkowa (czwarta) wartość: $4$.
-Odpowiedź: $4$
-Wynik: 4
 
 ## Prawdopodobieństwo warunkowe i schemat Bernoulliego (rozszerzenie)
 Prawdopodobieństwo warunkowe odpowiada na pytanie: jaka jest szansa zdarzenia $A$, jeśli **wiemy**, że zaszło $B$? Zbiór wszystkich możliwości zawęża się wtedy do $B$.

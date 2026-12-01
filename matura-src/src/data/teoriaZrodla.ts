@@ -22,6 +22,10 @@ export const MATH_SOURCES: Record<string, { label: string; url: string }[]> = {
     { label: 'Równania i nierówności', url: `${M}rownania-i-nierownosci` },
     { label: 'Układy równań', url: `${M}uklady-rownan` },
   ],
+  funkcje: [
+    { label: 'Funkcje', url: `${M}funkcje` },
+    { label: 'Funkcja liniowa', url: `${M}funkcja-liniowa` },
+  ],
   'wartosc-bezwzgledna': [{ label: 'Wartość bezwzględna', url: `${M}wartosc-bezwzgledna` }],
   'kwadratowa-parametr': [
     { label: 'Funkcje', url: `${M}funkcje` },
@@ -40,10 +44,8 @@ export const MATH_SOURCES: Record<string, { label: string; url: string }[]> = {
   ],
   stereometria: [{ label: 'Geometria przestrzenna', url: `${M}geometria-przestrzenna` }],
   kombinatoryka: [{ label: 'Kombinatoryka', url: `${M}kombinatoryka` }],
-  prawdopodobienstwo: [
-    { label: 'Rachunek prawdopodobieństwa', url: `${M}rachunek-prawdopodobienstwa` },
-    { label: 'Statystyka', url: `${M}statystyka` },
-  ],
+  prawdopodobienstwo: [{ label: 'Rachunek prawdopodobieństwa', url: `${M}rachunek-prawdopodobienstwa` }],
+  statystyka: [{ label: 'Statystyka', url: `${M}statystyka` }],
   pochodne: [{ label: 'Pochodne', url: `${M}pochodne` }],
   dowody: [{ label: 'Kurs do matury rozszerzonej', url: `${M}kurs-matura-rozszerzona` }],
 };
