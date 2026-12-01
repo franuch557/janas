@@ -24,11 +24,18 @@
 // - odstępy powtórek 1, 3, 7, 14, 30 dni (Cepeda i in. 2008: dłuższe odstępy
 //   przy odległym egzaminie), a w ostatnich 2 tygodniach wraca każde zadanie,
 //   które kiedyś poszło słabo (przegląd błędów).
+//
+// Wersja 8 (umiejętności z matematyki, src/logic/skillRating.ts):
+// - w dziale tygodnia najpierw zadania ze słabych umiejętności (wciąż od łatwiejszych),
+// - przeplatanie (30%) wybiera zadania z najsłabszych i zapominanych umiejętności,
+// - co PROBE_EVERY dni jedno zadanie sprawdza umiejętność bez danych z działu,
+//   który uczeń już zaczął (żeby poznać jej poziom, zanim przyjdzie powtórka).
 
 import { SUBJECTS, type DayOverride, type DayPlan, type Lesson, type PlanItem, type SubjectDef, type SubjectId } from '../model';
 import { addDays, dateRange, diffDays, weekStart, weekday } from './dates';
 import { isDue, nextSrs, NEW_SRS, type SrsState } from './srs';
 import { cardsMinutes } from './flashcards';
+import { SKILL_BY_ID } from '../data/skills';
 
 /** Waga przedmiotu w dniu jego korepetycji (zajęcia są już nauką tego przedmiotu). */
 const LESSON_WEIGHT = 0.6;
@@ -125,7 +132,16 @@ export interface PlannerInput {
   blocks?: Partial<Record<SubjectId, { topic: string; start: string }>>;
   /** Dzień ostatniego sprawdzianu mieszanego (test kontrolny co 2 tygodnie). */
   lastQuiz?: string | null;
+  /** Umiejętności zadania (matematyka). */
+  skillOf?: (taskId: string) => string[];
+  /** Potrzeba ćwiczenia sprawdzonych umiejętności (0..1); brak wpisu = umiejętność niesprawdzona. */
+  skillNeed?: Partial<Record<SubjectId, Record<string, number>>>;
 }
+
+/** Co ile dni (na przedmiot) planer sprawdza jedną niesprawdzoną umiejętność. */
+export const PROBE_EVERY = 3;
+const UNTESTED = 0.6;
+const WEAK = 0.5;
 
 /** Dział tygodnia: do 7 dni albo 16 zadań, ok. 70% czasu przedmiotu; reszta to powtórki innych działów. */
 export const BLOCK_DAYS = 7;
@@ -237,6 +253,19 @@ export function buildPlan(input: PlannerInput): PlanResult {
     if (st.task.essay) lastEssay[st.task.subjectId] = date;
   };
   const gapOk = (st: SimTask, date: string) => !st.lastTouched || diffDays(date, st.lastTouched) >= MIN_GAP;
+  // umiejętności: w symulacji zaplanowane sprawdzenie liczy się jak sprawdzona umiejętność
+  const skillOf = input.skillOf ?? (() => []);
+  const tested = new Map<SubjectId, Set<string>>();
+  for (const s of subjects) tested.set(s.id, new Set(Object.keys(input.skillNeed?.[s.id] ?? {})));
+  const need = (st: SimTask): number => {
+    const ss = skillOf(st.task.id);
+    if (!ss.length) return 0;
+    const map = input.skillNeed?.[st.task.subjectId] ?? {};
+    const t = tested.get(st.task.subjectId);
+    return Math.max(...ss.map((x) => (t?.has(x) ? map[x] ?? UNTESTED : UNTESTED)));
+  };
+  const weakFirst = (st: SimTask) => (need(st) >= WEAK && skillOf(st.task.id).some((x) => tested.get(st.task.subjectId)?.has(x)) ? 0 : 1);
+  const lastProbe: Partial<Record<SubjectId, string>> = {};
 
   for (const date of dateRange(input.today, until)) {
     const wd = weekday(date);
@@ -459,6 +488,23 @@ export function buildPlan(input: PlannerInput): PlanResult {
         return true;
       };
       const ph = phase.get(s.id)!;
+      // sprawdzenie jednej niesprawdzonej umiejętności z działu, który uczeń już zaczął
+      const probe = (skipTopic: string | null) => {
+        const t = tested.get(s.id);
+        if (!input.skillOf || !input.skillNeed?.[s.id] || !t || (ph !== 'nowe tematy' && ph !== 'powtórka')) return;
+        if (lastProbe[s.id] && diffDays(date, lastProbe[s.id]!) < PROBE_EVERY) return;
+        const started = new Set([...t].map((x) => SKILL_BY_ID[x]?.topic).filter(Boolean));
+        const cand = pool
+          .filter((st) => !st.task.essay && st.srs.status === 'nowe' && !has(taskRef(st.task.id)) && gapOk(st, date) && fits(st.task.minutes))
+          .map((st) => ({ st, sk: skillOf(st.task.id).find((x) => !t.has(x) && SKILL_BY_ID[x] && SKILL_BY_ID[x].topic !== skipTopic && started.has(SKILL_BY_ID[x].topic)) }))
+          .filter((x) => x.sk)
+          .sort((a, b) => a.st.task.minutes - b.st.task.minutes)[0];
+        if (!cand) return;
+        if (place(cand.st, 'zadanie', `Sprawdzenie umiejętności „${SKILL_BY_ID[cand.sk!].name}”: jeszcze nie wiemy, jak Ci idzie.`)) {
+          lastProbe[s.id] = date;
+          for (const x of skillOf(cand.st.task.id)) t.add(x);
+        }
+      };
 
       // 0. Zaległe zadania z ostatnich dni: najpierw.
       for (const st of pool) {
@@ -526,7 +572,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
         const inBlock = pool
           // nieudane powtórki obsługuje krok 2 (inne zadanie z tematu), a niezaplanowane jeszcze powtórki czekają na swój termin
           .filter((st) => !st.task.essay && st.task.topics[0] === blk.topic && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
-          .sort((a, b) => Number(b.srs.status === 'do powtórki') - Number(a.srs.status === 'do powtórki') || a.task.minutes - b.task.minutes);
+          .sort((a, b) => Number(b.srs.status === 'do powtórki') - Number(a.srs.status === 'do powtórki') || weakFirst(a) - weakFirst(b) || a.task.minutes - b.task.minutes);
         let placedInBlock = 0;
         for (const st of inBlock) {
           if (spent + st.task.minutes > blockBudget || !fits(st.task.minutes)) continue;
@@ -545,14 +591,15 @@ export function buildPlan(input: PlannerInput): PlanResult {
         // przeplatanie: po jednym zadaniu z działów już ćwiczonych (najdawniej i najsłabiej)
         const review = pool
           .filter((st) => !st.task.essay && st.task.topics[0] && st.task.topics[0] !== blk.topic && st.lastTouched && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
-          .sort((a, b) => (a.srs.lastPct ?? 100) - (b.srs.lastPct ?? 100) || (a.lastTouched ?? '').localeCompare(b.lastTouched ?? ''));
+          .sort((a, b) => need(b) - need(a) || (a.srs.lastPct ?? 100) - (b.srs.lastPct ?? 100) || (a.lastTouched ?? '').localeCompare(b.lastTouched ?? ''));
         const seenTopic = new Set<string>();
         for (const st of review) {
           if (seenTopic.has(st.task.topics[0]) || !fits(st.task.minutes)) continue;
           seenTopic.add(st.task.topics[0]);
-          place(st, 'powtórka', 'Przeplatanie: zadanie z wcześniejszego działu, żeby wiedza się utrwalała.');
+          place(st, 'powtórka', need(st) >= WEAK ? 'Przeplatanie: słabsza albo dawno ćwiczona umiejętność z wcześniejszego działu.' : 'Przeplatanie: zadanie z wcześniejszego działu, żeby wiedza się utrwalała.');
           if (seenTopic.size >= 2) break;
         }
+        probe(blk.topic);
         // brak działów do powtórki (początek nauki): czas przedmiotu dopełniają zadania z działu tygodnia
         for (const st of inBlock) {
           if (has(taskRef(st.task.id)) || spent + st.task.minutes > budget || !fits(st.task.minutes)) continue;
@@ -565,6 +612,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
         if (placedInBlock || day.items.some((i) => i.kind === 'ćwiczenie' && i.topicId === blk.topic)) continue;
         blk.tasks = BLOCK_TASKS;
       }
+      if (ph === 'powtórka') probe(null);
       const topicOrder = Object.keys(prio)
         .map((topicId) => {
           const seen = weekTopic.get(`${weekStart(date)}:${s.id}:${topicId}`) ?? 0;
@@ -586,7 +634,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
             ph === 'nowe tematy'
               ? inTopic.find((st) => st.srs.status === 'nowe' && fits(st.task.minutes))
               : inTopic.filter((st) => st.srs.status === 'do powtórki' && fits(st.task.minutes)).sort((a, b) => (a.srs.lastPct ?? 0) - (b.srs.lastPct ?? 0))[0] ??
-                inTopic.find((st) => st.srs.status === 'nowe' && fits(st.task.minutes));
+                inTopic.filter((st) => st.srs.status === 'nowe' && fits(st.task.minutes)).sort((a, b) => need(b) - need(a))[0];
           if (!cand) {
             // zadań CKE z tematu brak: wariant z innymi liczbami (raz dziennie na przedmiot)
             const ref = `c:${s.id}:${topicId}:${date}`;

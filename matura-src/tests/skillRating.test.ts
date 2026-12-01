@@ -5,7 +5,7 @@ import type { ResultEvent } from '../src/model';
 import { normalizeExams } from '../src/logic/cke';
 import { MATH_SKILLS } from '../src/data/skills';
 import { MATH_TOPICS } from '../src/data/taxonomy';
-import { forgetFactor, priorDifficulty, setSkillTasks, skillRatings, taskInfo, topicFromSkills, type TaskInfo } from '../src/logic/skillRating';
+import { forgetFactor, priorDifficulty, skillNeedMap, skillView, setSkillTasks, skillRatings, taskInfo, topicFromSkills, type TaskInfo } from '../src/logic/skillRating';
 import { addDays } from '../src/logic/dates';
 
 const TASKS: Record<string, TaskInfo> = {
@@ -114,6 +114,25 @@ describe('poziom umiejętności (Elo z trudnością zadań)', () => {
     expect(priorDifficulty({ ...base, level: 'rozszerzony' })).toBeGreaterThan(priorDifficulty(base));
     expect(priorDifficulty({ ...base, maxPoints: 4, closed: false })).toBeGreaterThan(priorDifficulty(base));
     expect(priorDifficulty({ ...base, pos: 1 })).toBeGreaterThan(priorDifficulty(base));
+  });
+});
+
+describe('słowny poziom i potrzeba ćwiczenia', () => {
+  const r = (theta: number, confidence: number, last = '2027-01-10') => ({ skillId: 'x', theta, value: 0, evidence: 0, confidence, attempts: 3, last });
+  it('słowa według poziomu, rozszerzenie jest wymagające', () => {
+    expect(skillView(undefined, 'P', '2027-01-10').word).toBe('Niesprawdzona');
+    expect(skillView(r(-1, 0.8), 'P', '2027-01-10').word).toBe('Słabo');
+    expect(skillView(r(2.5, 0.8), 'P', '2027-01-10').word).toBe('Opanowana');
+    expect(skillView(r(2.5, 0.4), 'P', '2027-01-10').word).toBe('Dobrze');
+    expect(skillView(r(1.2, 0.8), 'R', '2027-01-10').word).toBe('Ćwiczona');
+    expect(skillView(r(1, 0.2), 'P', '2027-01-10').unsure).toBe(true);
+    expect(skillView(r(1, 0.8, '2026-12-01'), 'P', '2027-01-10').stale).toBe(true);
+  });
+  it('słaba umiejętność ma większą potrzebę, mała pewność ciągnie do środka', () => {
+    const n = skillNeedMap({ a: r(-1.5, 0.9), b: r(2, 0.9), c: r(-1.5, 0.1) }, 'P');
+    expect(n.a).toBeGreaterThan(n.b);
+    expect(n.c).toBeLessThan(n.a);
+    expect(n.c).toBeGreaterThan(0.5);
   });
 });
 

@@ -309,3 +309,44 @@ describe('plan, wersja 7: dział tygodnia', () => {
     expect(todayBlocks?.['mat-p']?.topic).toBe(topic);
   });
 });
+
+describe('umiejętności w planie (matematyka)', () => {
+  const only = { 'mat-p': true, 'mat-r': false, 'pol-p': false, 'ang-p': false };
+  const SK: Record<string, string> = {};
+  const tasks: PlanTask[] = [];
+  for (let i = 0; i < 8; i++) {
+    tasks.push(planTask(`log-${i}`, 'mat-p', 'logarytmy'));
+    SK[`log-${i}`] = i % 2 ? 'rownania-logarytmiczne' : 'logarytm-obliczanie';
+    tasks.push(planTask(`ciag-${i}`, 'mat-p', 'ciagi'));
+    SK[`ciag-${i}`] = i < 4 ? 'ciag-arytmetyczny' : 'ciag-geometryczny';
+    tasks.push(planTask(`pl-${i}`, 'mat-p', 'planimetria'));
+    SK[`pl-${i}`] = 'trojkaty-pitagoras';
+  }
+  const skillOf = (id: string) => (SK[id] ? [SK[id]] : []);
+  const base = (over: Partial<PlannerInput> = {}) =>
+    input({ today: '2026-11-23', until: '2026-12-06', tasks, enabled: only, skillOf, blocks: { 'mat-p': { topic: 'logarytmy', start: '2026-11-23' } }, ...over });
+
+  it('w dziale tygodnia najpierw zadania ze słabej umiejętności', () => {
+    const { days } = buildPlan(base({ skillNeed: { 'mat-p': { 'logarytm-obliczanie': 0.1, 'rownania-logarytmiczne': 0.9, 'ciag-arytmetyczny': 0.3 } } }));
+    const first = days[0].items.filter((i) => i.taskId?.startsWith('log-'));
+    expect(first.length).toBeGreaterThan(0);
+    expect(SK[first[0].taskId!]).toBe('rownania-logarytmiczne');
+  });
+
+  it('sprawdza niesprawdzoną umiejętność z zaczętego działu, najwyżej co 3 dni', () => {
+    const { days } = buildPlan(base({ skillNeed: { 'mat-p': { 'logarytm-obliczanie': 0.4, 'rownania-logarytmiczne': 0.4, 'ciag-arytmetyczny': 0.3 } } }));
+    const probes = days.flatMap((d) => d.items.filter((i) => i.reason.startsWith('Sprawdzenie umiejętności')).map((i) => ({ date: d.date, id: i.taskId! })));
+    expect(probes.length).toBeGreaterThan(0);
+    // ciągi są zaczęte (ciąg arytmetyczny sprawdzony), więc sprawdza ciąg geometryczny; planimetrii nie
+    expect(probes.every((p) => SK[p.id] === 'ciag-geometryczny')).toBe(true);
+    // po zaplanowanym sprawdzeniu umiejętność uznaję za sprawdzoną: jedno sprawdzenie na umiejętność
+    expect(probes).toHaveLength(1);
+  });
+
+  it('bez danych o umiejętnościach plan działa jak wcześniej', () => {
+    const a = buildPlan(base({ skillOf: undefined }));
+    const b = buildPlan(base({ skillOf: undefined, skillNeed: undefined }));
+    expect(taskItems(a.days)).toEqual(taskItems(b.days));
+    expect(a.days.flatMap((d) => d.items).some((i) => i.reason.startsWith('Sprawdzenie'))).toBe(false);
+  });
+});

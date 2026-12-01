@@ -23,7 +23,9 @@ export const TIERS: Record<'mat-p' | 'mat-r', Record<string, Tier>> = {
     wielomiany: 'S', // wzory skróconego mnożenia S, wielomiany B
     wymierne: 'S', // wyrażenia i równania wymierne S (funkcja odwrotnie proporcjonalna B)
     'kwadratowa-parametr': 'S', // funkcja kwadratowa S, optymalizacja S, przesunięcia wykresów A
-    prawdopodobienstwo: 'S', // statystyka S, prawdopodobieństwo B
+    funkcje: 'S+', // odczyt z wykresu S+, funkcja liniowa S, przesunięcia wykresów A
+    statystyka: 'S',
+    prawdopodobienstwo: 'B',
     procenty: 'A',
     trygonometria: 'A',
     planimetria: 'A', // trójkąty, trapezy, Pitagoras, Tales A; twierdzenie cosinusów A
@@ -47,6 +49,8 @@ export const TIERS: Record<'mat-p' | 'mat-r', Record<string, Tier>> = {
     stereometria: 'B',
     prawdopodobienstwo: 'B', // klasyczne, warunkowe, Bayes, Bernoulli
     rownania: 'B', // poza listą (potrzebne w innych działach)
+    funkcje: 'B', // poza listą (wykresy i własności w innych zadaniach)
+    statystyka: 'D', // poza listą
     planimetria: 'C', // dowód z geometrii płaskiej, geometria płaska
     podobienstwo: 'C',
     okrag: 'C',

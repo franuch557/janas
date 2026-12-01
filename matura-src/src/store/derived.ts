@@ -14,6 +14,7 @@ import { memoryBoost } from '../logic/memory';
 import { computeWeights, topicPriority, topicStats } from '../logic/weights';
 import { currentStage, targetFactor, tierFactor } from '../logic/tiers';
 import { GENERATORS } from '../logic/variants';
+import { skillNeedMap, skillRatings, taskInfo, type SkillRating } from '../logic/skillRating';
 
 /** Tematy z wariantami zadań (dla planu). */
 const PRACTICE_TOPICS: Partial<Record<SubjectId, string[]>> = {};
@@ -51,6 +52,8 @@ export interface Derived {
   streak: number;
   studySec: number;
   mastery: Record<SubjectId, Record<string, TopicMastery>>;
+  /** Poziom umiejętności z matematyki (wspólny dla podstawy i rozszerzenia). */
+  skills: Record<string, SkillRating>;
   weights: Record<SubjectId, Record<string, number>>;
   priorities: Record<SubjectId, Record<string, number>>;
   forecast: Record<SubjectId, Forecast>;
@@ -113,6 +116,7 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
   const srsBefore = new Map<string, SrsState>([...before].map(([k, v]) => [k, v.srs]));
   const days = studyDays(active);
 
+  const skills = skillRatings(active.results, { today });
   const mastery = {} as Derived['mastery'];
   const weights = {} as Derived['weights'];
   const priorities = {} as Derived['priorities'];
@@ -190,6 +194,8 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     theory: { 'mat-p': THEORY_MATH, 'mat-r': THEORY_MATH },
     practiced: Object.fromEntries(SUBJECTS.map((s) => [s.id, Object.keys(mastery[s.id] ?? {}).filter((t) => ['ćwiczony', 'opanowany'].includes(topicLevel(active.results, s.id, t, mastery[s.id][t]?.value ?? null, today)))])),
     blocks: readBlocks() as Partial<Record<SubjectId, { topic: string; start: string }>>,
+    skillOf: (id) => taskInfo(id)?.skills ?? [],
+    skillNeed: { 'mat-p': skillNeedMap(skills, 'P'), 'mat-r': skillNeedMap(skills, 'R') },
     lastQuiz: active.results.filter((r) => r.src === 'sprawdzian' && r.d <= today).reduce<string | null>((a, r) => (!a || r.d > a ? r.d : a), null),
   });
 
@@ -246,6 +252,7 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     streak: streak(days, today),
     studySec: studySeconds(active),
     mastery,
+    skills,
     weights,
     priorities,
     forecast: fc,

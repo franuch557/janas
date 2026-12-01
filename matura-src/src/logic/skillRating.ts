@@ -220,3 +220,47 @@ export function topicFromSkills(ratings: Record<string, SkillRating>, topicId: s
   }
   return { value: covered ? num / den : null, confidence: skills.length ? conf / skills.length : 0, covered, total: skills.length };
 }
+
+// ---------- poziom do pokazania i do planu ----------
+
+/** Odniesienie: typowe zadanie z podstawy (0) albo z rozszerzenia (1). */
+export const LEVEL_REF = { P: 0, R: 1 } as const;
+
+/** Szansa na typowe zadanie danego poziomu, 0..1. */
+export function levelValue(r: SkillRating, level: 'P' | 'R'): number {
+  return sigmoid(r.theta - LEVEL_REF[level]);
+}
+
+export type SkillWord = 'Niesprawdzona' | 'Słabo' | 'Ćwiczona' | 'Dobrze' | 'Opanowana';
+
+export interface SkillView {
+  word: SkillWord;
+  /** 0..1 albo null bez danych */
+  value: number | null;
+  /** mało danych: słowo jest wstępne */
+  unsure: boolean;
+  /** dawno ćwiczona (zaczyna się zapominanie) */
+  stale: boolean;
+}
+
+export function skillView(r: SkillRating | undefined, level: 'P' | 'R', today: string): SkillView {
+  if (!r) return { word: 'Niesprawdzona', value: null, unsure: true, stale: false };
+  const v = levelValue(r, level);
+  const word: SkillWord = v < 0.45 ? 'Słabo' : v < 0.7 ? 'Ćwiczona' : v < 0.85 || r.confidence < 0.6 ? 'Dobrze' : 'Opanowana';
+  return { word, value: v, unsure: r.confidence < 0.35, stale: diffDays(today, r.last) > GRACE_DAYS };
+}
+
+/** Potrzeba ćwiczenia umiejętności bez danych (planer chce ją sprawdzić). */
+export const UNTESTED_NEED = 0.6;
+/** Od tej potrzeby umiejętność jest słaba. */
+export const WEAK_NEED = 0.5;
+
+/**
+ * Potrzeba ćwiczenia 0..1 dla umiejętności z danymi: 1 − poziom, a przy małej pewności
+ * bliżej środka (0,5), żeby jeden pechowy wynik nie przestawiał całego planu.
+ */
+export function skillNeedMap(ratings: Record<string, SkillRating>, level: 'P' | 'R'): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [id, r] of Object.entries(ratings)) out[id] = r.confidence * (1 - levelValue(r, level)) + (1 - r.confidence) * 0.5;
+  return out;
+}

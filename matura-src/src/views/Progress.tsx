@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { SUBJECTS, subjectDef, type SubjectId } from '../model';
 import { useStore } from '../store/AppStore';
 import { topicsFor } from '../data/taxonomy';
@@ -21,6 +21,8 @@ import { TARGET_OPTIONS, targetTopics } from '../logic/tiers';
 import { levelInfo } from '../logic/levels';
 import { generatorsFor } from '../logic/variants';
 import { Tape } from './Start';
+import { MATH_SKILLS } from '../data/skills';
+import { skillView, type SkillRating, type SkillWord } from '../logic/skillRating';
 
 
 interface Point {
@@ -87,6 +89,8 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
   const enabled = SUBJECTS.filter((s) => data.stan.enabled[s.id]);
   const busiest = [...enabled].sort((a, b) => d.active.results.filter((r) => r.subj === b.id).length - d.active.results.filter((r) => r.subj === a.id).length)[0];
   const [sel, setSel] = useState<SubjectId>(subject ?? busiest?.id ?? 'mat-p');
+  const [openTopic, setOpenTopic] = useState<string | null>(null);
+  const isMath = sel === 'mat-p' || sel === 'mat-r';
   const sub = subjectDef(sel)!;
   const tasksDone = new Set(d.active.results.map((r) => r.task)).size;
   const fc = d.forecast[sel];
@@ -228,12 +232,13 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
         </div>
         <div className="topic-tiles">
           {levels.map(({ t, m, level, info }) => (
+            <Fragment key={t.id}>
             <button
               type="button"
-              key={t.id}
               className={`tt-tile lv-${level === 'ćwiczony' ? 'cwiczony' : level}${m?.value != null && m.value < 0.5 ? ' weak' : ''}`}
               style={{ ['--sc' as string]: `var(--s-${sel})` }}
-              onClick={() => go({ name: 'zadania', subject: sel, topic: t.id })}
+              onClick={() => (isMath ? setOpenTopic(openTopic === t.id ? null : t.id) : go({ name: 'zadania', subject: sel, topic: t.id }))}
+              aria-expanded={isMath ? openTopic === t.id : undefined}
               aria-label={`${shortTopic(t.id)}: ${level}${m?.value != null ? `, ${Math.round(m.value * 100)}%` : ''}. ${info.next}`}
               title={info.next}
             >
@@ -252,10 +257,12 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
               ) : null}
               <span className="tt-next">{info.next}</span>
             </button>
+            {isMath && openTopic === t.id ? <SkillPanel subject={sel} topic={t.id} ratings={d.skills} today={today} onClose={() => setOpenTopic(null)} /> : null}
+            </Fragment>
           ))}
         </div>
         <p className="small muted">
-          Poziom liczę z wyniku (z poprawką na zgadywanie i podpowiedzi), pewności oceny, utrwalenia (dobre wyniki w różne dni) i sprawdzianów mieszanych. Po 40 dniach bez ćwiczenia poziom spada o jeden. Kliknij temat, żeby ćwiczyć.
+          {isMath ? 'Kliknij dział, żeby zobaczyć jego umiejętności. ' : ''}Poziom liczę z wyniku (z poprawką na zgadywanie i podpowiedzi), pewności oceny, utrwalenia (dobre wyniki w różne dni) i sprawdzianów mieszanych. Po 40 dniach bez ćwiczenia poziom spada o jeden. {isMath ? '' : 'Kliknij temat, żeby ćwiczyć.'}
         </p>
       </section>
 
@@ -389,6 +396,62 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
 }
 
 /** Cel procentowy przedmiotu: prognoza względem celu i działy, które obejmuje cel (plan matemaks). */
+const WORD_CLASS: Record<SkillWord, string> = { Niesprawdzona: 'nowy', Słabo: 'slabo', Ćwiczona: 'poznany', Dobrze: 'cwiczony', Opanowana: 'opanowany' };
+
+/** Umiejętności działu z matematyki: słowo, pasek i liczba zadań (src/logic/skillRating.ts). */
+function SkillPanel({ subject, topic, ratings, today, onClose }: { subject: SubjectId; topic: string; ratings: Record<string, SkillRating>; today: string; onClose: () => void }) {
+  const level = subject === 'mat-r' ? 'R' : 'P';
+  const skills = MATH_SKILLS.filter((s) => s.topic === topic && (level === 'R' || s.levels !== 'R'));
+  const rows = skills.map((s) => ({ s, r: ratings[s.id], v: skillView(ratings[s.id], level, today) }));
+  const tested = rows.filter((x) => x.r).length;
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // show the clicked tile at the top with its panel below (scroll-margin in app.css)
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().bottom > window.innerHeight) (el.previousElementSibling ?? el).scrollIntoView({ block: 'start' });
+  }, [topic]);
+  return (
+    <section ref={ref} className="card sk-panel" aria-label={`Umiejętności: ${shortTopic(topic)}`}>
+      <div className="row-between">
+        <h3 className="sk-h">{shortTopic(topic)}</h3>
+        <IconButton icon="zamknij" label="Zamknij listę umiejętności" onClick={onClose} />
+      </div>
+      <p className="small muted">
+        Sprawdzone {tested} z {skills.length} umiejętności. Poziom liczę z wyników zadań od 2 grudnia 2026, z trudnością zadań: trudne zadanie rozwiązane dobrze liczy się bardziej.
+      </p>
+      <ul className="sk-list">
+        {rows.map(({ s, r, v }) => (
+          <li key={s.id} className={`sk-row lv-${WORD_CLASS[v.word]}`}>
+            <div className="sk-top">
+              <span className="sk-name">{s.name}</span>
+              <span className="sk-word">
+                {v.word}
+                {r && v.unsure ? <span className="muted"> · mało danych</span> : null}
+                {r && v.stale ? <span className="muted"> · odśwież</span> : null}
+              </span>
+            </div>
+            <span className="tt-bar sk-bar">
+              <i style={{ width: `${Math.round((v.value ?? 0) * 100)}%` }} />
+            </span>
+            <span className="small muted">
+              {r ? `${zadan(r.attempts)}, ostatnio ${fmtDayMonth(r.last)}` : 'Planer wrzuci zadanie, żeby to sprawdzić.'}
+              {s.levels === 'R' ? ' · rozszerzenie' : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => go({ name: 'zadania', subject, topic })}>
+          Zadania z działu
+        </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => go(`#teoria-${topic}`)}>
+          Teoria
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function TargetCard({ subject, forecastPct }: { subject: SubjectId; forecastPct: number | null }) {
   const { data, d, updateStan, today } = useStore();
   const opts = TARGET_OPTIONS[subject] ?? [30, 50, 70, 90];
