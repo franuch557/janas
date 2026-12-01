@@ -117,12 +117,30 @@ export interface PlannerInput {
   everWrong?: Set<string>;
   /** Wyłącza lżejszy dzień (testy starszych zasad). */
   noLightDay?: boolean;
+  /** Tematy z lekcją teorii (pozycja „Teoria” na start działu tygodnia). */
+  theory?: Partial<Record<SubjectId, string[]>>;
+  /** Tematy już ćwiczone albo opanowane (nie zostają działem tygodnia). */
+  practiced?: Partial<Record<SubjectId, string[]>>;
+  /** Bieżący dział tygodnia z poprzednich dni (żeby plan nie zmieniał go co dzień). */
+  blocks?: Partial<Record<SubjectId, { topic: string; start: string }>>;
+  /** Dzień ostatniego sprawdzianu mieszanego (test kontrolny co 2 tygodnie). */
+  lastQuiz?: string | null;
 }
+
+/** Dział tygodnia: do 7 dni albo 16 zadań, ok. 70% czasu przedmiotu; reszta to powtórki innych działów. */
+export const BLOCK_DAYS = 7;
+export const BLOCK_TASKS = 16;
+export const BLOCK_SHARE = 0.7;
+export const QUIZ_EVERY = 14;
 
 export interface PlanResult {
   days: DayPlan[];
   /** Włączone przedmioty bez żadnego zadania do zaplanowania. */
   skipped: SubjectId[];
+  /** Działy tygodnia po zaplanowaniu (stan na koniec symulacji – do zapisu biorę stan z dziś). */
+  blocks?: Partial<Record<SubjectId, { topic: string; start: string }>>;
+  /** Działy tygodnia na dziś. */
+  todayBlocks?: Partial<Record<SubjectId, { topic: string; start: string }>>;
 }
 
 interface SimTask {
@@ -181,6 +199,30 @@ export function buildPlan(input: PlannerInput): PlanResult {
   }
   const mockDayOfWeek = new Map<string, string>();
   const weekTopic = new Map<string, number>();
+  // dział tygodnia: przedmiot → { temat, start, zadań w bloku }
+  const block: Partial<Record<SubjectId, { topic: string; start: string; tasks: number }>> = {};
+  const blockedBefore = new Map<SubjectId, Set<string>>();
+  for (const [sid, b] of Object.entries(input.blocks ?? {})) if (b) block[sid as SubjectId] = { topic: b.topic, start: b.start, tasks: 0 };
+  let lastQuiz = input.lastQuiz ?? null;
+  let todayBlocks: PlanResult['todayBlocks'] = {};
+  /** Wybór działu tygodnia: najwyższy priorytet spośród działów jeszcze nie ćwiczonych, z zadaniami albo wariantami. */
+  const pickBlock = (sid: SubjectId, date: string, pool: SimTask[]) => {
+    const cur = block[sid];
+    const practiced = new Set(input.practiced?.[sid] ?? []);
+    const keep = cur && diffDays(date, cur.start) < BLOCK_DAYS && cur.tasks < BLOCK_TASKS && !(date === input.today && practiced.has(cur.topic) && cur.start !== date);
+    if (keep) return cur!;
+    const used = blockedBefore.get(sid) ?? new Set<string>();
+    if (cur) used.add(cur.topic);
+    blockedBefore.set(sid, used);
+    const prio = input.priorities[sid] ?? {};
+    const hasWork = (t: string) => pool.some((st) => !st.task.essay && st.task.topics[0] === t && st.srs.status !== 'zrobione') || !!input.practice?.[sid]?.includes(t);
+    const next = Object.keys(prio)
+      .filter((t) => !used.has(t) && !practiced.has(t) && hasWork(t))
+      .sort((a, b) => prio[b] - prio[a])[0] ?? Object.keys(prio).filter((t) => !used.has(t) && hasWork(t)).sort((a, b) => prio[b] - prio[a])[0];
+    if (!next) return null;
+    block[sid] = { topic: next, start: date, tasks: 0 };
+    return block[sid]!;
+  };
 
   const days: DayPlan[] = [];
 
@@ -376,6 +418,11 @@ export function buildPlan(input: PlannerInput): PlanResult {
       }
     }
 
+    // Test kontrolny (sprawdzian mieszany) co 2 tygodnie w fazie powtórki: poziom działów nie starzeje się.
+    if (!light && available >= 20 && active.some((s) => phase.get(s.id) === 'powtórka') && (!lastQuiz || diffDays(date, lastQuiz) >= QUIZ_EVERY)) {
+      if (push(item({ ref: `q:${date}`, kind: 'test', minutes: 15, reason: 'Test kontrolny: zadania z różnych działów naraz, aktualizuje poziom działów.' }))) lastQuiz = date;
+    }
+
     // Wybór przedmiotów dnia: priorytet × przerwa od ostatniej nauki.
     const slots = Math.max(0, MAX_SUBJECTS_PER_DAY - busy.size);
     const chosen = active
@@ -465,6 +512,59 @@ export function buildPlan(input: PlannerInput): PlanResult {
       // 3. Zadania według priorytetu tematów (w lżejszy dzień bez nowych zadań).
       if (light) continue;
       const prio = input.priorities[s.id] ?? {};
+
+      // 3a. Dział tygodnia (faza „nowe tematy”): najpierw teoria, potem zadania od najłatwiejszych,
+      // ok. 70% czasu przedmiotu. Reszta (30%) to po jednym zadaniu z wcześniejszych działów.
+      const blk = ph === 'nowe tematy' ? pickBlock(s.id, date, pool) : null;
+      if (blk) {
+        const tref = `th:${s.id}:${blk.topic}`;
+        const theoryDone = days.some((dd) => dd.items.some((i) => i.ref === tref));
+        if (!theoryDone && input.theory?.[s.id]?.includes(blk.topic) && fits(12)) {
+          if (push(item({ ref: tref, kind: 'teoria', subjectId: s.id, topicId: blk.topic, minutes: 12, reason: 'Nowy dział tygodnia: najpierw lekcja teorii z przykładem, potem zadania.' }))) spent += 12;
+        }
+        const blockBudget = Math.max(15, Math.round(budget * BLOCK_SHARE));
+        const inBlock = pool
+          // nieudane powtórki obsługuje krok 2 (inne zadanie z tematu), a niezaplanowane jeszcze powtórki czekają na swój termin
+          .filter((st) => !st.task.essay && st.task.topics[0] === blk.topic && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
+          .sort((a, b) => Number(b.srs.status === 'do powtórki') - Number(a.srs.status === 'do powtórki') || a.task.minutes - b.task.minutes);
+        let placedInBlock = 0;
+        for (const st of inBlock) {
+          if (spent + st.task.minutes > blockBudget || !fits(st.task.minutes)) continue;
+          if (place(st, st.srs.status === 'do powtórki' ? 'powtórka' : 'zadanie', 'Dział tygodnia: zadania od łatwiejszych do trudniejszych.')) {
+            blk.tasks++;
+            placedInBlock++;
+          }
+        }
+        if (!placedInBlock && input.practice?.[s.id]?.includes(blk.topic) && fits(8)) {
+          const ref = `c:${s.id}:${blk.topic}:${date}`;
+          if (push(item({ ref, kind: 'ćwiczenie', subjectId: s.id, topicId: blk.topic, minutes: 8, reason: 'Dział tygodnia: ćwiczenie z innymi liczbami.' }))) {
+            spent += 8;
+            blk.tasks++;
+          }
+        }
+        // przeplatanie: po jednym zadaniu z działów już ćwiczonych (najdawniej i najsłabiej)
+        const review = pool
+          .filter((st) => !st.task.essay && st.task.topics[0] && st.task.topics[0] !== blk.topic && st.lastTouched && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
+          .sort((a, b) => (a.srs.lastPct ?? 100) - (b.srs.lastPct ?? 100) || (a.lastTouched ?? '').localeCompare(b.lastTouched ?? ''));
+        const seenTopic = new Set<string>();
+        for (const st of review) {
+          if (seenTopic.has(st.task.topics[0]) || !fits(st.task.minutes)) continue;
+          seenTopic.add(st.task.topics[0]);
+          place(st, 'powtórka', 'Przeplatanie: zadanie z wcześniejszego działu, żeby wiedza się utrwalała.');
+          if (seenTopic.size >= 2) break;
+        }
+        // brak działów do powtórki (początek nauki): czas przedmiotu dopełniają zadania z działu tygodnia
+        for (const st of inBlock) {
+          if (has(taskRef(st.task.id)) || spent + st.task.minutes > budget || !fits(st.task.minutes)) continue;
+          if (place(st, st.srs.status === 'do powtórki' ? 'powtórka' : 'zadanie', 'Dział tygodnia: zadania od łatwiejszych do trudniejszych.')) {
+            blk.tasks++;
+            placedInBlock++;
+          }
+        }
+        // dział wyczerpany (brak zadań i wariantów): dalej zwykły wybór tematów
+        if (placedInBlock || day.items.some((i) => i.kind === 'ćwiczenie' && i.topicId === blk.topic)) continue;
+        blk.tasks = BLOCK_TASKS;
+      }
       const topicOrder = Object.keys(prio)
         .map((topicId) => {
           const seen = weekTopic.get(`${weekStart(date)}:${s.id}:${topicId}`) ?? 0;
@@ -519,6 +619,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
 
     finalizeDay();
     days.push(day);
+    if (date === input.today) todayBlocks = Object.fromEntries(Object.entries(block).map(([k, v]) => [k, { topic: v!.topic, start: v!.start }]));
 
     // Dzisiejsze wykonania wpływają na kolejne dni.
     if (date === input.today && input.doneToday) {
@@ -530,7 +631,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
       for (const s of input.doneToday.diagnosed) diagnosed.add(s);
     }
   }
-  return { days, skipped };
+  return { days, skipped, todayBlocks, blocks: Object.fromEntries(Object.entries(block).map(([k, v]) => [k, { topic: v!.topic, start: v!.start }])) };
 }
 
 function finish(day: DayPlan, ov: DayOverride | undefined) {

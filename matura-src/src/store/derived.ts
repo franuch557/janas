@@ -1,6 +1,11 @@
 // Wszystko, co wynika ze stanu ucznia i katalogu: historia zadań, seria,
 // biegłość, prognoza, diagnozy i plan. Liczone w jednym miejscu (useMemo).
 
+import { topicLevel } from '../logic/levels';
+import { readBlocks } from '../logic/planHistory';
+
+/** Działy matematyki z lekcją teorii (pliki data/teoria-matematyka/<dział>.md). */
+const THEORY_MATH = Object.keys(import.meta.glob('../../data/teoria-matematyka/*.md')).map((k) => k.split('/').pop()!.replace(/\.md$/, ''));
 import { SUBJECTS, type DayPlan, type LocalData, type PlanItem, type ResultEvent, type SessionEvent, type SubjectId, type UserTask } from '../model';
 import { examMinutes, examPartIds, NEW_FORMULA_EXTRA, taskLabel, type CkeExam, type CkeTask } from '../logic/cke';
 import { activeEvents, streak, studyDays, studySeconds, taskRecords, type ActiveEvents, type TaskRecord } from '../logic/events';
@@ -182,6 +187,10 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     cardsDue: (date) => data.cards.filter((c) => !c.deleted && (date === today ? c.due <= date || c.reviewedOn === date : c.due === date)).length,
     missed: missedTasks(readPlanHistory(), today, active.results),
     everWrong: new Set(active.results.filter((r) => r.max > 0 && r.d < today && (r.pts / r.max) * 100 < 70).map((r) => r.task)),
+    theory: { 'mat-p': THEORY_MATH, 'mat-r': THEORY_MATH },
+    practiced: Object.fromEntries(SUBJECTS.map((s) => [s.id, Object.keys(mastery[s.id] ?? {}).filter((t) => ['ćwiczony', 'opanowany'].includes(topicLevel(active.results, s.id, t, mastery[s.id][t]?.value ?? null, today)))])),
+    blocks: readBlocks() as Partial<Record<SubjectId, { topic: string; start: string }>>,
+    lastQuiz: active.results.filter((r) => r.src === 'sprawdzian' && r.d <= today).reduce<string | null>((a, r) => (!a || r.d > a ? r.d : a), null),
   });
 
   const resultsByDay = new Map<string, ResultEvent[]>();
@@ -215,6 +224,10 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     if (it.kind === 'diagnoza') {
       const s = (sessionsByDay.get(date) ?? []).filter((x) => x.mode === 'diagnoza' && x.subj === it.subjectId).slice(-1)[0];
       return s ? { pts: s.pts, max: s.max, at: s.at, eventId: s.id } : null;
+    }
+    if (it.kind === 'test') {
+      const r = (resultsByDay.get(date) ?? []).filter((x) => x.src === 'sprawdzian').slice(-1)[0];
+      return r ? { pts: r.pts, max: r.max, at: r.at, eventId: r.id } : null;
     }
     const t = active.ticks.filter((x) => x.d === date && x.ref === it.ref).slice(-1)[0];
     return t ? { pts: null, max: null, at: t.at, eventId: t.id } : null;

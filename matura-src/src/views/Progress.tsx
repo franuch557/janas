@@ -18,6 +18,7 @@ import { go } from '../ui/router';
 import { shortTopic } from './planParts';
 import { topicLevel } from '../logic/levels';
 import { TARGET_OPTIONS, targetTopics } from '../logic/tiers';
+import { levelInfo } from '../logic/levels';
 import { generatorsFor } from '../logic/variants';
 import { Tape } from './Start';
 
@@ -131,7 +132,10 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
 
   const notes = activeNotes(data.memory, sel);
 
-  const levels = topicRows.map(({ t, m }) => ({ t, m, level: topicLevel(d.active.results, sel, t.id, m?.value ?? null, today) }));
+  const levels = topicRows.map(({ t, m }) => {
+    const info = levelInfo(d.active.results, sel, t.id, m?.value ?? null, today, m?.confidence);
+    return { t, m, level: info.level, info };
+  });
   const levelCount = (l: string) => levels.filter((x) => x.level === l).length;
   const minutes = d.studySec >= 3600 ? `${fmtHours(d.studySec)}` : `${Math.round(d.studySec / 60)} min`;
 
@@ -223,18 +227,22 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
           </div>
         </div>
         <div className="topic-tiles">
-          {levels.map(({ t, m, level }) => (
+          {levels.map(({ t, m, level, info }) => (
             <button
               type="button"
               key={t.id}
               className={`tt-tile lv-${level === 'ćwiczony' ? 'cwiczony' : level}${m?.value != null && m.value < 0.5 ? ' weak' : ''}`}
               style={{ ['--sc' as string]: `var(--s-${sel})` }}
               onClick={() => go({ name: 'zadania', subject: sel, topic: t.id })}
-              aria-label={`${shortTopic(t.id)}: ${level}${m?.value != null ? `, ${Math.round(m.value * 100)}%` : ''}`}
+              aria-label={`${shortTopic(t.id)}: ${level}${m?.value != null ? `, ${Math.round(m.value * 100)}%` : ''}. ${info.next}`}
+              title={info.next}
             >
               <span className="tt-name">{shortTopic(t.id)}</span>
               <span className="tt-foot">
-                <span className="tt-lv">{level}</span>
+                <span className="tt-lv">
+                  {level}
+                  {info.stale ? ' · odśwież' : ''}
+                </span>
                 <span className="tnum">{m?.value != null ? `${Math.round(m.value * 100)}%` : '—'}</span>
               </span>
               {m?.value != null ? (
@@ -242,10 +250,13 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
                   <i style={{ width: `${Math.round(m.value * 100)}%` }} />
                 </span>
               ) : null}
+              <span className="tt-next">{info.next}</span>
             </button>
           ))}
         </div>
-        <p className="small muted">„Opanowany” daje dopiero bezbłędne zadanie z tematu w sprawdzianie mieszanym. Kliknij temat, żeby ćwiczyć.</p>
+        <p className="small muted">
+          Poziom liczę z wyniku (z poprawką na zgadywanie i podpowiedzi), pewności oceny, utrwalenia (dobre wyniki w różne dni) i sprawdzianów mieszanych. Po 40 dniach bez ćwiczenia poziom spada o jeden. Kliknij temat, żeby ćwiczyć.
+        </p>
       </section>
 
       <section className="card stack-2" aria-label="Aktywność">

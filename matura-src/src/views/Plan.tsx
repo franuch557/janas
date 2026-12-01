@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { SUBJECTS } from '../model';
+import { BLOCK_DAYS, BLOCK_TASKS } from '../logic/planner';
+import { topicLevel } from '../logic/levels';
+import { SUBJECTS, subjectDef, type SubjectId } from '../model';
 import type { DayPlan, PlanItem } from '../model';
 import { useStore } from '../store/AppStore';
 import { addDays, capitalize, dayName, diffDays, fmtDayMonth, fmtRange, fmtWeekdayDay, weekStart, weekday } from '../logic/dates';
@@ -8,7 +10,8 @@ import { pct } from '../logic/scoring';
 import { Confirm, Empty, IconButton, MoreMenu, SubjectTag, Tag, useMedia } from '../ui/common';
 import { Icon } from '../ui/icons';
 import { phaseSplit } from '../logic/planner';
-import { AddSheet, itemTitle, openItem, SwapSheet, usePlanEdit } from './planParts';
+import { AddSheet, itemTitle, openItem, shortTopic, SwapSheet, usePlanEdit } from './planParts';
+import { go } from '../ui/router';
 import { PacksBanner, SyncBanner } from './Start';
 
 const SHORT = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'];
@@ -116,6 +119,42 @@ function DayCard({ date, plan, editing, onAdd, onSwap }: { date: string; plan: D
 }
 
 /** Oś czasu do matury: trzy fazy nauki i znacznik „dziś”. */
+/** Dział tygodnia każdego przedmiotu: postęp do wyjścia z działu (poziom „ćwiczony” albo 7 dni / 10 zadań). */
+function WeekBlocks() {
+  const { d, today } = useStore();
+  const blocks = Object.entries(d.plan.todayBlocks ?? {}) as [SubjectId, { topic: string; start: string }][];
+  if (!blocks.length) return null;
+  return (
+    <section className="card stack-2 wblocks" aria-label="Dział tygodnia">
+      <h2 className="side-h" style={{ margin: 0 }}>
+        Dział tygodnia
+      </h2>
+      <div className="wblocks-grid">
+        {blocks.map(([sid, b]) => {
+          const n = d.active.results.filter((r) => r.subj === sid && r.topics.includes(b.topic) && r.d >= b.start).length;
+          const lv = topicLevel(d.active.results, sid, b.topic, d.mastery[sid]?.[b.topic]?.value ?? null, today);
+          const dayN = Math.min(BLOCK_DAYS, diffDays(today, b.start) + 1);
+          return (
+            <button key={sid} type="button" className="wblock" style={{ ['--sc' as string]: `var(--s-${sid})` }} onClick={() => go({ name: 'zadania', subject: sid, topic: b.topic })}>
+              <span className="small muted">{subjectDef(sid)?.short}</span>
+              <b>{shortTopic(b.topic)}</b>
+              <span className="lk2-bar" aria-hidden="true">
+                <i style={{ width: `${Math.min(100, Math.round((n / BLOCK_TASKS) * 100))}%`, background: 'var(--sc)' }} />
+              </span>
+              <span className="small muted tnum">
+                dzień {dayN} z {BLOCK_DAYS} · {n} z {BLOCK_TASKS} zadań · poziom: {lv}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        Ok. 70% czasu przedmiotu to dział tygodnia (zaczyna się od lekcji teorii), reszta to powtórki wcześniejszych działów. Dział się zmienia, gdy osiągniesz poziom „ćwiczony”, po 16 zadaniach albo po 7 dniach.
+      </p>
+    </section>
+  );
+}
+
 function PhaseBar() {
   const { data, today } = useStore();
   const exams = SUBJECTS.filter((s) => data.stan.enabled[s.id]).map((s) => s.examDate).sort();
@@ -247,6 +286,7 @@ export function PlanView() {
       <SyncBanner />
       <PacksBanner />
       <PhaseBar />
+      <WeekBlocks />
       <div className="stack">
         <div className="row-between">
           <IconButton icon="wstecz" label="Poprzedni tydzień" onClick={() => { setWs(addDays(ws, -7)); setSel(addDays(ws, -7)); }} disabled={ws <= weekStart(today)} />

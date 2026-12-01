@@ -94,14 +94,14 @@
 
 /* ciemny: ta sama rodzina, grafit zamiast czerni */
 :root[data-theme='dark'] {
-  --tlo: #0e1014;
-  --powierzchnia: #16191f;
-  --powierzchnia-2: #1c2027;
-  --powierzchnia-3: #252a33;
+  --tlo: #121827;
+  --powierzchnia: #1a2133;
+  --powierzchnia-2: #212a3f;
+  --powierzchnia-3: #2a344b;
   --tekst: #eceef2;
-  --tekst-2: #a2a9b6;
-  --linia: #252a33;
-  --linia-mocna: #323844;
+  --tekst-2: #aab3c5;
+  --linia: #2a344b;
+  --linia-mocna: #37435d;
   --obrys-pola: #5a6170;
   --atrament: #7f9bff;
   --atrament-mocny: #a9bcff;
@@ -120,7 +120,7 @@
   --s-mat-r: #9c82ff;
   --s-pol-p: #f06c97;
   --s-ang-p: #4cc87a;
-  --nav-tlo: rgb(22 25 31 / 0.9);
+  --nav-tlo: rgb(26 33 51 / 0.92);
   --cien-2: 0 1px 0 rgb(255 255 255 / 0.02);
   --cien: 0 2px 6px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.7);
   --zaslona: rgb(5 6 10 / 0.7);
@@ -7381,4 +7381,182 @@ p.rv-verdict {
   border-radius: 12px;
   background: var(--powierzchnia-2);
   font-style: italic;
+}
+
+/* ---------- Mam chwilę: wyraźna karta z kafelkami ---------- */
+.quick-card {
+  display: grid;
+  gap: 12px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--atrament) 10%, var(--powierzchnia)), var(--powierzchnia) 70%);
+  border-color: color-mix(in srgb, var(--atrament) 30%, var(--linia));
+}
+.quick-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--atrament);
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.qtile {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--qc) 35%, var(--linia));
+  background: color-mix(in srgb, var(--qc) 9%, var(--powierzchnia));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-height: 64px;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.qtile b {
+  color: color-mix(in srgb, var(--qc) 75%, var(--tekst));
+  font-size: 1rem;
+}
+.qtile span {
+  font-size: 0.8125rem;
+  color: var(--tekst-2);
+}
+.qtile:hover {
+  border-color: var(--qc);
+  transform: translateY(-1px);
+}
+.qtile-on {
+  border-color: var(--qc);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--qc) 25%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qtile {
+    transition: none;
+  }
+}
+
+/* ---------- Dni do matury: plakietka ---------- */
+.top-count {
+  background: var(--atrament-tlo);
+  color: var(--atrament);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.top-count b {
+  color: var(--atrament);
+  font-size: 1rem;
+  font-weight: 800;
+}
+/* karta „Do matury”: wyróżniona kolorem akcentu */
+.count-card {
+  background: linear-gradient(140deg, var(--atrament), color-mix(in srgb, var(--atrament) 70%, #7b3fe4));
+  border-color: transparent;
+  color: var(--na-atramencie);
+}
+.count-card .side-h,
+.count-card .muted,
+.count-card .count-n,
+.count-card .small {
+  color: var(--na-atramencie) !important;
+}
+.count-card .count-n {
+  font-size: 3.75rem;
+}
+.count-card .exams li,
+.count-card .exams li * {
+  color: color-mix(in srgb, var(--na-atramencie) 88%, transparent);
+  border-color: color-mix(in srgb, var(--na-atramencie) 25%, transparent);
+}
+.start > .quick-card {
+  margin-bottom: var(--o-5);
+}
+@media (min-width: 720px) {
+  .quick-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+
+/* ================= Personalizacja wyglądu ================= */
+/* kolor akcentu (jasny / ciemny) */
+:root[data-accent='zielony'] { --atrament: #0f8a5f; --atrament-mocny: #0b6f4c; --atrament-tlo: #e2f5ec; --na-atramencie: #fff; --pierscien: 0 0 0 3px rgb(15 138 95 / 0.3); }
+:root[data-accent='fiolet'] { --atrament: #6d45dc; --atrament-mocny: #5733c2; --atrament-tlo: #efe9ff; --na-atramencie: #fff; --pierscien: 0 0 0 3px rgb(109 69 220 / 0.3); }
+:root[data-accent='pomarancz'] { --atrament: #c95a0c; --atrament-mocny: #a84a08; --atrament-tlo: #fff0e3; --na-atramencie: #fff; --pierscien: 0 0 0 3px rgb(201 90 12 / 0.3); }
+:root[data-accent='roz'] { --atrament: #cc2f6c; --atrament-mocny: #ab2257; --atrament-tlo: #ffe8f0; --na-atramencie: #fff; --pierscien: 0 0 0 3px rgb(204 47 108 / 0.3); }
+:root[data-accent='morski'] { --atrament: #0a8396; --atrament-mocny: #076a7a; --atrament-tlo: #e0f5f8; --na-atramencie: #fff; --pierscien: 0 0 0 3px rgb(10 131 150 / 0.3); }
+:root[data-theme='dark'][data-accent='zielony'] { --atrament: #4fd49b; --atrament-mocny: #7ce2b6; --atrament-tlo: #143328; --na-atramencie: #062117; --pierscien: 0 0 0 3px rgb(79 212 155 / 0.35); }
+:root[data-theme='dark'][data-accent='fiolet'] { --atrament: #a98bff; --atrament-mocny: #c4b0ff; --atrament-tlo: #2a2150; --na-atramencie: #170d38; --pierscien: 0 0 0 3px rgb(169 139 255 / 0.35); }
+:root[data-theme='dark'][data-accent='pomarancz'] { --atrament: #ffa05c; --atrament-mocny: #ffbd8c; --atrament-tlo: #3d2714; --na-atramencie: #2a1504; --pierscien: 0 0 0 3px rgb(255 160 92 / 0.35); }
+:root[data-theme='dark'][data-accent='roz'] { --atrament: #ff7fae; --atrament-mocny: #ffa6c8; --atrament-tlo: #3d1a2a; --na-atramencie: #2b0716; --pierscien: 0 0 0 3px rgb(255 127 174 / 0.35); }
+:root[data-theme='dark'][data-accent='morski'] { --atrament: #4fd1e0; --atrament-mocny: #82e0eb; --atrament-tlo: #10323a; --na-atramencie: #04212a; --pierscien: 0 0 0 3px rgb(79 209 224 / 0.35); }
+
+/* motywy kolorystyczne */
+:root[data-palette='cieply'] { --tlo: #f7f2ea; --powierzchnia: #fffdf8; --powierzchnia-2: #f1eadf; --powierzchnia-3: #e7ddcf; --linia: #e6dccd; --linia-mocna: #d8cbb8; --tekst-2: #5f5648; --nav-tlo: rgb(255 253 248 / 0.92); --kartka: #fffdf8; }
+:root[data-theme='dark'][data-palette='cieply'] { --tlo: #1d1914; --powierzchnia: #26211a; --powierzchnia-2: #2f2920; --powierzchnia-3: #3a3227; --linia: #3a3227; --linia-mocna: #4a4033; --tekst: #f2ece2; --tekst-2: #c2b6a3; --nav-tlo: rgb(38 33 26 / 0.92); }
+:root[data-palette='pastel'] { --tlo: #f1f2fb; --powierzchnia: #ffffff; --powierzchnia-2: #ebedfa; --powierzchnia-3: #dfe2f6; --linia: #e0e3f5; --linia-mocna: #ced3ee; --nav-tlo: rgb(255 255 255 / 0.92); }
+:root[data-theme='dark'][data-palette='pastel'] { --tlo: #181c33; --powierzchnia: #212742; --powierzchnia-2: #283050; --powierzchnia-3: #313a5e; --linia: #313a5e; --linia-mocna: #3d4870; --tekst-2: #b4bbd6; --nav-tlo: rgb(33 39 66 / 0.92); }
+:root[data-palette='kontrast'] { --tlo: #ffffff; --powierzchnia: #ffffff; --powierzchnia-2: #f0f0f0; --linia: #9a9a9a; --linia-mocna: #6e6e6e; --tekst: #000000; --tekst-2: #2b2b2b; --obrys-pola: #333; }
+:root[data-theme='dark'][data-palette='kontrast'] { --tlo: #000000; --powierzchnia: #0b0b0b; --powierzchnia-2: #161616; --powierzchnia-3: #222; --linia: #777; --linia-mocna: #999; --tekst: #ffffff; --tekst-2: #e0e0e0; --obrys-pola: #ccc; --nav-tlo: rgb(0 0 0 / 0.94); }
+
+/* gęstość */
+:root[data-density='zwarta'] { --o-3: 10px; --o-4: 12px; --o-5: 18px; --o-6: 24px; --o-7: 36px; }
+:root[data-density='luzna'] { --o-3: 14px; --o-4: 20px; --o-5: 30px; --o-6: 40px; --o-7: 56px; }
+
+/* czcionka treści zadań i tekstów */
+:root[data-font='zwykla'] { --font-tekst: 'Onest Variable', system-ui, sans-serif; }
+:root[data-font='szeryfowa'] { --font-tekst: Charter, 'Iowan Old Style', Georgia, 'Times New Roman', serif; }
+
+/* wybór akcentu w ustawieniach */
+.accent-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.accent-dot { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35); }
+.accent-dot[aria-checked='true'] { border-color: var(--tekst); }
+.start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.start-head .ill {
+  flex: none;
+}
+.start-cheer {
+  color: var(--dobrze-tekst);
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.tt-next {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--tekst-2);
+  margin-top: 6px;
+  text-align: left;
+}
+
+/* ---------- Dział tygodnia ---------- */
+.wblocks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+.wblock {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--sc) 35%, var(--linia));
+  background: color-mix(in srgb, var(--sc) 8%, var(--powierzchnia));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wblock b {
+  font-size: 1.0625rem;
 }

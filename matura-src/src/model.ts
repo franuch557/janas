@@ -49,7 +49,9 @@ export type PlanKind =
   | 'przegląd'
   | 'korepetycje'
   | 'fiszki'
-  | 'ćwiczenie';
+  | 'ćwiczenie'
+  | 'teoria'
+  | 'test';
 
 /** Pozycja planu. `ref` jest tożsamością pozycji (nadpisania, odhaczanie). */
 export interface PlanItem {
@@ -113,6 +115,19 @@ export interface Lesson {
   minutes: number;
 }
 
+export interface Look {
+  accent: 'kobalt' | 'zielony' | 'fiolet' | 'pomarancz' | 'roz' | 'morski';
+  palette: 'standard' | 'cieply' | 'pastel' | 'kontrast';
+  density: 'zwarta' | 'normalna' | 'luzna';
+  font: 'czytelna' | 'zwykla' | 'szeryfowa';
+  /** karty Startu, które są ukryte */
+  hidden: string[];
+  /** „Mam chwilę” nad kolejką (true) albo pod nią */
+  quickTop: boolean;
+}
+
+export const DEFAULT_LOOK: Look = { accent: 'kobalt', palette: 'standard', density: 'normalna', font: 'czytelna', hidden: [], quickTop: true };
+
 export interface Stan {
   typ: 'stan';
   v: 3;
@@ -130,6 +145,8 @@ export interface Stan {
   reminder: { enabled: boolean; time: string };
   theme: 'system' | 'jasny' | 'ciemny';
   textSize: 'normalny' | 'duży';
+  /** Personalizacja wyglądu. */
+  look: Look;
   overrides: Record<string, DayOverride>;
   reported: string[];
   userTasks: UserTask[];
@@ -160,6 +177,7 @@ export function defaultStan(today: string): Stan {
     reminder: { enabled: true, time: '18:00' },
     theme: 'system',
     textSize: 'normalny',
+    look: DEFAULT_LOOK,
     overrides: {},
     reported: [],
     userTasks: [],

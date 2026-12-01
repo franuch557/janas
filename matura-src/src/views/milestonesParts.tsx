@@ -6,6 +6,7 @@ import { BOOKS, EPOCHS } from '../store/books';
 import { milestones, type Milestone } from '../logic/milestones';
 import { lsGet, lsSet } from '../store/local';
 import { Icon } from '../ui/icons';
+import { Illustration } from '../ui/Illustration';
 import { useBookProgress } from './Books';
 
 const LS_SEEN = 'matura2027-kamienie';
@@ -50,9 +51,7 @@ export function NewMilestoneCard() {
   };
   return (
     <section className="card ms-new" aria-live="polite">
-      <span className="ms-badge" aria-hidden="true">
-        <Icon name="ok" />
-      </span>
+      <Illustration kind="gotowe" size={56} />
       <span className="grow">
         <b>{fresh.length === 1 ? 'Nowy kamień milowy' : `Nowe kamienie milowe (${fresh.length})`}</b>
         <br />

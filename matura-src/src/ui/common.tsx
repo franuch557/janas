@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Illustration } from './Illustration';
 import { createPortal } from 'react-dom';
 import { subjectDef, type SubjectId } from '../model';
 import { Icon } from './icons';
@@ -196,6 +197,7 @@ export function Banner({ tone, icon, children, action }: { tone: 'warn' | 'bad' 
 export function Empty({ text, action, secondary }: { text: string; action?: { label: string; run: () => void }; secondary?: boolean }) {
   return (
     <div className="card empty">
+      {!secondary ? <Illustration kind="puste" size={64} /> : null}
       <p>{text}</p>
       {action ? (
         <button type="button" className={`btn ${secondary ? 'btn-secondary' : 'btn-primary'}`} onClick={action.run}>

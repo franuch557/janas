@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { Illustration, timeOfDay } from '../ui/Illustration';
+import { DEFAULT_LOOK } from '../model';
 import { SUBJECTS, type PlanItem } from '../model';
 import { useStore } from '../store/AppStore';
 import { addDays, diffDays, weekStart } from '../logic/dates';
@@ -81,7 +83,11 @@ export function Tape() {
 }
 
 export function StartView() {
-  const { d, today, setFlow } = useStore();
+  const { d, data, today, setFlow } = useStore();
+  const look = data.stan.look ?? DEFAULT_LOOK;
+  const show = (id: string) => !look.hidden.includes(id);
+  const quickTop = look.quickTop;
+  const tod = timeOfDay();
   const [swap, setSwap] = useState<PlanItem | null>(null);
   const [adding, setAdding] = useState(false);
   const day = d.todayPlan;
@@ -109,14 +115,19 @@ export function StartView() {
       </div>
       <header className="start-head">
         <div>
-          <p className="start-date">{fmtWeekdayLong(today)}</p>
+          <p className="start-date">
+            {tod.greet}! {fmtWeekdayLong(today)}
+          </p>
           <h1>
-            {!work.length ? 'Na dziś nic w planie' : left === 0 ? 'Plan na dziś zrobiony' : `${zadan(left)} na dziś`}
+            {!work.length ? 'Na dziś wolne' : left === 0 ? 'Plan na dziś zrobiony. Dobra robota!' : `${zadan(left)} na dziś`}
             {left > 0 && minutes ? <span className="start-min tnum"> ok. {minutes} min</span> : null}
           </h1>
+          {work.length && left > 0 && doneCount > 0 ? <p className="small start-cheer">Już {doneCount} z {work.length} za Tobą. Jeszcze trochę.</p> : null}
+          {!work.length ? <p className="small start-cheer">Odpocznij albo zrób coś krótkiego z „Mam chwilę”.</p> : null}
         </div>
-        <QuickModes />
+        <Illustration kind={!work.length ? 'wolne' : left === 0 ? 'gotowe' : tod.ill} size={84} />
       </header>
+      {quickTop ? <QuickModes /> : null}
       <div className="start-grid">
         <section className="stack start-today" aria-labelledby="kolejka">
           <div className="row-between">
@@ -157,20 +168,21 @@ export function StartView() {
               ))}
             </div>
           )}
-          <NewMilestoneCard />
-          <ReviewCard />
+          {!quickTop ? <QuickModes /> : null}
+          {show('kamienie') ? <NewMilestoneCard /> : null}
+          {show('powtorki') ? <ReviewCard /> : null}
           <div className="row-between">
             <button type="button" className="btn btn-secondary" onClick={() => setAdding(true)}>
               Dodaj zadanie
             </button>
             {extra.length ? <span className="small muted">Poza planem: {zadan(new Set(extra.map((r) => r.task)).size)} z wynikiem.</span> : null}
           </div>
-          <WeeklyCard />
+          {show('raport') ? <WeeklyCard /> : null}
         </section>
         <aside className="stack start-side" aria-label="Podsumowanie">
-          <ExamsCard />
-          <WeekCard />
-          <ForecastCard diagInPlan={items.some((i) => i.kind === 'diagnoza')} />
+          {show('egzaminy') ? <ExamsCard /> : null}
+          {show('tydzien') ? <WeekCard /> : null}
+          {show('prognoza') ? <ForecastCard diagInPlan={items.some((i) => i.kind === 'diagnoza')} /> : null}
         </aside>
       </div>
       {swap ? <SwapSheet date={today} item={swap} onClose={() => setSwap(null)} /> : null}

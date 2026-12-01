@@ -51,3 +51,26 @@ export function missedTasks(history: History, today: string, results: { task: st
   }
   return [...out].map(([id, date]) => ({ id, date }));
 }
+
+// ---------- dział tygodnia (żeby plan nie zmieniał go przy każdym przeliczeniu) ----------
+
+const BLOCKS_KEY = 'matura2027-dzialy-tygodnia';
+export type Blocks = Record<string, { topic: string; start: string }>;
+
+export function readBlocks(): Blocks {
+  try {
+    const v = JSON.parse(localStorage.getItem(BLOCKS_KEY) ?? '{}') as unknown;
+    return v && typeof v === 'object' ? (v as Blocks) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveBlocks(b: Blocks | undefined) {
+  if (!b) return;
+  try {
+    localStorage.setItem(BLOCKS_KEY, JSON.stringify(b));
+  } catch {
+    /* bez zapisu: dział wybiera się od nowa */
+  }
+}

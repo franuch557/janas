@@ -2,7 +2,7 @@
 // może blokować pamięć (tryb prywatny, ramka bez dostępu), a aplikacja ma
 // wtedy działać dalej na stanie w pamięci.
 
-import { defaultStan, type Lesson, type LocalData, type Stan } from '../model';
+import { DEFAULT_LOOK, defaultStan, type Lesson, type LocalData, type Look, type Stan } from '../model';
 import { mergeEvents } from '../logic/events';
 import { parseSession } from '../logic/session';
 
@@ -73,6 +73,34 @@ function lessonsFromTutoring(t: Partial<Stan['tutoring']> | undefined): Lesson[]
 }
 
 /** Uzupełnia brakujące pola stanu wartościami domyślnymi (starsze zapisy). */
+const LOOK_OPTS = {
+  accent: ['kobalt', 'zielony', 'fiolet', 'pomarancz', 'roz', 'morski'],
+  palette: ['standard', 'cieply', 'pastel', 'kontrast'],
+  density: ['zwarta', 'normalna', 'luzna'],
+  font: ['czytelna', 'zwykla', 'szeryfowa'],
+} as const;
+
+export function fixLook(raw: unknown): Look {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<Look>;
+  const pick = <K extends keyof typeof LOOK_OPTS>(k: K): Look[K] => ((LOOK_OPTS[k] as readonly string[]).includes(String(o[k])) ? o[k] : DEFAULT_LOOK[k]) as Look[K];
+  return {
+    accent: pick('accent'),
+    palette: pick('palette'),
+    density: pick('density'),
+    font: pick('font'),
+    hidden: Array.isArray(o.hidden) ? o.hidden.filter((x): x is string => typeof x === 'string') : [],
+    quickTop: o.quickTop !== false,
+  };
+}
+
+function safeLook(raw: unknown): Look {
+  try {
+    return fixLook(raw);
+  } catch {
+    return { accent: 'kobalt', palette: 'standard', density: 'normalna', font: 'czytelna', hidden: [], quickTop: true };
+  }
+}
+
 export function fixStan(raw: unknown, today: string): Stan {
   const d = defaultStan(today);
   if (typeof raw !== 'object' || raw === null) return d;
@@ -92,6 +120,7 @@ export function fixStan(raw: unknown, today: string): Stan {
     reported: Array.isArray(s.reported) ? s.reported : [],
     userTasks: Array.isArray(s.userTasks) ? s.userTasks : [],
     extraPct: Number.isFinite(Number(s.extraPct)) ? Math.max(0, Math.min(100, Number(s.extraPct))) : 70,
+    look: safeLook(s.look),
     weekGoal: Number(s.weekGoal) > 0 ? Math.min(3000, Math.round(Number(s.weekGoal))) : null,
     updatedAt: Number(s.updatedAt) || 0,
   };
@@ -119,12 +148,28 @@ export function parseLocal(raw: string | null, today: string): LocalData {
       notes: objOr(o.notes, {}),
     };
   } catch {
+    // nieczytelny zapis: zostawiam kopię, żeby pusty stan go nie nadpisał bez śladu
+    try {
+      if (raw.length > 50) lsSet(`${LS_KEY}-kopia-bledu`, raw);
+    } catch {
+      /* brak miejsca */
+    }
     return emptyData(today);
   }
 }
 
 export function loadLocal(today: string): LocalData {
-  return parseLocal(lsGet(LS_KEY), today);
+  const raw = lsGet(LS_KEY);
+  const d = parseLocal(raw, today);
+  // zapis był, ale nic z niego nie wyszło: próbuję kopii z poprzedniego błędu odczytu
+  if (raw && raw.length > 200 && !d.events.length && !d.stan.onboarded) {
+    const backup = lsGet(`${LS_KEY}-kopia-bledu`);
+    if (backup) {
+      const b = parseLocal(backup, today);
+      if (b.events.length || b.stan.onboarded) return b;
+    }
+  }
+  return d;
 }
 
 export function saveLocal(data: LocalData): boolean {

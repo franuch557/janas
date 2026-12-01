@@ -47,6 +47,8 @@ export function itemTitle(it: PlanItem, d: Derived): string {
   if (it.kind === 'korepetycje') return `Korepetycje: ${sub?.name.toLowerCase() ?? ''}`;
   if (it.kind === 'fiszki') return 'Fiszki do powtórki';
   if (it.kind === 'ćwiczenie') return `Ćwiczenie: ${shortTopic(it.topicId ?? '')}`;
+  if (it.kind === 'teoria') return `Teoria: ${shortTopic(it.topicId ?? '')}`;
+  if (it.kind === 'test') return 'Test kontrolny (różne działy)';
   return 'Zadanie';
 }
 
@@ -68,6 +70,8 @@ export function itemType(it: PlanItem, d: Derived): string | null {
   if (it.kind === 'korepetycje') return it.reason.replace(/^Korepetycje: [^,]*, /, 'godz. ').replace(/\.$/, '');
   if (it.kind === 'ćwiczenie') return 'wariant zadania z innymi liczbami';
   if (it.kind === 'fiszki') return it.reason.replace(/\.$/, '');
+  if (it.kind === 'teoria') return 'lekcja z przykładem na start działu tygodnia';
+  if (it.kind === 'test') return 'sprawdzian mieszany co 2 tygodnie';
   return null;
 }
 
@@ -84,6 +88,8 @@ export function openItem(it: PlanItem, d: Derived) {
   if (it.kind === 'przegląd') return go({ name: 'postep', subject: it.subjectId });
   if (it.kind === 'fiszki') return go('#fiszki');
   if (it.kind === 'ćwiczenie' && it.subjectId && it.topicId) return go({ name: 'cwiczenie', subject: it.subjectId, topic: it.topicId });
+  if (it.kind === 'teoria' && it.topicId) return go({ name: 'teoria', topic: it.topicId });
+  if (it.kind === 'test') return go({ name: 'sprawdzian' });
 }
 
 /** Pozycje do przejścia „Zacznij naukę” / „Dalej”: niezrobione zadania dnia. */
@@ -330,7 +336,7 @@ export function PlanCard({ date, item, onSwap, editable = true }: { date: string
     { label: 'Usuń z planu', run: () => edit.remove(date, item), danger: true },
   ];
   const actionLabel =
-    item.kind === 'arkusz' ? 'Zacznij arkusz' : item.kind === 'diagnoza' ? 'Zacznij diagnozę' : item.kind === 'wypracowanie' ? 'Pisz' : item.kind === 'fiszki' ? 'Powtórz fiszki' : item.kind === 'ćwiczenie' ? 'Ćwicz' : 'Rozwiąż';
+    item.kind === 'arkusz' ? 'Zacznij arkusz' : item.kind === 'diagnoza' ? 'Zacznij diagnozę' : item.kind === 'wypracowanie' ? 'Pisz' : item.kind === 'fiszki' ? 'Powtórz fiszki' : item.kind === 'ćwiczenie' ? 'Ćwicz' : item.kind === 'teoria' ? 'Czytaj' : item.kind === 'test' ? 'Zacznij test' : 'Rozwiąż';
   return (
     <div className={`card task-card plan-card${tickable ? '' : ' click'}${done ? ' done' : doing ? ' doing' : ''}`} style={item.subjectId ? { ['--sc' as string]: `var(--s-${item.subjectId})` } : undefined} onClick={tickable ? undefined : open}>
       <div className="meta">

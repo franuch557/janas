@@ -1,7 +1,7 @@
 import { AccountSection } from './accountParts';
 import { LessonsEditor } from './lessonsParts';
 import { useEffect, useRef, useState } from 'react';
-import { SUBJECTS, type LocalData, type Stan } from '../model';
+import { DEFAULT_LOOK, SUBJECTS, type LocalData, type Look, type Stan } from '../model';
 import { useStore } from '../store/AppStore';
 import { parseLocal } from '../store/local';
 import { capitalize, dayName, fmtDayMonth } from '../logic/dates';
@@ -13,6 +13,22 @@ import { OfflineSection } from './offlineParts';
 
 export const MINUTES = [0, 15, 30, 45, 60, 90] as const;
 const WEEK_GOALS = [0, 180, 300, 420, 600] as const;
+const ACCENTS: [Look['accent'], string, string][] = [
+  ['kobalt', 'Kobalt', '#2f55f5'],
+  ['zielony', 'Zielony', '#0f8a5f'],
+  ['fiolet', 'Fiolet', '#6d45dc'],
+  ['pomarancz', 'Pomarańcz', '#c95a0c'],
+  ['roz', 'Róż', '#cc2f6c'],
+  ['morski', 'Morski', '#0a8396'],
+];
+export const START_CARDS: [string, string][] = [
+  ['powtorki', 'Powtórki'],
+  ['kamienie', 'Nowe kamienie milowe'],
+  ['tydzien', 'Ten tydzień i cel tygodnia'],
+  ['egzaminy', 'Do matury (odliczanie)'],
+  ['prognoza', 'Prognoza wyniku'],
+  ['raport', 'Raport tygodnia'],
+];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 export function weekHours(dm: number[]): string {
@@ -42,6 +58,8 @@ export function SettingsView() {
   const [importErr, setImportErr] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const set = (fn: (s: Stan) => Stan) => updateStan(fn);
+  const look = s.look ?? DEFAULT_LOOK;
+  const setLook = (patch: Partial<Look>) => set((st) => ({ ...st, look: { ...(st.look ?? DEFAULT_LOOK), ...patch } }));
   const recalcToast = () =>
     toast('Zmieniono czas nauki.', {
       label: 'Przelicz plan od dziś',
@@ -190,6 +208,36 @@ export function SettingsView() {
           </Row>
           <Row label="Rozmiar tekstu">
             <Segmented label="Rozmiar tekstu" options={['normalny', 'duży'] as const} value={s.textSize} onChange={(v) => set((st) => ({ ...st, textSize: v }))} />
+          </Row>
+          <Row label="Kolor akcentu">
+            <div className="accent-row" role="radiogroup" aria-label="Kolor akcentu">
+              {ACCENTS.map(([id, name, color]) => (
+                <button key={id} type="button" role="radio" aria-checked={look.accent === id} aria-label={name} title={name} className="accent-dot" style={{ background: color }} onClick={() => setLook({ accent: id })} />
+              ))}
+            </div>
+          </Row>
+          <Row label="Kolory tła" hint="Ciepły to kolor papieru, pastelowy jest chłodniejszy i lżejszy, kontrastowy jest najczytelniejszy w słońcu.">
+            <Segmented label="Kolory tła" options={['standard', 'cieply', 'pastel', 'kontrast'] as const} value={look.palette} onChange={(v) => setLook({ palette: v })} render={(v) => ({ standard: 'zwykłe', cieply: 'ciepłe', pastel: 'pastelowe', kontrast: 'kontrast' })[v]} />
+          </Row>
+          <Row label="Odstępy">
+            <Segmented label="Odstępy" options={['zwarta', 'normalna', 'luzna'] as const} value={look.density} onChange={(v) => setLook({ density: v })} render={(v) => ({ zwarta: 'mniejsze', normalna: 'zwykłe', luzna: 'większe' })[v]} />
+          </Row>
+          <Row label="Czcionka tekstów i zadań" hint="„Czytelna” (Atkinson Hyperlegible) jest zaprojektowana dla łatwego czytania.">
+            <Segmented label="Czcionka tekstów" options={['czytelna', 'zwykla', 'szeryfowa'] as const} value={look.font} onChange={(v) => setLook({ font: v })} render={(v) => ({ czytelna: 'czytelna', zwykla: 'zwykła', szeryfowa: 'szeryfowa' })[v]} />
+          </Row>
+          <Row label="Karty na Starcie">
+            <div className="stack-2">
+              {START_CARDS.map(([id, name]) => (
+                <label key={id} className="switch-row">
+                  <span>{name}</span>
+                  <Switch checked={!look.hidden.includes(id)} onChange={(v) => setLook({ hidden: v ? look.hidden.filter((x) => x !== id) : [...look.hidden, id] })} label={name} />
+                </label>
+              ))}
+              <label className="switch-row">
+                <span>„Mam chwilę” nad kolejką na dziś</span>
+                <Switch checked={look.quickTop} onChange={(v) => setLook({ quickTop: v })} label="Mam chwilę nad kolejką" />
+              </label>
+            </div>
           </Row>
         </div>
       </section>

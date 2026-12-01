@@ -282,3 +282,30 @@ describe('plan, wersja 6', () => {
     expect(hit?.reason).toMatch(/Przegląd błędów/);
   });
 });
+
+describe('plan, wersja 7: dział tygodnia', () => {
+  it('nowy dział zaczyna się od teorii, a większość zadań przedmiotu jest z tego działu', () => {
+    const tasks = bank().filter((t) => t.subjectId === 'mat-p');
+    const topics = [...new Set(tasks.map((t) => t.topics[0]))];
+    const { days, todayBlocks } = buildPlan(input({ today: '2026-11-23', until: '2026-11-29', tasks, enabled: { 'mat-p': true, 'mat-r': false, 'pol-p': false, 'ang-p': false }, theory: { 'mat-p': topics } }));
+    const blk = todayBlocks?.['mat-p'];
+    expect(blk).toBeTruthy();
+    const first = days[0].items.filter((i) => i.subjectId === 'mat-p');
+    expect(first.some((i) => i.kind === 'teoria' && i.topicId === blk!.topic)).toBe(true);
+    // każdego dnia przeważa jeden dział (nie skacze po wielu), a teoria działu pojawia się raz
+    for (const d of days) {
+      const ts = d.items.filter((i) => i.taskId && i.subjectId === 'mat-p');
+      if (ts.length < 3) continue;
+      const counts = new Map<string, number>();
+      for (const i of ts) counts.set(i.topicId!, (counts.get(i.topicId!) ?? 0) + 1);
+      expect(Math.max(...counts.values()) / ts.length, d.date).toBeGreaterThanOrEqual(0.5);
+    }
+    expect(days.flatMap((d) => d.items).filter((i) => i.kind === 'teoria' && i.topicId === blk!.topic)).toHaveLength(1);
+  });
+  it('zapamiętany dział zostaje, dopóki nie minie 7 dni', () => {
+    const tasks = bank().filter((t) => t.subjectId === 'mat-p');
+    const topic = tasks[tasks.length - 1].topics[0];
+    const { todayBlocks } = buildPlan(input({ today: '2026-11-25', until: '2026-11-26', tasks, enabled: { 'mat-p': true, 'mat-r': false, 'pol-p': false, 'ang-p': false }, blocks: { 'mat-p': { topic, start: '2026-11-23' } } }));
+    expect(todayBlocks?.['mat-p']?.topic).toBe(topic);
+  });
+});

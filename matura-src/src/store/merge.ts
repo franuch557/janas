@@ -2,6 +2,7 @@
 // Zdarzenia łączę po id; stan, sesje i wypracowania według updatedAt.
 
 import type { AppEvent, DayOverride, Essay, Explanation, Flashcard, LocalData, MemoryNote, OralNote, Session, Stan, UserNote, UserTask, WeeklyNote } from '../model';
+import { DEFAULT_LOOK } from '../model';
 import { mergeNotes } from '../logic/memory';
 import { mergeCards } from '../logic/flashcards';
 import { trimToBytes } from '../logic/ai';
@@ -125,7 +126,7 @@ export function mergeEssays(a: Essay[], b: Essay[]): Essay[] {
 }
 
 /** Pola ustawień scalane osobno: wygrywa nowsza zmiana danego pola. */
-export const STAN_FIELDS = ['onboarded', 'startedAt', 'enabled', 'dayMinutes', 'tutoring', 'lessons', 'targets', 'reminder', 'theme', 'textSize', 'reported', 'notifiedOn', 'extraPct', 'weekGoal'] as const;
+export const STAN_FIELDS = ['onboarded', 'startedAt', 'enabled', 'dayMinutes', 'tutoring', 'lessons', 'targets', 'reminder', 'theme', 'textSize', 'reported', 'notifiedOn', 'extraPct', 'weekGoal', 'look'] as const;
 type Field = (typeof STAN_FIELDS)[number];
 
 /** JSON z posortowanymi kluczami (porównania niezależne od kolejności pól). */
@@ -206,6 +207,7 @@ export function mergeStan(a: Stan, b: Stan): Stan {
     resetAt,
     extraPct: typeof out.extraPct === 'number' ? out.extraPct : 70,
     weekGoal: out.weekGoal ?? null,
+    look: out.look ?? DEFAULT_LOOK,
     fieldAt,
   };
 }

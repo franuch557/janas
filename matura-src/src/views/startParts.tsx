@@ -1,6 +1,7 @@
 // Ekran Start, wersja 6: szybkie tryby w nagłówku, boczna kolumna z rozkładem
 // egzaminów, tygodniem nauki (seria z zamrożeniem jak w Duolingo) i prognozą.
 
+import { Icon } from '../ui/icons';
 import { weekGoalMinutes } from '../logic/milestones';
 
 const fmtHm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
@@ -42,24 +43,33 @@ export function QuickModes() {
   const errors = useMemo(() => mistakes(d.active.results).length, [d.active.results]);
   const quizDone = quizThisWeek(d.active.results, weekStart(today));
   return (
-    <div className="quick" role="group" aria-label="Szybka nauka">
-      <span className="quick-label">Mam chwilę:</span>
-      <button type="button" className="chip" onClick={() => go('#piec-minut')}>
-        5 min
-      </button>
-      <button type="button" className="chip" onClick={() => go('#dziesiec-minut')}>
-        10 min
-      </button>
-      <button type="button" className="chip" onClick={() => go({ name: 'tramwaj' })}>
-        W tramwaju
-      </button>
-      <button type="button" className="chip" onClick={() => go({ name: 'bledy' })}>
-        Moje błędy{errors ? ` (${errors})` : ''}
-      </button>
-      <button type="button" className={`chip${quizDone ? '' : ' chip-on'}`} onClick={() => go({ name: 'sprawdzian' })} title="Zadania z różnych działów naraz. Bez błędu w temacie = poziom „opanowany”.">
-        {quizDone ? 'Sprawdzian mieszany' : 'Sprawdzian tygodnia'}
-      </button>
-    </div>
+    <section className="card quick-card" aria-labelledby="mam-chwile">
+      <h2 id="mam-chwile" className="quick-title">
+        <Icon name="zegar" size={20} /> Mam chwilę
+      </h2>
+      <div className="quick-grid">
+        <button type="button" className="qtile" style={{ ['--qc' as string]: 'var(--s-mat-p)' }} onClick={() => go('#piec-minut')}>
+          <b>5 min</b>
+          <span>3 zadania, pytanie z lektury i fiszki</span>
+        </button>
+        <button type="button" className="qtile" style={{ ['--qc' as string]: 'var(--s-mat-r)' }} onClick={() => go('#dziesiec-minut')}>
+          <b>10 min</b>
+          <span>6 zadań i powtórka</span>
+        </button>
+        <button type="button" className="qtile" style={{ ['--qc' as string]: 'var(--s-ang-p)' }} onClick={() => go({ name: 'tramwaj' })}>
+          <b>W tramwaju</b>
+          <span>jedno zadanie na raz</span>
+        </button>
+        <button type="button" className="qtile" style={{ ['--qc' as string]: 'var(--s-pol-p)' }} onClick={() => go({ name: 'bledy' })}>
+          <b>Moje błędy{errors ? ` (${errors})` : ''}</b>
+          <span>popraw to, co nie wyszło</span>
+        </button>
+        <button type="button" className={`qtile${quizDone ? '' : ' qtile-on'}`} style={{ ['--qc' as string]: 'var(--atrament)' }} onClick={() => go({ name: 'sprawdzian' })} title="Zadania z różnych działów naraz. Bez błędu w temacie = poziom „opanowany”.">
+          <b>{quizDone ? 'Sprawdzian mieszany' : 'Sprawdzian tygodnia'}</b>
+          <span>{quizDone ? 'zrobiony w tym tygodniu' : 'na ten tydzień'}</span>
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -71,7 +81,7 @@ export function ExamsCard() {
   if (!exams.length) return null;
   const left = next ? diffDays(next.examDate, today) : 0;
   return (
-    <section className="card side-card" aria-labelledby="do-matury">
+    <section className="card side-card count-card" aria-labelledby="do-matury">
       <h2 id="do-matury" className="side-h">
         Do matury
       </h2>

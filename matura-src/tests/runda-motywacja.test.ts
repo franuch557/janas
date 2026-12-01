@@ -67,3 +67,25 @@ describe('biegłość po diagnozie', () => {
     expect(masteryMap(r, 'mat-p', ['potegi']).potegi.value!).toBeGreaterThan(0.8);
   });
 });
+
+import { levelInfo } from '../src/logic/levels';
+describe('poziom działu', () => {
+  const r = (d: string, pts = 2, max = 2, extra: Partial<ResultEvent> = {}) => res({ d, pts, max, at: Date.parse(d), task: d + Math.random(), ...extra });
+  it('opanowany wymaga utrwalenia w różne dni', () => {
+    const sameDay = [r('2026-11-20'), r('2026-11-20'), r('2026-11-20'), r('2026-11-20')];
+    expect(levelInfo(sameDay, 'mat-p', 'potegi', 0.9, '2026-11-25').level).toBe('ćwiczony');
+    const spaced = [r('2026-11-10'), r('2026-11-12'), r('2026-11-15'), r('2026-11-20')];
+    expect(levelInfo(spaced, 'mat-p', 'potegi', 0.9, '2026-11-25').level).toBe('opanowany');
+  });
+  it('po 40 dniach przerwy poziom spada i trzeba odświeżyć', () => {
+    const spaced = [r('2026-09-01'), r('2026-09-04'), r('2026-09-08'), r('2026-09-12')];
+    const i = levelInfo(spaced, 'mat-p', 'potegi', 0.9, '2026-11-25');
+    expect(i.stale).toBe(true);
+    expect(i.level).toBe('ćwiczony');
+    expect(i.next).toMatch(/odświeżyć/);
+  });
+  it('błąd w sprawdzianie mieszanym cofa do poznany', () => {
+    const spaced = [r('2026-11-10'), r('2026-11-15'), r('2026-11-20'), r('2026-11-22', 0, 1, { src: 'sprawdzian' })];
+    expect(levelInfo(spaced, 'mat-p', 'potegi', 0.8, '2026-11-25').level).toBe('poznany');
+  });
+});

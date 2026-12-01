@@ -8,7 +8,7 @@ import { FOCUS_ROUTES, go, useRoute, type Route } from './ui/router';
 import { Icon } from './ui/icons';
 import { Sheet, useNow } from './ui/common';
 import { Logo } from './ui/Logo';
-import { savePlanDay } from './logic/planHistory';
+import { saveBlocks, savePlanDay } from './logic/planHistory';
 import { SUBJECTS } from './model';
 import { diffDays } from './logic/dates';
 import { dni, fmtAgo } from './logic/format';
@@ -226,7 +226,19 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
 
 function useTheme() {
   const { data } = useStore();
-  const { theme, textSize } = data.stan;
+  const { theme, textSize, look } = data.stan;
+  useEffect(() => {
+    const el = document.documentElement;
+    el.setAttribute('data-accent', look?.accent ?? 'kobalt');
+    el.setAttribute('data-palette', look?.palette ?? 'standard');
+    el.setAttribute('data-density', look?.density ?? 'normalna');
+    el.setAttribute('data-font', look?.font ?? 'czytelna');
+    try {
+      localStorage.setItem('matura2027-wyglad', JSON.stringify({ a: look?.accent, p: look?.palette }));
+    } catch {
+      /* bez zapamiętania przed startem */
+    }
+  }, [look]);
   useEffect(() => {
     const el = document.documentElement;
     el.lang = 'pl';
@@ -274,6 +286,12 @@ export default function App() {
   useEffect(() => {
     if (ready && data.stan.onboarded && !d.packsLoading) savePlanDay(today, todayTasks ? todayTasks.split(',') : []);
   }, [ready, data.stan.onboarded, d.packsLoading, today, todayTasks]);
+  // dział tygodnia: zapamiętany, żeby plan nie zmieniał go przy każdym przeliczeniu
+  const blocksKey = JSON.stringify(d.plan.todayBlocks ?? {});
+  useEffect(() => {
+    if (ready && data.stan.onboarded && !d.packsLoading) saveBlocks(d.plan.todayBlocks);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, data.stan.onboarded, d.packsLoading, blocksKey]);
   useReminder();
   const focus = FOCUS_ROUTES.has(route.name);
   useShortcuts(!focus);

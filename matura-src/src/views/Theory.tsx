@@ -14,6 +14,7 @@ import { Icon } from '../ui/icons';
 import { MathText } from '../ui/MathText';
 import { Empty, IconButton } from '../ui/common';
 import { go } from '../ui/router';
+import { useStore } from '../store/AppStore';
 
 const files = {
   ...import.meta.glob('../../data/teoria-matematyka/*.md', { query: '?raw', import: 'default' }),
@@ -151,6 +152,14 @@ function TopicPage({ topic }: { topic: string }) {
   const t = MATH_TOPICS.find((x) => x.id === topic) ?? (human ? { id: human.id, name: human.name, levels: ['podstawowy', 'rozszerzony'] as string[] } : undefined);
   const sources = human ? human.sources : MATH_SOURCES[topic] ?? [];
   const { data, error } = useTheory(topic);
+  // lekcja teorii z planu dnia: otwarcie strony odhacza pozycję
+  const store = useStore();
+  const planItem = store.d.todayPlan?.items.find((i) => i.kind === 'teoria' && i.topicId === topic);
+  const planDone = planItem ? !!store.d.doneOf(store.today, planItem) : true;
+  useEffect(() => {
+    if (planItem && !planDone && data) store.tick(planItem.ref);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planItem?.ref, planDone, !!data]);
   const tips = TIPS[topic];
   if (!t || !loaderFor(topic)) return <Empty text="Nie ma jeszcze teorii do tego działu." action={{ label: 'Wszystkie działy', run: () => go({ name: 'teoria', topic: null }) }} />;
   const rozsz = !t.levels.includes('podstawowy');
