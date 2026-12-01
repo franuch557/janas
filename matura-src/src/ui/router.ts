@@ -18,6 +18,7 @@ export type Route =
   | { name: 'motywy' }
   | { name: 'plan-wypracowania' }
   | { name: 'wzory' }
+  | { name: 'ustny-angielski' }
   | { name: 'powitanie' }
   | { name: 'fiszki' }
   | { name: 'piec-minut' }
@@ -35,7 +36,7 @@ export type Route =
   | { name: 'mapa-pamieci' }
   | { name: 'teoria'; topic: string | null };
 
-export const FOCUS_ROUTES = new Set(['zadanie', 'arkusz', 'diagnoza', 'wypracowanie', 'powitanie', 'piec-minut', 'cwiczenie', 'sprawdzian', 'dziesiec-minut', 'tramwaj', 'powtorki', 'ustny-egzamin', 'plan-wypracowania', 'wzory']);
+export const FOCUS_ROUTES = new Set(['zadanie', 'arkusz', 'diagnoza', 'wypracowanie', 'powitanie', 'piec-minut', 'cwiczenie', 'sprawdzian', 'dziesiec-minut', 'tramwaj', 'powtorki', 'ustny-egzamin', 'plan-wypracowania', 'wzory', 'ustny-angielski']);
 
 function subjectPrefix(rest: string): { subject: SubjectId | null; tail: string } {
   for (const id of SUBJECT_IDS) {
@@ -55,6 +56,7 @@ export function parseHash(hash: string): Route {
   if (h === 'motywy') return { name: 'motywy' };
   if (h === 'plan-wypracowania') return { name: 'plan-wypracowania' };
   if (h === 'wzory') return { name: 'wzory' };
+  if (h === 'ustny-angielski') return { name: 'ustny-angielski' };
   if (h === 'powitanie') return { name: 'powitanie' };
   if (h === 'fiszki') return { name: 'fiszki' };
   if (h === 'piec-minut') return { name: 'piec-minut' };

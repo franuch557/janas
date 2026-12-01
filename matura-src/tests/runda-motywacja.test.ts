@@ -52,3 +52,18 @@ describe('plan wypracowania', () => {
     expect(motifsForTopic('Bunt i jego konsekwencje dla człowieka.', m)[0].uses[0].title).toBe('Antygona');
   });
 });
+
+import { masteryMap } from '../src/logic/mastery';
+describe('biegłość po diagnozie', () => {
+  it('jedno trafione zadanie zamknięte nie daje 100%', () => {
+    const r = [res({ task: 'a', topics: ['potegi'], pts: 1, max: 1, choice: { '1': 'A' } }), res({ task: 'b', topics: ['ciagi'], pts: 0, max: 1, choice: { '1': 'B' } })];
+    const m = masteryMap(r, 'mat-p', ['potegi', 'ciagi', 'logarytmy']);
+    expect(m.potegi.value!).toBeLessThan(0.7);
+    expect(m.potegi.value!).toBeGreaterThan(m.ciagi.value!);
+    expect(m.logarytmy.value).toBeNull();
+  });
+  it('wiele dobrych wyników daje wysoką biegłość', () => {
+    const r = Array.from({ length: 8 }, (_, i) => res({ task: `t${i}`, pts: 2, max: 2 }));
+    expect(masteryMap(r, 'mat-p', ['potegi']).potegi.value!).toBeGreaterThan(0.8);
+  });
+});

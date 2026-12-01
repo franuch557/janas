@@ -6,6 +6,7 @@ import { DIAGNOSIS_MINUTES } from '../logic/diagnosis';
 import { zadan } from '../logic/format';
 import { Segmented, Switch, SubjectTag, TimeSelect } from '../ui/common';
 import { TARGET_OPTIONS } from '../logic/tiers';
+import { TargetSlider } from '../ui/TargetSlider';
 import { fmtDayMonth } from '../logic/dates';
 import { go } from '../ui/router';
 import { askNotifications, notificationsSupported } from './reminder';
@@ -116,7 +117,7 @@ export function Onboarding() {
         ) : (
           <>
             <h1>Jaki wynik chcesz mieć i od czego zaczynamy?</h1>
-            <p className="muted">Cel mówi planowi, na których działach się skupić. Diagnoza (około 30 minut na przedmiot, prawdziwe zadania CKE) ustawi plan i prognozę. Przedmioty możesz robić w różne dni.</p>
+            <p className="muted">Cel mówi planowi, na których działach się skupić. Diagnoza (około 45 minut na przedmiot, 10–18 prawdziwych zadań CKE, także otwartych) ustawi plan i prognozę. Przedmioty możesz robić w różne dni.</p>
             <div className="stack">
               {enabled.map((x) => {
                 const sel = d.diagnosis[x.id];
@@ -125,13 +126,7 @@ export function Onboarding() {
                   <div className="card onb-subj" key={x.id}>
                     <div className="stack-2 grow">
                       <SubjectTag id={x.id} long />
-                      <Segmented
-                        label={`Cel: ${x.name}`}
-                        options={[0, ...opts]}
-                        value={s.targets?.[x.id] ?? 0}
-                        onChange={(v) => updateStan((st) => ({ ...st, targets: { ...(st.targets ?? {}), [x.id]: v === 0 ? undefined : v } }))}
-                        render={(v) => (v === 0 ? 'bez celu' : `${v}%`)}
-                      />
+                      <TargetSlider label={`Cel: ${x.name}`} marks={opts} value={s.targets?.[x.id]} onChange={(v) => updateStan((st) => ({ ...st, targets: { ...(st.targets ?? {}), [x.id]: v } }))} />
                       <span className="small muted">{sel.enough ? `Diagnoza: ${Math.max(DIAGNOSIS_MINUTES, sel.minutes)} min, ${zadan(sel.taskIds.length)}` : d.packsLoading ? 'Ładowanie zadań…' : 'Za mało zadań do diagnozy'}</span>
                     </div>
                     <button type="button" className="btn btn-secondary" disabled={!sel.enough} onClick={() => finish(`#diagnoza-${x.id}`)}>

@@ -38,13 +38,17 @@ export function IconButton({ icon, label, onClick, disabled }: { icon: string; l
 /** Dolny arkusz na telefonie, okno na środku na komputerze. Esc zamyka. */
 export function Sheet({ title, onClose, children, label, wide }: { title: string; onClose: () => void; children: ReactNode; label?: string; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // onClose bywa nową funkcją przy każdym odświeżeniu rodzica (np. zegar zadania co sekundę):
+  // trzymam ją w ref, żeby efekt nie ustawiał fokusu od nowa (to przewijało okno na górę)
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>('button, [href], input, select, textarea')?.focus();
+    ref.current?.querySelector<HTMLElement>('button, [href], input, select, textarea')?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        close.current();
       }
       // fokus zostaje w oknie
       if (e.key === 'Tab' && ref.current) {
@@ -64,9 +68,9 @@ export function Sheet({ title, onClose, children, label, wide }: { title: string
     window.addEventListener('keydown', onKey, true);
     return () => {
       window.removeEventListener('keydown', onKey, true);
-      prev?.focus?.();
+      prev?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
   // okno trafia bezpośrednio do <body>: rodzic z backdrop-filter (np. górny pasek)
   // ograniczałby „position: fixed” do swojego prostokąta i okna nie dałoby się przewijać
   return createPortal(

@@ -309,6 +309,18 @@ export function BankView({ subject, topic }: { subject: SubjectId | null; topic:
           </button>
         </section>
       ) : null}
+      {activeSubject.id === 'ang-p' && !searching ? (
+        <section className="card ox-cta">
+          <span className="grow">
+            <b>Matura ustna z angielskiego</b>
+            <br />
+            <span className="small muted">Cały egzamin w układzie CKE albo ćwiczenie pytań. Głos czyta pytania, nagrywasz odpowiedź.</span>
+          </span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => go('#ustny-angielski')}>
+            <Icon name="mikrofon" size={18} /> Ćwicz
+          </button>
+        </section>
+      ) : null}
       {activeSubject.id === 'pol-p' && !searching ? (
         <section className="card ox-cta">
           <span className="grow">

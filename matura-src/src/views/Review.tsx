@@ -14,6 +14,7 @@ import { bookRecords, dueBookQuestions, lqRef, mixBookQuestions, parseLq } from 
 import { checkBookAnswer, type QuizVerdict } from '../logic/bookQuiz';
 import { NEW_SRS, nextSrs, type SrsState } from '../logic/srs';
 import { bookById, BOOKS, bookQuiz } from '../store/books';
+import { ChoiceQuiz } from './choiceQuiz';
 import { topicName } from '../data/taxonomy';
 import { TIPS } from '../data/wskazowki';
 import { AnswerCard, checkMessage, SelfGrade } from '../ui/AnswerCard';
@@ -458,6 +459,15 @@ function BookStep({ qkey, prev, nr, total, retry, onDone, onLater }: { qkey: str
         <span className="tag ink">{retry ? 'jeszcze raz' : 'pytanie z lektury'}</span>
       </div>
       <div className="lk-quiz-card">
+        {item.options ? (
+          <ChoiceQuiz
+            key={qkey}
+            item={item}
+            onNext={onDone}
+            extra={<p className="small muted">Kolejne powtórki ustala aplikacja: po błędzie pytanie wróci szybciej.</p>}
+          />
+        ) : (
+        <>
         <label htmlFor="rv-lq-in" className="lk-quiz-q">
           {item.q}
         </label>
@@ -509,6 +519,9 @@ function BookStep({ qkey, prev, nr, total, retry, onDone, onLater }: { qkey: str
             </div>
           </div>
         )}
+        </>
+        )}
+
       </div>
     </div>
   );

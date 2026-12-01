@@ -35,9 +35,9 @@ export function useExplain(t: AppTask): Data | null {
   return d;
 }
 
-export function OfflineExplain({ t }: { t: AppTask }) {
+export function OfflineExplain({ t, open: startOpen = false }: { t: AppTask; open?: boolean }) {
   const d = useExplain(t);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   if (!d) return null;
   return (
     <section className="card stack-2">

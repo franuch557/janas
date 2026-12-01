@@ -3,7 +3,7 @@
 import { checkOralPlan } from '../logic/oralCheck';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newId, useStore } from '../store/AppStore';
-import { BOOKS, bookById, bookText, EPOCHS, epochOverview, loadOral2Pack, ORAL, ORAL2, type BookBlock, type BookEntry, type BookSection } from '../store/books';
+import { BOOKS, bookById, bookQuiz, bookText, EPOCHS, epochOverview, loadOral2Pack, ORAL, ORAL2, type BookBlock, type BookEntry, type BookQuizItem, type BookSection } from '../store/books';
 import { cardsFromBookPrompt, oral2Prompt, oralPrompt, parseCards, parseOralPlan } from '../logic/ai';
 import { fmtClock, plural } from '../logic/format';
 import { checkBookAnswer, type QuizVerdict } from '../logic/bookQuiz';
@@ -17,6 +17,7 @@ import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 import { fiszek } from './Flashcards';
 import { OralAttempts } from './OralExam';
+import { ChoiceQuiz } from './choiceQuiz';
 import { NoteButtons } from './Notes';
 
 function Back({ to, label }: { to: string; label: string }) {
@@ -39,15 +40,7 @@ const STATUS_FILTERS = ['wszystkie', 'do powtórki', 'nowa', 'opanowana'] as con
 
 /** Liczba pytań sprawdzających w opracowaniu (sekcja „Sprawdź swoją wiedzę”). */
 function quizTotal(id: string): number {
-  const b = bookById(id);
-  if (!b) return 0;
-  let n = 0;
-  for (const sec of b.sekcje) {
-    if (kindOf(sec.tytul) !== 'quiz') continue;
-    const k = sec.bloki.findIndex((x) => x.typ === 'akapit' && /klucz odpowiedzi/i.test(x.tekst));
-    if (k >= 0) n += sec.bloki.slice(0, k).filter((x) => x.typ === 'punkt').length;
-  }
-  return n;
+  return bookQuiz(id).length;
 }
 
 /** Stan lektury z odpowiedzi w quizie: ile pytań zrobione, ile dobrze, czy coś wraca dziś. */
@@ -453,10 +446,8 @@ const QUIZ_KEY = (id: string) => `matura-lektura-wynik-${id}`;
  * Po „Zacznij” jedno pytanie naraz: wpisujesz odpowiedź, „Sprawdź” pokazuje odpowiedź z klucza.
  */
 function QuizSection({ blocks, bookId }: { blocks: BookBlock[]; bookId: string }) {
-  const k = blocks.findIndex((b) => b.typ === 'akapit' && /klucz odpowiedzi/i.test(b.tekst));
-  const qs = k < 0 ? [] : blocks.slice(0, k).filter((b): b is Punkt => b.typ === 'punkt');
-  const keys = k < 0 ? [] : blocks.slice(k + 1).filter((b): b is Punkt => b.typ === 'punkt');
-  const items = qs.map((q, i) => ({ q: q.tekst, a: keys[i]?.tekst ?? '' })).filter((x) => x.a);
+  // quiz z faktów opracowania (A–D); dla zbiorów wierszy także pytania otwarte
+  const items = bookQuiz(bookId);
   const [last, setLast] = useState<number | null>(() => {
     try {
       const v = localStorage.getItem(QUIZ_KEY(bookId));
@@ -506,7 +497,7 @@ function QuizSection({ blocks, bookId }: { blocks: BookBlock[]; bookId: string }
   );
 }
 
-function QuizRun({ bookId, items, total, onFinish, onClose, onRetry }: { bookId: string; items: { q: string; a: string; i: number }[]; total: number; onFinish: (good: number) => void; onClose: () => void; onRetry: (ids: number[]) => void }) {
+function QuizRun({ bookId, items, total, onFinish, onClose, onRetry }: { bookId: string; items: (BookQuizItem & { i: number })[]; total: number; onFinish: (good: number) => void; onClose: () => void; onRetry: (ids: number[]) => void }) {
   const { tick } = useStore();
   const [pos, setPos] = useState(0);
   const [text, setText] = useState('');
@@ -544,10 +535,11 @@ function QuizRun({ bookId, items, total, onFinish, onClose, onRetry }: { bookId:
   }
   const ok = own ?? verdict === 'dobrze';
   const check = (give = false) => setVerdict(give ? 'zle' : checkBookAnswer(text, cur.a).verdict);
-  const next = () => {
+  const next = (okArg?: boolean) => {
+    const okv = okArg ?? ok;
     // odpowiedź trafia do powtórek (sesja powtórek wróci do pytania)
-    tick(lqRef(bookId, cur.i, ok));
-    const out = [...res, { i: cur.i, ok }];
+    tick(lqRef(bookId, cur.i, okv));
+    const out = [...res, { i: cur.i, ok: okv }];
     setRes(out);
     setText('');
     setVerdict(null);
@@ -570,6 +562,10 @@ function QuizRun({ bookId, items, total, onFinish, onClose, onRetry }: { bookId:
           Zakończ
         </button>
       </div>
+      {cur.options ? (
+        <ChoiceQuiz key={`${pos}-${cur.i}`} item={cur} nextLabel={pos + 1 < items.length ? 'Dalej' : 'Wynik'} onNext={(o) => next(o)} />
+      ) : (
+      <>
       <label htmlFor="lk-quiz-in" className="lk-quiz-q">
         <Md text={cur.q} />
       </label>
@@ -603,7 +599,7 @@ function QuizRun({ bookId, items, total, onFinish, onClose, onRetry }: { bookId:
             <span className="lk-quiz-mark">{ok ? 'Dobrze' : verdict === 'czesciowo' && own == null ? 'Prawie' : text.trim() ? 'Inaczej niż w kluczu' : 'Odpowiedź'}</span> <Md text={cur.a} />
           </p>
           <div className="lk-q-actions">
-            <button ref={nextRef} type="button" className="btn btn-primary btn-sm" onClick={next}>
+            <button ref={nextRef} type="button" className="btn btn-primary btn-sm" onClick={() => next()}>
               {pos + 1 < items.length ? 'Dalej' : 'Wynik'}
             </button>
             {text.trim() ? (
@@ -613,6 +609,8 @@ function QuizRun({ bookId, items, total, onFinish, onClose, onRetry }: { bookId:
             ) : null}
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

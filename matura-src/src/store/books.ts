@@ -1,4 +1,5 @@
 // Lektury (data/lektury/) i pytania jawne do matury ustnej (data/ustny/).
+import { generateQuiz } from '../logic/bookQuizGen';
 // Pliki dochodzą osobno; gdy ich nie ma, sekcje pokazują jedno zdanie.
 
 // Dane wczytuje loadData() (store/data.ts) z osobnego pliku i podaje do setBooksData().
@@ -212,7 +213,29 @@ export function loadOral2Pack() {
 }
 
 /** Pytania z kluczem z sekcji „Sprawdź swoją wiedzę” (pytanie i odpowiedź w tej samej kolejności). */
-export function bookQuiz(id: string): { q: string; a: string }[] {
+export type BookQuizItem = { q: string; a: string; options?: string[]; ok?: number; why?: string };
+
+const quizCache = new Map<string, BookQuizItem[]>();
+/**
+ * Quiz do lektury: pytania A–D z faktów w opracowaniu (logic/bookQuizGen.ts). Gdy opracowanie
+ * ma za mało danych (np. zbiory wierszy), stare pytania otwarte z sekcji „Sprawdź swoją wiedzę”.
+ */
+export function bookQuiz(id: string): BookQuizItem[] {
+  const hit = quizCache.get(id);
+  if (hit) return hit;
+  const entry = BOOKS.find((x) => x.id === id);
+  const book = bookById(id);
+  let out: BookQuizItem[] = [];
+  if (entry && book) {
+    const all = BOOKS.map((e) => ({ entry: e, book: bookById(e.id) }));
+    out = generateQuiz(entry, book, all);
+  }
+  if (out.length < 5) out = [...out, ...oldQuiz(id)];
+  quizCache.set(id, out);
+  return out;
+}
+
+function oldQuiz(id: string): BookQuizItem[] {
   const b = bookById(id);
   const s = b?.sekcje.find((x) => /sprawdź swoją wiedzę/i.test(x.tytul));
   if (!s) return [];

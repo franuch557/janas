@@ -6,6 +6,8 @@ import type { TickEvent } from '../model';
 import { isDue, srsFromHistory, type SrsState } from './srs';
 
 export const LQ = 'lq:';
+/** Od 1.12.2026 quizy są nowe (pytania A–D z opracowań): starsze odpowiedzi dotyczą innych pytań. */
+export const QUIZ_V2_AT = Date.UTC(2026, 11, 1);
 
 export const lqKey = (book: string, i: number) => `${LQ}${book}:${i}`;
 
@@ -19,11 +21,11 @@ export function parseLq(key: string): { book: string; i: number } | null {
 }
 
 /** Stan powtórki każdego pytania z lektury: klucz `lq:<lektura>:<nr>`. */
-export function bookRecords(ticks: TickEvent[]): Map<string, SrsState> {
+export function bookRecords(ticks: TickEvent[], since = QUIZ_V2_AT): Map<string, SrsState> {
   const hist = new Map<string, { d: string; pct: number; at: number }[]>();
   for (const t of ticks) {
     const m = t.ref.match(/^(lq:[a-z0-9-]+:\d+):([01])/);
-    if (!m) continue;
+    if (!m || t.at < since) continue;
     (hist.get(m[1]) ?? hist.set(m[1], []).get(m[1])!).push({ d: t.d, pct: m[2] === '1' ? 100 : 0, at: t.at });
   }
   const out = new Map<string, SrsState>();

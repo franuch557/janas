@@ -3,15 +3,16 @@ import { SUBJECTS, subjectDef, type SubjectId } from '../model';
 import { useStore } from '../store/AppStore';
 import { topicsFor } from '../data/taxonomy';
 import { addDays, diffDays, fmtDayMonth, weekStart } from '../logic/dates';
-import { forecast, masteryMap } from '../logic/mastery';
+import { forecast, masteryMap, mockInputs, subjectPrior } from '../logic/mastery';
 import { fmtHours, fmtNum, plural, slow, zadan } from '../logic/format';
 import { pct } from '../logic/scoring';
 import { taskRef } from '../logic/planner';
 import { examLabel, partName } from '../logic/cke';
-import { Empty, IconButton, Segmented, Tag } from '../ui/common';
+import { Empty, IconButton, Tag } from '../ui/common';
 import { activeNotes } from '../logic/memory';
 import { ReportHistory } from './Weekly';
 import { MilestonesSection } from './milestonesParts';
+import { TargetSlider } from '../ui/TargetSlider';
 import { byLostPoints, bySlowness, topicLosses } from '../logic/losses';
 import { go } from '../ui/router';
 import { shortTopic } from './planParts';
@@ -102,7 +103,7 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
     for (const dt of [...dates].sort()) {
       const m = masteryMap(d.active.results, sel, topics.map((t) => t.id), dt);
       const diagnosed = ses.some((s) => s.mode === 'diagnoza' && s.d <= dt);
-      const f = forecast(d.weights[sel], m, diagnosed);
+      const f = forecast(d.weights[sel], m, diagnosed, { prior: subjectPrior(d.active.results, sel, dt), mocks: mockInputs(d.active.sessions.filter((x) => x.d <= dt), sel, dt) });
       if (f.pct != null) out.push({ date: dt, pct: f.pct, big: ses.some((s) => s.d === dt) });
     }
     return out;
@@ -160,6 +161,14 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
             </div>
             {fc.pct != null ? <span className="pg-big tnum">{fc.pct}%</span> : null}
           </div>
+          {fc.pct != null && fc.low != null && fc.high != null ? (
+            <p className="small muted tnum" style={{ margin: 0 }}>
+              Prawdopodobny przedział: {fc.low}–{fc.high}%.{' '}
+              {fc.parts
+                ? `Działy z wynikami: ${fc.parts.topicsWithData} z ${fc.parts.topicsTotal} (pozostałe liczę z poziomu ogólnego: ${fc.parts.prior}%)${fc.parts.mocks ? `, arkusze próbne: ${fc.parts.mocks} (średnio ${fc.parts.mockPct}%)` : ', bez arkuszy próbnych'}. Uwzględniam też zgadywanie w zadaniach zamkniętych, zapominanie i podpowiedzi.`
+                : ''}
+            </p>
+          ) : null}
           {fc.pct != null ? (
             points.length >= 2 ? (
               <ForecastChart points={points} subject={sel} />
@@ -385,13 +394,7 @@ function TargetCard({ subject, forecastPct }: { subject: SubjectId; forecastPct:
           </span>
         ) : null}
       </div>
-      <Segmented
-        label="Cel w procentach"
-        options={[0, ...opts]}
-        value={target ?? 0}
-        onChange={(v) => updateStan((st) => ({ ...st, targets: { ...(st.targets ?? {}), [subject]: v === 0 ? undefined : v } }))}
-        render={(v) => (v === 0 ? 'bez celu' : `${v}%`)}
-      />
+      <TargetSlider label="Cel w procentach" marks={opts} value={target} onChange={(v) => updateStan((st) => ({ ...st, targets: { ...(st.targets ?? {}), [subject]: v } }))} />
       {topics ? (
         <>
           <p className="small muted">

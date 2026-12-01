@@ -7272,3 +7272,113 @@ p.rv-verdict {
   flex-wrap: wrap;
   row-gap: 8px;
 }
+
+/* ---------- Suwak celu ---------- */
+.tslider {
+  display: grid;
+  gap: 4px;
+}
+.tslider-val {
+  font-size: 1.5rem;
+}
+.tslider input[type='range'] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--atrament);
+}
+.tslider-marks {
+  position: relative;
+  height: 28px;
+  margin: 0 10px;
+}
+.tslider-marks button {
+  position: absolute;
+  transform: translateX(-50%);
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  color: var(--tekst-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.tslider-marks button::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  background: var(--linia-mocna);
+}
+
+/* ---------- Zakładki: kolorowy pasek zamiast kropek ---------- */
+.subj-tab .subj-dot::before {
+  display: none !important;
+}
+.subj-tab .subj-tab-n {
+  padding-left: 0;
+}
+.subj-tab {
+  position: relative;
+  border-bottom: 0;
+}
+.subj-tab::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--sc, var(--atrament));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.subj-tab:hover::after {
+  opacity: 0.3;
+}
+.subj-tab[aria-selected='true']::after {
+  opacity: 1;
+}
+
+/* Zadania z tekstem (polski, angielski): tekst i pytania po połowie, pytania nie są drobne */
+@media (min-width: 1080px) {
+  .solve.with-ctx {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .solve.with-ctx .side .kartka {
+    max-width: none;
+  }
+}
+@media (min-width: 1500px) {
+  .solve.with-ctx .side {
+    font-size: 1.0625rem;
+  }
+}
+.fq-letter {
+  display: inline-block;
+  min-width: 1.4em;
+  color: var(--tekst-2);
+}
+
+/* ---------- Ustny angielski ---------- */
+.eo-say {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  justify-content: space-between;
+}
+.eo-q {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  margin: 0;
+}
+.eo-scene {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--powierzchnia-2);
+  font-style: italic;
+}

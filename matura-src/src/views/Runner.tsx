@@ -234,7 +234,7 @@ function Running({ s, tasks, title, onFinish }: { s: Session; tasks: AppTask[]; 
             onPlayCounted={() => put({ plays: { ...s.plays, [t.id]: (s.plays[t.id] ?? 0) + 1 } })}
           />
         ) : null}
-        <div className="solve">
+        <div className={`solve${t.context && wide ? " with-ctx" : ""}`}>
           <div className="stack">
             <div className="meta">
               <SubjectTag id={s.subjectId} />

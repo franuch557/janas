@@ -129,6 +129,8 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
     if (!t.answer || !allChosen || checked) return;
     const r = scoreClosed(t.answer, choice, t.maxPoints);
     setChecked(true);
+    // klucz CKE zawsze po sprawdzeniu, także przy dobrej odpowiedzi
+    setRevealed(true);
     if (r.points < t.maxPoints) remember([{ subj: t.subjectId, topic: t.topics[0] ?? null, type: 'inne', note: `błędna odpowiedź w zadaniu zamkniętym (${shortTopic(t.topics[0])})` }]);
     const id = saveResult(
       { task: t.id, subj: t.subjectId, topics: t.topics, pts: r.points, max: t.maxPoints, sec: sw.seconds(), src: 'zadanie', choice, ...(hints ? { hints } : {}) },
@@ -276,7 +278,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
       <div className="focus-body">
         {t.audio && !audioSrc && transcript ? <TtsPlayer lines={transcript} label={`Nagranie do zadania ${displayNr(t.nr)}`} exam={false} /> : null}
         {audioSrc ? <AudioPlayer src={audioSrc} start={t.audio!.start} end={t.audio!.end} label={`Nagranie do zadania ${displayNr(t.nr)}`} exam={false} plays={plays} onPlayCounted={() => setPlays((p) => p + 1)} /> : null}
-        <div className="solve">
+        <div className={`solve${t.context && wide ? " with-ctx" : ""}`}>
           <div className="stack">
             <div className="meta only-phone">
               <SubjectTag id={t.subjectId} />
@@ -401,7 +403,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
               </div>
             ) : null}
             {!t.auto || checked ? <Explain key={t.id} t={t} /> : null}
-            {checked || revealed ? <OfflineExplain key={`oe-${t.id}`} t={t} /> : null}
+            {checked || revealed ? <OfflineExplain key={`oe-${t.id}`} t={t} open /> : null}
             <CardsFromTask t={t} />
             {done && wrong ? <FixCard t={t} /> : null}
             {done ? (

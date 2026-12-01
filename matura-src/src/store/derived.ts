@@ -4,7 +4,7 @@
 import { SUBJECTS, type DayPlan, type LocalData, type PlanItem, type ResultEvent, type SessionEvent, type SubjectId, type UserTask } from '../model';
 import { examMinutes, examPartIds, NEW_FORMULA_EXTRA, taskLabel, type CkeExam, type CkeTask } from '../logic/cke';
 import { activeEvents, streak, studyDays, studySeconds, taskRecords, type ActiveEvents, type TaskRecord } from '../logic/events';
-import { forecast, isDiagnosed, masteryMap, weakBoost, type Forecast, type TopicMastery } from '../logic/mastery';
+import { forecast, isDiagnosed, masteryMap, mockInputs, subjectPrior, type Forecast, type TopicMastery, weakBoost } from '../logic/mastery';
 import { memoryBoost } from '../logic/memory';
 import { computeWeights, topicPriority, topicStats } from '../logic/weights';
 import { currentStage, targetFactor, tierFactor } from '../logic/tiers';
@@ -129,7 +129,7 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     for (const t of topics) p[t.id] = topicPriority(w[t.id] ?? 0, m[t.id]?.value ?? null, weakBoost(active.results, s.id, t.id, today) + memoryBoost(data.memory, s.id, t.id), undefined) * tierFactor(s.id, t.id, stage) * targetFactor(s.id, t.id, stan.targets?.[s.id]);
     priorities[s.id] = p;
     if (isDiagnosed(active.sessions, s.id)) diagnosed.add(s.id);
-    fc[s.id] = forecast(w, m, diagnosed.has(s.id));
+    fc[s.id] = forecast(w, m, diagnosed.has(s.id), { prior: subjectPrior(active.results, s.id), mocks: mockInputs(active.sessions, s.id, today) });
     const avail = [...tasks.values()].filter((t) => t.subjectId === s.id && hasImage(t) && !reported.has(t.id));
     available[s.id] = avail;
     const order = Object.entries(p).sort((a, b) => b[1] - a[1]).map(([k]) => k);

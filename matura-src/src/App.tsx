@@ -31,6 +31,7 @@ import { NotesView } from './views/Notes';
 import { MotifsView } from './views/Motifs';
 import { QuickPlan } from './views/QuickPlan';
 import { FormulaPractice } from './views/FormulaPractice';
+import { EnOralView } from './views/EnOral';
 import { TheoryView } from './views/Theory';
 
 const TITLES: Record<string, string> = { plan: 'Plan', zadania: 'Zadania', arkusze: 'Arkusze', postep: 'Postęp', ustawienia: 'Ustawienia', notatki: 'Moje notatki', motywy: 'Motywy', fiszki: 'Fiszki', lektury: 'Lektury', lektura: 'Lektury', ustny: 'Ustny polski', 'ustny-pytanie': 'Ustny polski', 'mapa-pamieci': 'Mapa pamięci', teoria: 'Teoria' };
@@ -328,6 +329,9 @@ export default function App() {
       break;
     case 'wzory':
       view = <FormulaPractice />;
+      break;
+    case 'ustny-angielski':
+      view = <EnOralView />;
       break;
     case 'fiszki':
       view = <FlashcardsView />;

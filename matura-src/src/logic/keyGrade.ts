@@ -49,7 +49,7 @@ function matchesAnswer(mine: { w: string[]; n: string[] }, key: string): boolean
     .some((v) => {
       const want = parse(v);
       const h = hits(mine, want);
-      return h.all > 0 && h.ok >= Math.max(1, Math.ceil(h.all * 0.6));
+      return h.all > 0 && h.ok >= Math.max(1, Math.ceil(h.all * (h.all <= 2 ? 0.5 : 0.55)));
     });
 }
 

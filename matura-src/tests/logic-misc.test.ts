@@ -33,11 +33,18 @@ describe('prognoza dopiero przy minimum danych', () => {
   it('kilka wyników z jednego tematu: nadal brak', () => {
     expect(forecast(w, { a: { value: 0.8, results: 3 } }, false).pct).toBeNull();
   });
-  it('po diagnozie: prognoza z tematów z wynikami', () => {
-    expect(forecast(w, { a: { value: 0.8, results: 1 }, b: { value: 0.4, results: 1 } }, true).pct).toBe(65);
+  it('po diagnozie: działy bez wyników liczą się z poziomu ogólnego', () => {
+    // 0,5·0,8 + 0,3·0,4 + 0,2·0,4 (dział c bez wyników = poziom 40%)
+    expect(forecast(w, { a: { value: 0.8, results: 1 }, b: { value: 0.4, results: 1 } }, true, { prior: 0.4 }).pct).toBe(60);
   });
   it('bez diagnozy: 8 wyników i 40% wagi wystarczy', () => {
-    expect(forecast(w, { a: { value: 0.6, results: 8 } }, false).pct).toBe(60);
+    expect(forecast(w, { a: { value: 0.6, results: 8 } }, false, { prior: 0.4 }).pct).toBe(50);
+  });
+  it('arkusz próbny przesuwa prognozę i zawęża przedział', () => {
+    const base = forecast(w, { a: { value: 0.6, results: 8, confidence: 0.5 } }, true, { prior: 0.4 });
+    const withMock = forecast(w, { a: { value: 0.6, results: 8, confidence: 0.5 } }, true, { prior: 0.4, mocks: [{ pct: 0.8, age: 2 }] });
+    expect(withMock.pct!).toBeGreaterThan(base.pct!);
+    expect(withMock.high! - withMock.low!).toBeLessThan(base.high! - base.low!);
   });
 });
 
@@ -49,23 +56,24 @@ describe('diagnoza z prawdziwych zadań', () => {
     ckeTask(`${t}-o`, { topics: [t], maxPoints: 2, minutes: 8 }),
   ]);
   const sel = selectDiagnosis(pool, topics);
-  it('6–12 zadań z różnych tematów, ok. 30 minut', () => {
-    expect(sel.taskIds.length).toBeGreaterThanOrEqual(6);
-    expect(sel.taskIds.length).toBeLessThanOrEqual(12);
-    expect(sel.minutes).toBeLessThanOrEqual(36);
+  it('10–18 zadań z różnych tematów, ok. 45 minut', () => {
+    expect(sel.taskIds.length).toBeGreaterThanOrEqual(10);
+    expect(sel.taskIds.length).toBeLessThanOrEqual(18);
+    expect(sel.minutes).toBeLessThanOrEqual(51);
     expect(sel.topics.length).toBeGreaterThanOrEqual(6);
     expect(sel.enough).toBe(true);
   });
-  it('głównie zamknięte, sprawdzane automatycznie', () => {
+  it('głównie zamknięte, ale też kilka otwartych', () => {
     const auto = sel.taskIds.filter((id) => id.endsWith('-z') || id.endsWith('-z2')).length;
-    expect(auto / sel.taskIds.length).toBeGreaterThanOrEqual(0.75);
+    expect(auto / sel.taskIds.length).toBeGreaterThanOrEqual(0.6);
   });
   it('przedmiot bez zamkniętych z kluczem: najkrótsze otwarte, do 45 minut', () => {
     const open = topics.flatMap((t, i) => [ckeTask(`${t}-a`, { topics: [t], maxPoints: 2, minutes: 7 }), ckeTask(`${t}-b`, { topics: [t], maxPoints: 3, minutes: 11 + i })]);
     const s = selectDiagnosis(open, topics);
-    expect(s.taskIds.length).toBe(6);
-    expect(s.minutes).toBeLessThanOrEqual(45);
-    expect(s.taskIds.every((id) => id.endsWith('-a'))).toBe(true);
+    expect(s.taskIds.length).toBeGreaterThanOrEqual(7);
+    expect(s.minutes).toBeLessThanOrEqual(60);
+    // najpierw krótkie z każdego tematu
+    expect(topics.every((t) => s.taskIds.includes(`${t}-a`))).toBe(true);
   });
   it('za mało zadań: diagnoza niedostępna', () => {
     expect(selectDiagnosis(pool.slice(0, 3), topics).enough).toBe(false);

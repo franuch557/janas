@@ -15,14 +15,20 @@ export function supa(): SupabaseClient {
   return client;
 }
 
-export const normUser = (u: string) => u.trim().toLowerCase();
-export const validUser = (u: string) => /^[a-z0-9][a-z0-9_.-]{2,29}$/.test(normUser(u));
-export const userEmail = (u: string) => `${normUser(u)}@${DOMAIN}`;
-export const usernameOf = (s: Session | null) => (s?.user.user_metadata?.username as string | undefined) ?? s?.user.email?.split('@')[0] ?? '';
+export const normUser = (u: string) => u.trim().normalize('NFC').toLowerCase();
+export const validUser = (u: string) => /^[a-z0-9ąćęłńóśźż][a-z0-9ąćęłńóśźż_.-]{2,29}$/.test(normUser(u));
+// Polskie litery w adresie konta: „+” i litera łacińska (ź → +x, ż → +z). Znaku „+” nie ma w nazwach,
+// więc zapis jest jednoznaczny, a konta bez polskich liter mają ten sam adres co wcześniej.
+// Ta sama zamiana jest w funkcji supabase/functions/rejestracja.
+const PL: Record<string, string> = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'x', ż: 'z' };
+const PL_BACK = Object.fromEntries(Object.entries(PL).map(([k, v]) => [v, k]));
+export const userEmail = (u: string) => `${[...normUser(u)].map((c) => (PL[c] ? `+${PL[c]}` : c)).join('')}@${DOMAIN}`;
+export const userFromEmail = (local: string) => local.replace(/\+([a-z])/g, (_, c: string) => PL_BACK[c] ?? c);
+export const usernameOf = (s: Session | null) => (s?.user.user_metadata?.username as string | undefined) ?? userFromEmail(s?.user.email?.split('@')[0] ?? '');
 
 export type AuthError = 'nazwa' | 'haslo' | 'zajeta' | 'zle-dane' | 'siec' | 'serwer';
 export const AUTH_TEXT: Record<AuthError, string> = {
-  nazwa: 'Nazwa: 3–30 znaków, małe litery, cyfry, kropka, myślnik lub podkreślnik.',
+  nazwa: 'Nazwa: 3–30 znaków, małe litery (także polskie), cyfry, kropka, myślnik lub podkreślnik.',
   haslo: 'Hasło musi mieć co najmniej 8 znaków.',
   zajeta: 'Ta nazwa jest zajęta. Wybierz inną albo zaloguj się.',
   'zle-dane': 'Zła nazwa użytkownika albo hasło.',

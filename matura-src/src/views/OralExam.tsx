@@ -44,7 +44,7 @@ const pick = <T,>(a: T[], n: number): T[] => [...a].sort(() => Math.random() - 0
 type Phase = 'start' | 'prep' | 'talk' | 'ask' | 'grade' | 'done';
 
 /** Ekran blokady nie gaśnie w trakcie (Safari od iOS 16.4). */
-function useWakeLock(on: boolean) {
+export function useWakeLock(on: boolean) {
   useEffect(() => {
     if (!on) return;
     let lock: { release(): Promise<void> } | null = null;
@@ -55,7 +55,7 @@ function useWakeLock(on: boolean) {
 }
 
 /** Nagrywanie mikrofonem; stop() oddaje plik. */
-function useRecorder() {
+export function useRecorder() {
   const rec = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const stream = useRef<MediaStream | null>(null);
@@ -125,7 +125,7 @@ function SetCard({ q, z, img }: { q: OralQuestion; z: OralTask2 | null; img: str
   );
 }
 
-function Player({ id, kind, label }: { id: string; kind: 'w' | 'r'; label: string }) {
+export function Player({ id, kind, label }: { id: string; kind: string; label: string }) {
   const [url, setUrl] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let u: string | null = null;

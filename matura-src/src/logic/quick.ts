@@ -13,14 +13,17 @@ export function pickQuickTasks<T extends CkeTask>(
   mastery: (subj: string, topic: string) => number | null,
   today: string,
   n = 3,
+  /** losowość (np. Math.random): za każdym razem inne zadania z podobnie słabych tematów */
+  random?: () => number,
 ): T[] {
   const ok = tasks.filter((t) => {
     if (!t.auto || t.essay || t.minutes > 5 || t.audio || !t.topics.length) return false;
     const s = srs.get(t.id);
     return !s?.lastDate || diffDays(today, s.lastDate) >= 3;
   });
-  const score = (t: T) => mastery(t.subjectId, t.topics[0]) ?? 0.5;
-  const sorted = [...ok].sort((a, b) => score(a) - score(b) || a.minutes - b.minutes || a.id.localeCompare(b.id));
+  const jitter = new Map(ok.map((t) => [t.id, random ? random() * 0.35 : 0]));
+  const score = (t: T) => (mastery(t.subjectId, t.topics[0]) ?? 0.5) + jitter.get(t.id)!;
+  const sorted = [...ok].sort((a, b) => score(a) - score(b) || (random ? 0 : a.minutes - b.minutes || a.id.localeCompare(b.id)));
   // różne tematy, jeśli się da
   const out: T[] = [];
   const topics = new Set<string>();

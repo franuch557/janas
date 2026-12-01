@@ -1,11 +1,12 @@
-// Diagnoza na start: krótki zestaw prawdziwych zadań CKE z różnych tematów.
+// Diagnoza na start: zestaw prawdziwych zadań CKE (ok. 45 min) z różnych tematów; ważne działy po dwa zadania,
+// także otwarte, żeby wynik nie opierał się na pojedynczych trafieniach w zamkniętych.
 
 import type { CkeTask } from './cke';
 
-export const DIAGNOSIS_MINUTES = 30;
-export const DIAGNOSIS_MIN_TASKS = 6;
-export const DIAGNOSIS_MAX_TASKS = 12;
-const MAX_OPEN = 2;
+export const DIAGNOSIS_MINUTES = 45;
+export const DIAGNOSIS_MIN_TASKS = 10;
+export const DIAGNOSIS_MAX_TASKS = 18;
+const MAX_OPEN = 4;
 
 export interface DiagnosisSelection {
   taskIds: string[];

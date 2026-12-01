@@ -18,10 +18,11 @@ import { MathText } from '../ui/MathText';
 import { SubjectTag } from '../ui/common';
 import { Icon } from '../ui/icons';
 import { goBack } from '../ui/router';
+import { addDays } from '../logic/dates';
 import { shortTopic } from './planParts';
 import { autoGrade, useAutoKind } from './autoGrade';
 import { stepText } from './Practice';
-import { OfflineExplain } from './explainParts';
+import { OfflineExplain, WhyCorrect } from './explainParts';
 
 type Item = { kind: 'cke'; t: AppTask } | { kind: 'wariant'; v: Variant };
 
@@ -36,13 +37,15 @@ export function CommuteView() {
   const [item, setItem] = useState<Item | null>(null);
   const [count, setCount] = useState({ ok: 0, all: 0 });
   const [empty, setEmpty] = useState(false);
-  const recent = useMemo(() => new Set(d.active.results.filter((r) => r.d === today).map((r) => r.task)), [d.active.results, today]);
+  // bez zadań z ostatnich 7 dni i tych, które już wylosowałeś w tej jeździe
+  const recent = useMemo(() => new Set(d.active.results.filter((r) => r.d >= addDays(today, -7)).map((r) => r.task)), [d.active.results, today]);
+  const [seen] = useState(() => new Set<string>());
 
   const draw = () => {
     const subs = subject === 'losowo' ? enabled.map((s) => s.id) : [subject];
     const pool: Item[] = [];
     for (const s of subs) {
-      for (const t of d.available[s] ?? []) if (quick(t) && !recent.has(t.id) && (topic === 'losowo' || t.topics[0] === topic)) pool.push({ kind: 'cke', t });
+      for (const t of d.available[s] ?? []) if (quick(t) && !recent.has(t.id) && !seen.has(t.id) && (topic === 'losowo' || t.topics[0] === topic)) pool.push({ kind: 'cke', t });
       const topics = topic === 'losowo' ? topicsFor(subjectDef(s)!.family, subjectDef(s)!.level).map((x) => x.id) : [topic];
       for (const tp of topics) for (const g of generatorsFor(s, tp)) pool.push({ kind: 'wariant', v: makeVariant(g, 9000 + Math.floor(Math.random() * 100000)) });
     }
@@ -52,7 +55,9 @@ export function CommuteView() {
     const useVar = vars.length && (!cke.length || Math.random() < 0.33);
     const from = useVar ? vars : cke;
     setEmpty(!from.length);
-    setItem(from.length ? from[Math.floor(Math.random() * from.length)] : null);
+    const next = from.length ? from[Math.floor(Math.random() * from.length)] : null;
+    if (next?.kind === 'cke') seen.add(next.t.id);
+    setItem(next);
   };
 
   const topics = subject === 'losowo' ? [] : topicsFor(subjectDef(subject)!.family, subjectDef(subject)!.level);
@@ -65,6 +70,7 @@ export function CommuteView() {
           </button>
           <span className="where">W tramwaju</span>
           <span className="small muted tnum">{count.all ? `dobrze ${count.ok} z ${count.all}` : ''}</span>
+          <FormulasButton subject={item ? (item.kind === 'cke' ? item.t.subjectId : item.v.subjectId) : subject === 'losowo' ? (enabled.some((s) => s.id.startsWith('mat')) ? 'mat-p' : '') : subject} />
         </div>
       </header>
       <div className="focus-body">
@@ -159,7 +165,6 @@ function CkeQuick({ t, onDone, onNext, onMenu }: { t: AppTask; onDone: (ok: bool
         <span className="small muted">
           {shortTopic(t.topics[0])} · {t.maxPoints} pkt
         </span>
-          <FormulasButton subject={t.subjectId} />
       </div>
       <TaskSheet task={t} level={subjectDef(t.subjectId)!.level} />
       {t.auto && t.answer ? (
@@ -208,7 +213,9 @@ function CkeQuick({ t, onDone, onNext, onMenu }: { t: AppTask; onDone: (ok: bool
           ) : null}
         </>
       ) : null}
-      {state ? <OfflineExplain t={t} /> : null}
+      {state && t.auto ? <WhyCorrect t={t} choice={choice} /> : null}
+      {state && !t.auto && !showKey ? <TaskSheet task={t} kind="odp" /> : null}
+      {state ? <OfflineExplain t={t} open /> : null}
       {state ? <NextBar onNext={onNext} onMenu={onMenu} /> : null}
     </section>
   );
@@ -221,6 +228,7 @@ function VariantQuick({ v, onDone, onNext, onMenu }: { v: Variant; onDone: (ok: 
   const [showKey, setShowKey] = useState(false);
   const check = () => {
     const p = gradeTask(v.key, v.maxPoints, text, mathParams.params)?.points ?? 0;
+    // klucz i kroki rozwiązania zawsze po sprawdzeniu
     setRes(p);
     setShowKey(true);
     saveResult({ task: variantTaskId(v), subj: v.subjectId, topics: [v.topic], pts: p, max: v.maxPoints, sec: 60, src: 'ćwiczenie', by: 'automat' }, { toast: false });

@@ -13,14 +13,16 @@ import { Empty, SubjectTag, useNow } from '../ui/common';
 import { Icon } from '../ui/icons';
 import { goBack } from '../ui/router';
 import { CardReview, fiszek } from './Flashcards';
+import { WhyCorrect } from './explainParts';
 import { zadan } from '../logic/format';
 import { BOOKS, bookQuiz } from '../store/books';
 import { bookRecords, lqRef, parseLq } from '../logic/bookReview';
 import { isDue } from '../logic/srs';
 import { checkBookAnswer, type QuizVerdict } from '../logic/bookQuiz';
 import { MathText } from '../ui/MathText';
+import { ChoiceQuiz } from './choiceQuiz';
 
-type BookQ = { book: string; title: string; i: number; q: string; a: string };
+type BookQ = { book: string; title: string; i: number; q: string; a: string; options?: string[]; ok?: number; why?: string };
 
 /** Pytania z lektur: najpierw te do powtórki, potem z lektur już zaczętych, na końcu losowe. */
 function pickBookQuestions(ticks: Parameters<typeof bookRecords>[0], today: string, n: number): BookQ[] {
@@ -29,7 +31,7 @@ function pickBookQuestions(ticks: Parameters<typeof bookRecords>[0], today: stri
   const title = (id: string) => BOOKS.find((b) => b.id === id)?.tytul ?? id;
   const at = (book: string, i: number): BookQ | null => {
     const q = bookQuiz(book)[i];
-    return q ? { book, title: title(book), i, q: q.q, a: q.a } : null;
+    return q ? { book, title: title(book), i, ...q } : null;
   };
   const out: BookQ[] = [];
   for (const [k, r] of recs) {
@@ -69,6 +71,18 @@ function BookQuestion({ q, onDone }: { q: BookQ; onDone: (ok: boolean) => void }
         <SubjectTag id="pol-p" />
         <span className="small muted">{q.title}</span>
       </div>
+      {q.options ? (
+        <section className="card">
+          <ChoiceQuiz
+            item={q}
+            onNext={(o) => {
+              tick(lqRef(q.book, q.i, o));
+              onDone(o);
+            }}
+          />
+        </section>
+      ) : (
+      <>
       <section className="card stack-2">
         <label htmlFor="qm-bq" style={{ fontWeight: 600 }}>
           <MathText text={q.q} />
@@ -112,6 +126,8 @@ function BookQuestion({ q, onDone }: { q: BookQ; onDone: (ok: boolean) => void }
           </button>
         </div>
       )}
+      </>
+      )}
     </div>
   );
 }
@@ -123,7 +139,7 @@ export function QuickMode({ minutes = 5 }: { minutes?: 5 | 10 }) {
   const now = useNow(1000);
   // zestaw losuję raz na wejście (wyniki zmieniają się w trakcie)
   const tasks = useMemo(
-    () => pickQuickTasks(Object.values(d.available).flat().filter((t) => data.stan.enabled[t.subjectId] && !t.user), d.srsBefore, (s, tp) => d.mastery[s as keyof typeof d.mastery]?.[tp]?.value ?? null, today, minutes === 10 ? 6 : 3),
+    () => pickQuickTasks(Object.values(d.available).flat().filter((t) => data.stan.enabled[t.subjectId] && !t.user), d.srsBefore, (s, tp) => d.mastery[s as keyof typeof d.mastery]?.[tp]?.value ?? null, today, minutes === 10 ? 6 : 3, Math.random),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
@@ -192,6 +208,7 @@ export function QuickMode({ minutes = 5 }: { minutes?: 5 | 10 }) {
                   <span>{msg.text}</span>
                 </div>
               ) : null}
+              {checked ? <WhyCorrect t={t} choice={choice} /> : null}
               {checked ? (
                 <button type="button" className="btn btn-primary btn-block" onClick={next}>
                   Dalej

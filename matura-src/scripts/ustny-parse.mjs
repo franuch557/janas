@@ -34,7 +34,13 @@ export function parsePytania(lines) {
     }
     if (cur) cur.tresc += ` ${l}`; // kontynuacja treści pytania
   });
-  for (const p of out) p.tresc = p.tresc.replace(/\s+([,.?!;:])/g, '$1').replace(/-\s+(\p{Ll})/gu, '$1').trim();
+  // treść kończy się zdaniem o kontekście: dalej bywa stopka PDF (Dz.U., uwagi CKE), którą obcinam
+  const END = 'W swojej odpowiedzi uwzględnij również wybrany kontekst.';
+  for (const p of out) {
+    p.tresc = p.tresc.replace(/\s+([,.?!;:])/g, '$1').replace(/-\s+(\p{Ll})/gu, '$1').trim();
+    const i = p.tresc.indexOf(END);
+    if (i >= 0) p.tresc = p.tresc.slice(0, i + END.length);
+  }
   return out;
 }
 

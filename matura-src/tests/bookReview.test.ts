@@ -11,14 +11,14 @@ describe('powtórki pytań z lektur', () => {
     for (const b of BOOKS) expect(bookQuiz(b.id).length, b.id).toBeGreaterThan(4);
   });
   it('błąd wraca jutro, dobra odpowiedź za dwa tygodnie', () => {
-    const r = bookRecords([tk(lqRef('lalka', 0, false), '2026-11-23', 1), tk(lqRef('dzuma', 2, true), '2026-11-23', 2), tk('plan-x', '2026-11-23', 3)]);
+    const r = bookRecords([tk(lqRef('lalka', 0, false), '2026-11-23', 1), tk(lqRef('dzuma', 2, true), '2026-11-23', 2), tk('plan-x', '2026-11-23', 3)], 0);
     expect(r.get('lq:lalka:0')!.nextReview).toBe('2026-11-24');
     expect(r.get('lq:dzuma:2')!.nextReview).toBe('2026-12-07');
     expect(r.size).toBe(2);
     expect(dueBookQuestions(r, '2026-11-24')).toEqual(['lq:lalka:0']);
   });
   it('poprawka tego samego dnia daje najwyżej 3 dni; odłożenie pomija pytanie', () => {
-    const r = bookRecords([tk(lqRef('lalka', 0, false), '2026-11-23', 1), tk(lqRef('lalka', 0, true), '2026-11-23', 2)]);
+    const r = bookRecords([tk(lqRef('lalka', 0, false), '2026-11-23', 1), tk(lqRef('lalka', 0, true), '2026-11-23', 2)], 0);
     expect(r.get('lq:lalka:0')!.nextReview).toBe('2026-11-26');
     const skip = postponed([tk(postponeRef('lq:lalka:0'), '2026-11-26', 3)], '2026-11-26');
     expect(dueBookQuestions(r, '2026-11-26', skip)).toEqual([]);
