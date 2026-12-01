@@ -3,6 +3,7 @@
 Procenty są w prawie każdym arkuszu: obniżki, podwyżki, lokaty, punkty procentowe. Najwygodniej liczyć je **mnożnikami**.
 
 ## Procent liczby i mnożnik
+Umiejętność: procenty-obliczenia
 $p\%$ liczby $x$ to $\frac{p}{100} \cdot x$. Np. $15\%$ z $80$ to $0{,}15 \cdot 80 = 12$.
 
 > podwyżka o $p\%$: nowa wartość $= x \cdot \left(1 + \frac{p}{100}\right)$
@@ -63,6 +64,7 @@ Odpowiedź: $15\%$
 Wynik: 15
 
 ## Procent składany – lokaty i kredyty
+Umiejętność: procent-skladany
 Kapitał $K$ na lokacie z oprocentowaniem $p\%$ rocznie, z kapitalizacją co rok, po $n$ latach wynosi:
 
 > $$K_n = K \cdot \left(1 + \frac{p}{100}\right)^n$$

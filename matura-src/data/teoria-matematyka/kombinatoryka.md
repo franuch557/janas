@@ -3,6 +3,7 @@
 Kombinatoryka odpowiada na pytanie „na ile sposobów?”. Najważniejsza jest reguła mnożenia – większość zadań na podstawie rozwiązuje się samą nią.
 
 ## Reguła mnożenia i dodawania
+Umiejętność: regula-mnozenia
 **Reguła mnożenia:** jeśli wybór składa się z kilku etapów, a w kolejnych etapach mamy $n_1, n_2, \dots$ możliwości, to wszystkich wyborów jest $n_1 \cdot n_2 \cdot \dots$
 
 **Reguła dodawania:** jeśli wybory się wykluczają (albo to, albo tamto), dodajemy liczby możliwości.
@@ -14,6 +15,8 @@ Kombinatoryka odpowiada na pytanie „na ile sposobów?”. Najważniejsza jest 
 > 1. Podziel wybór na etapy (np. kolejne cyfry liczby).
 > 2. Zacznij od etapu z ograniczeniem (np. pierwsza cyfra nie może być zerem).
 > 3. Pomnóż liczby możliwości.
+
+> Uwaga: regułę mnożenia stosujemy, gdy wybory następują **po sobie** (i to, i to), a regułę dodawania, gdy przypadki się **wykluczają** (albo to, albo to). Przy liczbach pamiętaj, że pierwsza cyfra nie może być zerem.
 
 ### Przykład: liczby czterocyfrowe
 Ile jest liczb czterocyfrowych o cyfrach parzystych?
@@ -39,6 +42,7 @@ Odpowiedź: $625$
 Wynik: 625
 
 ## Permutacje, wariacje, kombinacje
+Umiejętność: permutacje-kombinacje
 - **Permutacje** – ustawienia $n$ elementów w kolejności: $n! = 1 \cdot 2 \cdot \dots \cdot n$.
 - **Wariacje bez powtórzeń** – wybór $k$ z $n$ elementów, kolejność ważna: $\dfrac{n!}{(n - k)!}$.
 - **Kombinacje** – wybór $k$ z $n$ elementów, kolejność nieważna: $\binom{n}{k} = \dfrac{n!}{k!(n - k)!}$.

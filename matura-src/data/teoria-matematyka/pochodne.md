@@ -3,6 +3,7 @@
 Dział z poziomu rozszerzonego. Pochodna mówi, jak szybko zmienia się funkcja. Używamy jej do wyznaczania stycznych, monotoniczności, ekstremów i w zadaniach optymalizacyjnych.
 
 ## Wzory na pochodne
+Umiejętność: pochodna-obliczanie
 - $(c)' = 0$, $(x^n)' = n x^{n-1}$, np. $(x^3)' = 3x^2$, $(\sqrt{x})' = \frac{1}{2\sqrt{x}}$, $\left(\frac1x\right)' = -\frac{1}{x^2}$,
 - $(f + g)' = f' + g'$, $(c \cdot f)' = c \cdot f'$,
 - iloczyn: $(f \cdot g)' = f'g + fg'$,
@@ -30,6 +31,7 @@ Odpowiedź: $-4$
 Wynik: -4
 
 ## Styczna do wykresu
+Umiejętność: styczna-wykres
 Styczna w punkcie $x_0$ ma współczynnik kierunkowy $a = f'(x_0)$. Równanie:
 
 > $$y = f'(x_0)(x - x_0) + f(x_0)$$
@@ -38,6 +40,8 @@ Styczna w punkcie $x_0$ ma współczynnik kierunkowy $a = f'(x_0)$. Równanie:
 > 1. Oblicz $f(x_0)$ – punkt styczności.
 > 2. Oblicz $f'(x_0)$ – współczynnik kierunkowy.
 > 3. Podstaw do $y = f'(x_0)(x - x_0) + f(x_0)$.
+
+> Uwaga: współczynnik kierunkowy stycznej to $f'(x_0)$, czyli pochodna obliczona **w punkcie** $x_0$, a nie sama pochodna jako wzór. Drugą współrzędną punktu styczności liczysz z $f(x_0)$, a nie z $f'(x_0)$.
 
 ### Przykład: równanie stycznej
 Wyznacz styczną do wykresu $f(x) = x^2 - 3x$ w punkcie $x_0 = 2$.
@@ -54,6 +58,7 @@ Odpowiedź: $a = 5$
 Wynik: 5
 
 ## Monotoniczność i ekstrema
+Umiejętność: monotonicznosc-ekstrema
 - $f'(x) > 0$ w przedziale → funkcja **rośnie**, $f'(x) < 0$ → **maleje**.
 - Ekstremum jest tam, gdzie pochodna jest zerem **i zmienia znak**: z $+$ na $-$ – maksimum, z $-$ na $+$ – minimum.
 
@@ -74,6 +79,7 @@ Odpowiedź: $x = 5$
 Wynik: 5
 
 ## Optymalizacja
+Umiejętność: optymalizacja
 Schemat:
 1. Oznacz zmienną i zapisz wielkość, którą optymalizujesz, jako funkcję jednej zmiennej.
 2. Ustal dziedzinę z warunków zadania.

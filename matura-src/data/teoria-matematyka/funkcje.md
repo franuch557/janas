@@ -3,6 +3,7 @@
 Funkcja przypisuje każdemu argumentowi $x$ dokładnie jedną wartość $f(x)$. Na maturze trzeba czytać własności z wykresu, liczyć wartości i miejsca zerowe, przesuwać wykresy i pracować z funkcją liniową.
 
 ## Własności funkcji z wykresu
+Umiejętność: funkcja-wlasnosci
 - **dziedzina:** wszystkie $x$, dla których funkcja jest określona (na wykresie: rzut na oś $Ox$),
 - **zbiór wartości:** wszystkie wartości $f(x)$ (rzut wykresu na oś $Oy$),
 - **miejsce zerowe:** $x$, dla którego $f(x) = 0$ (wykres przecina oś $Ox$),
@@ -35,6 +36,7 @@ Odpowiedź: $4$
 Wynik: 4
 
 ## Funkcja liniowa
+Umiejętność: funkcja-liniowa
 Funkcja liniowa ma wzór $f(x) = ax + b$. Jej wykres to prosta.
 - $a$ – **współczynnik kierunkowy**: $a > 0$ funkcja rośnie, $a < 0$ maleje, $a = 0$ stała,
 - $b$ – wyraz wolny: wykres przecina oś $Oy$ w punkcie $(0, b)$,
@@ -44,6 +46,8 @@ Funkcja liniowa ma wzór $f(x) = ax + b$. Jej wykres to prosta.
 > 1. Wstaw oba punkty do $y = ax + b$ i dostaniesz układ dwóch równań.
 > 2. Odejmij równania, żeby wyliczyć $a$.
 > 3. Wstaw $a$ do jednego z równań i wylicz $b$.
+
+> Uwaga: miejsce zerowe to $x_0 = -\frac{b}{a}$, a punkt przecięcia z osią $Oy$ to $(0, b)$. Łatwo je pomylić: miejsce zerowe leży na osi $Ox$.
 
 ### Przykład: prosta przez dwa punkty
 Wyznacz wzór funkcji liniowej, której wykres przechodzi przez punkty $A = (1, 3)$ i $B = (3, 7)$.
@@ -65,6 +69,7 @@ Odpowiedź: $4$
 Wynik: 4
 
 ## Przesunięcia i przekształcenia wykresów
+Umiejętność: przeksztalcenia-wykresow
 - $y = f(x - p)$ – wykres przesunięty o $p$ w **prawo** (dla $p < 0$ w lewo),
 - $y = f(x) + q$ – wykres przesunięty o $q$ w **górę** (dla $q < 0$ w dół),
 - $y = -f(x)$ – odbicie względem osi $Ox$,

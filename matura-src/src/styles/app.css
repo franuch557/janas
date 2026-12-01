@@ -7631,3 +7631,23 @@ p.rv-verdict {
     grid-template-columns: 1fr;
   }
 }
+
+.sk-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--o-3);
+}
+.sk-link {
+  flex: none;
+  font-weight: 600;
+  color: var(--s-mat-p);
+  text-decoration: none;
+  padding: 6px 0;
+}
+.sk-link:hover {
+  text-decoration: underline;
+}
+.th-lesson-target {
+  border-color: var(--s-mat-p);
+}

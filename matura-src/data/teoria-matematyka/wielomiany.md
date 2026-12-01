@@ -3,6 +3,7 @@
 Wzory skróconego mnożenia to narzędzie, które przydaje się w prawie każdym zadaniu algebraicznym. Wielomiany na maturze to głównie rozkładanie na czynniki i rozwiązywanie równań.
 
 ## Wzory skróconego mnożenia
+Umiejętność: wzory-skroconego-mnozenia
 
 > $(a + b)^2 = a^2 + 2ab + b^2$
 > $(a - b)^2 = a^2 - 2ab + b^2$
@@ -33,7 +34,50 @@ Oblicz $(\sqrt5 + 2)(\sqrt5 - 2)$.
 Odpowiedź: $1$
 Wynik: 1
 
+## Przekształcanie wyrażeń algebraicznych
+Umiejętność: wyrazenia-algebraiczne
+Przekształcając wyrażenie, zmieniamy jego wygląd, ale nie wartość. Podstawowe ruchy to opuszczanie nawiasów, redukcja wyrazów podobnych i wyłączanie wspólnego czynnika przed nawias.
+
+> Mnożenie nawiasu przez liczbę: $3(2x - 1) = 6x - 3$
+> Minus przed nawiasem zmienia znak **każdego** wyrazu: $-(2x - 3) = -2x + 3$
+> Wyrazy podobne mają tę samą część literową: $4x + 2x = 6x$, ale $4x + 2x^2$ już się nie łączą
+> Wyznaczanie zmiennej ze wzoru: wykonuj na obu stronach te same działania
+
+> Uwaga: najczęstszy błąd to minus przed nawiasem zmieniający tylko pierwszy wyraz: $-(x - 4) = -x + 4$, a nie $-x - 4$.
+
+> Metoda:
+> 1. Opuść nawiasy (uważaj na minusy przed nimi).
+> 2. Zredukuj wyrazy podobne.
+> 3. Jeśli trzeba obliczyć wartość, najpierw uprość, a dopiero potem podstaw liczbę.
+
+### Przykład: upraszczanie
+Uprość wyrażenie $3(2x - 1) - 2(x - 4)$.
+1. $3(2x - 1) = 6x - 3$, a $-2(x - 4) = -2x + 8$.
+2. $6x - 3 - 2x + 8 = 4x + 5$.
+Odpowiedź: $4x + 5$
+
+### Przykład: najpierw uprość, potem podstaw
+Oblicz wartość wyrażenia $(x + 1)^2 - x(x + 2)$ dla $x = 2025$.
+1. $(x + 1)^2 = x^2 + 2x + 1$, a $x(x + 2) = x^2 + 2x$.
+2. Różnica: $x^2 + 2x + 1 - x^2 - 2x = 1$.
+3. Wyrażenie jest równe $1$ dla każdego $x$, także dla $x = 2025$.
+Odpowiedź: $1$
+
+### Przykład: wyznaczanie zmiennej ze wzoru
+Ze wzoru na pole trapezu $P = \frac{(a + b)h}{2}$ wyznacz $h$.
+1. Mnożymy obie strony przez $2$: $2P = (a + b)h$.
+2. Dzielimy przez $(a + b)$: $h = \frac{2P}{a + b}$.
+Odpowiedź: $h = \frac{2P}{a + b}$
+
+### Sprawdź się: wartość wyrażenia
+Uprość wyrażenie $2(3a - 5) - (4a - 7)$ i oblicz jego wartość dla $a = 4$.
+1. $6a - 10 - 4a + 7 = 2a - 3$.
+2. Dla $a = 4$: $2 \cdot 4 - 3 = 5$.
+Odpowiedź: $5$
+Wynik: 5
+
 ## Rozkład wielomianu na czynniki
+Umiejętność: wielomian-rownania
 Sposoby, od najprostszego:
 1. **wyłączenie wspólnego czynnika** przed nawias, np. $x^3 - 4x = x(x^2 - 4)$,
 2. **wzory skróconego mnożenia**, np. $x^2 - 4 = (x - 2)(x + 2)$,
@@ -45,6 +89,8 @@ Gdy wielomian jest rozłożony, łatwo znaleźć jego **pierwiastki**: iloczyn j
 > 1. Wyłącz wspólny czynnik przed nawias (np. $x$ albo $x^2$).
 > 2. Spróbuj grupowania wyrazów parami.
 > 3. Rozłóż trójmiany kwadratowe deltą i użyj wzorów skróconego mnożenia.
+
+> Uwaga: wielomian rozkładaj do końca. $x^2 - 9$ rozkłada się dalej na $(x - 3)(x + 3)$, ale $x^2 + 9$ już nie, bo nie ma miejsc zerowych.
 
 ### Przykład: grupowanie
 Rozwiąż równanie $x^3 - 3x^2 - 4x + 12 = 0$.
@@ -69,6 +115,7 @@ Odpowiedź: $3$
 Wynik: 3
 
 ## Twierdzenie o pierwiastkach całkowitych i dzielenie
+Umiejętność: wielomian-reszta
 Jeśli wielomian o współczynnikach całkowitych ma pierwiastek całkowity, to jest on **dzielnikiem wyrazu wolnego**. Sprawdzamy dzielniki, a gdy znajdziemy pierwiastek $x_0$, dzielimy wielomian przez $(x - x_0)$, np. schematem Hornera.
 
 **Twierdzenie Bézouta:** liczba $x_0$ jest pierwiastkiem wielomianu $W(x)$ wtedy i tylko wtedy, gdy $W(x)$ dzieli się przez $(x - x_0)$. Reszta z dzielenia $W(x)$ przez $(x - x_0)$ jest równa $W(x_0)$.
@@ -76,6 +123,8 @@ Jeśli wielomian o współczynnikach całkowitych ma pierwiastek całkowity, to 
 > Pierwiastki całkowite wielomianu o współczynnikach całkowitych są dzielnikami wyrazu wolnego
 > $W(a) = 0 \iff$ wielomian dzieli się przez $(x - a)$
 > Reszta z dzielenia $W(x)$ przez $(x - a)$ równa się $W(a)$
+
+> Uwaga: pierwiastków całkowitych szukaj wśród dzielników **wyrazu wolnego**, i to razem z liczbami ujemnymi. Przy dzieleniu pisemnym wpisz zera w miejsce brakujących potęg, np. $x^3 + 0x^2 - 4x + 1$.
 
 ### Przykład: szukanie pierwiastka
 Rozwiąż $x^3 - 2x^2 - 5x + 6 = 0$.
@@ -98,3 +147,46 @@ Oblicz resztę z dzielenia $W(x) = x^3 - 2x + 5$ przez $(x - 2)$.
 2. $W(2) = 8 - 4 + 5 = 9$.
 Odpowiedź: $9$
 Wynik: 9
+
+## Wielomiany z parametrem (rozszerzenie)
+Umiejętność: wielomian-parametr
+W zadaniach z parametrem warunek z treści zamieniamy na równanie z niewiadomą parametrem. Najczęściej pomaga jedno z trzech narzędzi.
+
+> Liczba $a$ jest pierwiastkiem wielomianu $W$, gdy $W(a) = 0$
+> Twierdzenie o reszcie: reszta z dzielenia $W(x)$ przez $(x - a)$ jest równa $W(a)$
+> Dwa wielomiany są równe, gdy mają równe współczynniki przy **każdej** potędze $x$
+
+> Uwaga: reszta z dzielenia przez $(x + 1)$ to $W(-1)$, a nie $W(1)$. Dwumian $x + 1$ zapisz jako $x - (-1)$, zanim podstawisz.
+
+> Metoda:
+> 1. Przetłumacz warunek z treści na $W(a) = 0$, $W(a) = r$ albo równość współczynników.
+> 2. Rozwiąż równanie (albo układ równań) z parametrem.
+> 3. Sprawdź wynik, podstawiając go do wielomianu.
+
+### Przykład: pierwiastek wielomianu
+Dla jakiego $m$ liczba $2$ jest pierwiastkiem wielomianu $W(x) = x^3 - mx^2 + 4x - 4$?
+1. $W(2) = 8 - 4m + 8 - 4 = 12 - 4m$.
+2. $12 - 4m = 0$, więc $m = 3$.
+Odpowiedź: $m = 3$
+
+### Przykład: dwie reszty
+Wielomian $W(x) = x^3 + ax + b$ przy dzieleniu przez $(x - 1)$ daje resztę $3$, a przy dzieleniu przez $(x + 1)$ resztę $5$. Wyznacz $a$ i $b$.
+1. $W(1) = 1 + a + b = 3$, więc $a + b = 2$.
+2. $W(-1) = -1 - a + b = 5$, więc $-a + b = 6$.
+3. Dodajemy równania: $2b = 8$, $b = 4$, a stąd $a = -2$.
+4. Sprawdzenie: $W(1) = 1 - 2 + 4 = 3$, $W(-1) = -1 + 2 + 4 = 5$.
+Odpowiedź: $a = -2$, $b = 4$
+
+### Przykład: równość wielomianów
+Wyznacz $p$ i $q$ tak, żeby $(x - 2)(x^2 + px + q) = x^3 - 5x^2 + 8x - 4$.
+1. Wymnażamy lewą stronę: $x^3 + (p - 2)x^2 + (q - 2p)x - 2q$.
+2. Porównujemy współczynniki: $p - 2 = -5$, więc $p = -3$; $-2q = -4$, więc $q = 2$.
+3. Sprawdzamy przy $x$: $q - 2p = 2 + 6 = 8$. Zgadza się.
+Odpowiedź: $p = -3$, $q = 2$
+
+### Sprawdź się: reszta z dzielenia
+Dla jakiego $a$ reszta z dzielenia wielomianu $W(x) = x^3 + ax^2 - 5$ przez $(x - 2)$ jest równa $7$?
+1. $W(2) = 8 + 4a - 5 = 3 + 4a$.
+2. $3 + 4a = 7$, więc $a = 1$.
+Odpowiedź: $a = 1$
+Wynik: 1

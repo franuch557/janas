@@ -3,6 +3,7 @@
 Na poziomie podstawowym: funkcje trygonometryczne w trójkącie prostokątnym, wartości dla kątów $30°, 45°, 60°$ i podstawowe tożsamości. Na rozszerzeniu: radiany, wzory redukcyjne i równania trygonometryczne.
 
 ## Funkcje w trójkącie prostokątnym
+Umiejętność: tryg-trojkat-prostokatny
 Dla kąta ostrego $\alpha$ w trójkącie prostokątnym:
 
 > $\sin\alpha = \dfrac{\text{przyprostokątna naprzeciw}}{\text{przeciwprostokątna}}$
@@ -37,6 +38,7 @@ Odpowiedź: $\frac{3}{5}$
 Wynik: 3/5
 
 ## Tożsamości trygonometryczne
+Umiejętność: tryg-tozsamosci
 
 > **jedynka trygonometryczna:** $\sin^2\alpha + \cos^2\alpha = 1$
 > $\text{tg}\,\alpha = \dfrac{\sin\alpha}{\cos\alpha}$
@@ -48,6 +50,8 @@ Dla kąta ostrego wszystkie funkcje są dodatnie. Dla kąta rozwartego ($90° < 
 > 1. Z jedynki trygonometrycznej $\sin^2\alpha + \cos^2\alpha = 1$ wyznacz brakującą funkcję.
 > 2. Dla kąta ostrego wybierz wartość dodatnią.
 > 3. Tangens: $\operatorname{tg}\alpha = \frac{\sin\alpha}{\cos\alpha}$.
+
+> Uwaga: $\sin^2\alpha$ oznacza $(\sin\alpha)^2$, a nie $\sin(\alpha^2)$. Licząc $\cos\alpha$ z jedynki trygonometrycznej, wybierz znak według ćwiartki: dla kąta ostrego obie funkcje są dodatnie.
 
 ### Przykład: z jedynki
 Kąt $\alpha$ jest ostry i $\sin\alpha = \frac{3}{5}$. Oblicz $\cos\alpha$ i $\text{tg}\,\alpha$.
@@ -71,6 +75,7 @@ Odpowiedź: $\frac{3}{4}$
 Wynik: 3/4
 
 ## Funkcje trygonometryczne dowolnego kąta (rozszerzenie)
+Umiejętność: tryg-dowolny-kat
 Kąt mierzymy także w **radianach**: $180° = \pi$, więc $90° = \frac{\pi}{2}$, $60° = \frac{\pi}{3}$.
 
 Na okręgu jednostkowym punkt dla kąta $\alpha$ ma współrzędne $(\cos\alpha, \sin\alpha)$. Znaki: w I ćwiartce wszystkie dodatnie, w II tylko sinus, w III tangens i cotangens, w IV tylko cosinus.
@@ -78,6 +83,8 @@ Na okręgu jednostkowym punkt dla kąta $\alpha$ ma współrzędne $(\cos\alpha,
 > $\sin(180° - \alpha) = \sin\alpha$, $\cos(180° - \alpha) = -\cos\alpha$
 > $\sin(-\alpha) = -\sin\alpha$, $\cos(-\alpha) = \cos\alpha$
 > Okres: $\sin$ i $\cos$ – $2\pi$, $\operatorname{tg}$ – $\pi$; zbiór wartości $\sin$ i $\cos$: $\langle -1, 1\rangle$
+
+> Uwaga: znak funkcji zależy od ćwiartki: w II ćwiartce dodatni jest tylko sinus, w III tylko tangens, w IV tylko cosinus. Sama wartość (bez znaku) zgadza się z wartością dla kąta ostrego.
 
 ### Przykład: wartość dla kąta rozwartego
 Oblicz $\sin 150°$ i $\cos 150°$.
@@ -100,7 +107,46 @@ Ile stopni ma kąt $\frac{\pi}{6}$? Podaj samą liczbę.
 Odpowiedź: $30°$
 Wynik: 30
 
+## Wzory na sumę kątów i kąt podwojony (rozszerzenie)
+Umiejętność: tryg-wzory-redukcyjne
+Te wzory pozwalają liczyć wartości dla kątów takich jak $75^\circ$ albo $15^\circ$ i upraszczać wyrażenia z $2\alpha$.
+
+> $\sin(\alpha \pm \beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta$
+> $\cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$
+> $\sin 2\alpha = 2\sin\alpha\cos\alpha$
+> $\cos 2\alpha = \cos^2\alpha - \sin^2\alpha = 1 - 2\sin^2\alpha = 2\cos^2\alpha - 1$
+> Wzory redukcyjne: $\sin(90^\circ - \alpha) = \cos\alpha$, $\sin(180^\circ - \alpha) = \sin\alpha$, $\cos(180^\circ - \alpha) = -\cos\alpha$
+
+> Uwaga: $\sin(\alpha + \beta) \neq \sin\alpha + \sin\beta$. Na przykład $\sin(30^\circ + 60^\circ) = 1$, a $\sin 30^\circ + \sin 60^\circ = \frac{1 + \sqrt3}{2}$. W cosinusie sumy znak w środku jest **przeciwny**.
+
+> Metoda:
+> 1. Rozbij kąt na sumę albo różnicę kątów znanych ($30^\circ$, $45^\circ$, $60^\circ$).
+> 2. Wstaw do wzoru i podstaw znane wartości.
+> 3. Przy $2\alpha$ najpierw wylicz brakującą funkcję z jedynki trygonometrycznej.
+
+### Przykład: sinus 75 stopni
+Oblicz $\sin 75^\circ$.
+1. $75^\circ = 45^\circ + 30^\circ$.
+2. $\sin 75^\circ = \sin 45^\circ \cos 30^\circ + \cos 45^\circ \sin 30^\circ = \frac{\sqrt2}{2} \cdot \frac{\sqrt3}{2} + \frac{\sqrt2}{2} \cdot \frac12$.
+3. $= \frac{\sqrt6 + \sqrt2}{4}$.
+Odpowiedź: $\frac{\sqrt{6} + \sqrt{2}}{4}$
+
+### Przykład: kąt podwojony
+Kąt $\alpha$ jest ostry i $\sin\alpha = \frac35$. Oblicz $\sin 2\alpha$ i $\cos 2\alpha$.
+1. $\cos\alpha = \sqrt{1 - \frac{9}{25}} = \frac45$ (kąt ostry, więc dodatni).
+2. $\sin 2\alpha = 2 \cdot \frac35 \cdot \frac45 = \frac{24}{25}$.
+3. $\cos 2\alpha = \frac{16}{25} - \frac{9}{25} = \frac{7}{25}$.
+Odpowiedź: $\sin 2\alpha = \frac{24}{25}$, $\cos 2\alpha = \frac{7}{25}$
+
+### Sprawdź się: cosinus kąta podwojonego
+Wiadomo, że $\cos\alpha = \frac13$. Oblicz $\cos 2\alpha$.
+1. $\cos 2\alpha = 2\cos^2\alpha - 1 = 2 \cdot \frac19 - 1$.
+2. $= \frac29 - \frac99 = -\frac79$.
+Odpowiedź: $-\frac{7}{9}$
+Wynik: -7/9
+
 ## Równania trygonometryczne (rozszerzenie)
+Umiejętność: tryg-rownania
 Miara łukowa: $180° = \pi$ rad, więc $30° = \frac{\pi}{6}$, $45° = \frac{\pi}{4}$, $60° = \frac{\pi}{3}$, $90° = \frac{\pi}{2}$.
 
 Funkcje są okresowe: $\sin$ i $\cos$ mają okres $2\pi$, $\text{tg}$ – okres $\pi$.

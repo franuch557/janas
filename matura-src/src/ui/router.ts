@@ -34,7 +34,7 @@ export type Route =
   | { name: 'tramwaj' }
   | { name: 'powtorki'; subject: SubjectId | null; topic: string | null }
   | { name: 'mapa-pamieci' }
-  | { name: 'teoria'; topic: string | null };
+  | { name: 'teoria'; topic: string | null; skill?: string };
 
 export const FOCUS_ROUTES = new Set(['zadanie', 'arkusz', 'diagnoza', 'wypracowanie', 'powitanie', 'piec-minut', 'cwiczenie', 'sprawdzian', 'dziesiec-minut', 'tramwaj', 'powtorki', 'ustny-egzamin', 'plan-wypracowania', 'wzory', 'ustny-angielski']);
 
@@ -67,7 +67,10 @@ export function parseHash(hash: string): Route {
   if (h === 'tramwaj') return { name: 'tramwaj' };
   if (h === 'mapa-pamieci') return { name: 'mapa-pamieci' };
   if (h === 'teoria') return { name: 'teoria', topic: null };
-  if (h.startsWith('teoria-')) return { name: 'teoria', topic: h.slice(7) };
+  if (h.startsWith('teoria-')) {
+    const [topic, skill] = h.slice(7).split('/');
+    return skill ? { name: 'teoria', topic, skill } : { name: 'teoria', topic };
+  }
   if (h === 'powtorki') return { name: 'powtorki', subject: null, topic: null };
   if (h.startsWith('powtorki-')) {
     const { subject, tail } = subjectPrefix(h.slice(9));
@@ -127,7 +130,7 @@ export function hrefOf(r: Route): string {
     case 'cwiczenie':
       return `#${r.goal ? 'poprawka' : 'cwiczenie'}-${r.subject}-${r.topic}`;
     case 'teoria':
-      return `#teoria${r.topic ? `-${r.topic}` : ''}`;
+      return `#teoria${r.topic ? `-${r.topic}${r.skill ? `/${r.skill}` : ''}` : ''}`;
     case 'powtorki':
       return `#powtorki${r.subject ? `-${r.subject}${r.topic ? `-${r.topic}` : ''}` : ''}`;
     default:

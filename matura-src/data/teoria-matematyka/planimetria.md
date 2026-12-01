@@ -3,6 +3,7 @@
 Geometria płaska: trójkąty, czworokąty, pola i kąty. Klucz do sukcesu to dobry rysunek i znajomość kilku wzorów.
 
 ## Kąty
+Umiejętność: katy-wielokaty
 - Suma kątów w trójkącie: $180°$, w czworokącie: $360°$, w $n$-kącie: $(n - 2) \cdot 180°$.
 - Kąty przyległe sumują się do $180°$, kąty wierzchołkowe są równe.
 - Przy dwóch prostych równoległych przeciętych trzecią: kąty odpowiadające i naprzemianległe są równe.
@@ -10,6 +11,8 @@ Geometria płaska: trójkąty, czworokąty, pola i kąty. Klucz do sukcesu to do
 > Suma kątów w trójkącie: $180^\circ$, w czworokącie: $360^\circ$
 > Kąty wierzchołkowe są równe, przyległe sumują się do $180^\circ$
 > Przy prostych równoległych kąty odpowiadające i naprzemianległe są równe
+
+> Uwaga: wzór $(n - 2) \cdot 180^\circ$ daje sumę **wszystkich** kątów wielokąta. Jeden kąt $n$-kąta foremnego to ta suma podzielona przez $n$, np. w sześciokącie foremnym $\frac{720^\circ}{6} = 120^\circ$.
 
 ### Przykład: trójkąt równoramienny
 W trójkącie równoramiennym kąt między ramionami ma $40°$. Oblicz kąty przy podstawie.
@@ -26,6 +29,7 @@ Odpowiedź: $65^\circ$
 Wynik: 65
 
 ## Twierdzenie Pitagorasa i trójkąty szczególne
+Umiejętność: trojkaty-pitagoras
 W trójkącie prostokątnym: $a^2 + b^2 = c^2$, gdzie $c$ to przeciwprostokątna.
 
 Trójkąty szczególne:
@@ -59,6 +63,7 @@ Odpowiedź: $15$
 Wynik: 15
 
 ## Pola figur
+Umiejętność: czworokaty-pola
 - trójkąt: $P = \frac12 a h$, albo $P = \frac12 ab\sin\gamma$ (dwa boki i kąt między nimi),
 - równoległobok: $P = a h$, romb: $P = \frac{e \cdot f}{2}$ (przekątne),
 - trapez: $P = \frac{(a + b) \cdot h}{2}$,
@@ -68,6 +73,8 @@ Wynik: 15
 > Trójkąt równoboczny: $P = \frac{a^2\sqrt3}{4}$
 > Równoległobok: $P = a h$, trapez: $P = \frac{(a+b)h}{2}$, romb: $P = \frac{d_1 d_2}{2}$
 > Koło: $P = \pi r^2$
+
+> Uwaga: we wzorze $P = \frac12 a h$ wysokość musi być opuszczona **na bok $a$**, a nie na inny bok. W rombie wzór $\frac{d_1 d_2}{2}$ używa przekątnych, nie boków.
 
 ### Przykład: trapez
 Trapez prostokątny ma podstawy $10$ i $4$, a dłuższe ramię $10$. Oblicz pole.
@@ -119,3 +126,74 @@ Bok kwadratu ma długość $5\sqrt{2}$. Oblicz długość przekątnej.
 2. $5 \cdot 2 = 10$.
 Odpowiedź: $10$
 Wynik: 10
+
+## Twierdzenie sinusów i cosinusów
+Umiejętność: sinusy-cosinusy
+**Twierdzenie sinusów:** $\dfrac{a}{\sin\alpha} = \dfrac{b}{\sin\beta} = \dfrac{c}{\sin\gamma} = 2R$, gdzie $R$ to promień okręgu opisanego.
+
+**Twierdzenie cosinusów:** $c^2 = a^2 + b^2 - 2ab\cos\gamma$ – uogólnienie twierdzenia Pitagorasa.
+
+Kiedy którego używać: znasz dwa boki i kąt między nimi → cosinusy; znasz bok i kąt naprzeciw → sinusy.
+
+> $\dfrac{a}{\sin\alpha} = \dfrac{b}{\sin\beta} = \dfrac{c}{\sin\gamma} = 2R$
+> $c^2 = a^2 + b^2 - 2ab\cos\gamma$
+
+> Uwaga: w twierdzeniu cosinusów kąt $\gamma$ leży **między** bokami $a$ i $b$, naprzeciw boku $c$. Gdy z twierdzenia sinusów wyjdzie $\sin\alpha = \frac12$, kąt może mieć $30^\circ$ albo $150^\circ$: sprawdź, który pasuje do trójkąta.
+
+### Przykład: twierdzenie cosinusów
+W trójkącie boki $a = 5$ i $b = 8$ tworzą kąt $60°$. Oblicz trzeci bok.
+1. $c^2 = 25 + 64 - 2 \cdot 5 \cdot 8 \cdot \cos 60°$.
+2. $c^2 = 89 - 80 \cdot \frac12 = 49$.
+3. $c = 7$.
+Odpowiedź: $7$
+
+### Przykład: promień okręgu opisanego
+W trójkącie bok $a = 6$ leży naprzeciw kąta $30°$. Oblicz promień okręgu opisanego.
+1. $\frac{a}{\sin\alpha} = 2R$: $\frac{6}{\frac12} = 2R$.
+2. $12 = 2R$.
+Odpowiedź: $R = 6$
+
+### Sprawdź się: twierdzenie cosinusów
+W trójkącie $a = 5$, $b = 8$, a kąt między nimi ma $60^\circ$. Oblicz $c$.
+1. $c^2 = 25 + 64 - 2 \cdot 5 \cdot 8 \cdot \frac12 = 89 - 40 = 49$.
+2. $c = 7$.
+Odpowiedź: $c = 7$
+Wynik: 7
+
+## Złożone obliczenia w figurach (rozszerzenie)
+Umiejętność: planimetria-obliczenia
+Trudniejsze zadania z planimetrii łączą kilka narzędzi naraz: twierdzenie Pitagorasa, podobieństwo, trygonometrię i wzory na pole. Często ta sama wielkość (np. pole) da się policzyć na dwa sposoby, a z porównania wychodzi szukana długość.
+
+> Wzór Herona: $P = \sqrt{p(p - a)(p - b)(p - c)}$, gdzie $p = \frac{a + b + c}{2}$
+> Promień okręgu wpisanego: $r = \dfrac{P}{p}$, opisanego: $R = \dfrac{abc}{4P}$
+> Wysokość z pola: $h_a = \dfrac{2P}{a}$
+
+> Uwaga: we wzorze Herona i we wzorze $r = \frac{P}{p}$ jest **połowa** obwodu $p$, a nie cały obwód. Z całym obwodem wynik wychodzi zły.
+
+> Metoda:
+> 1. Narysuj figurę i wpisz wszystkie dane.
+> 2. Szukaj trójkątów prostokątnych i podobnych, policz pole najprostszym sposobem.
+> 3. Porównaj dwa wzory na tę samą wielkość i wyznacz z nich szukaną.
+
+### Przykład: trójkąt o bokach 13, 14, 15
+Oblicz pole trójkąta o bokach $13$, $14$, $15$ oraz promienie okręgów wpisanego i opisanego.
+1. $p = \frac{13 + 14 + 15}{2} = 21$.
+2. $P = \sqrt{21 \cdot 8 \cdot 7 \cdot 6} = \sqrt{7056} = 84$.
+3. $r = \frac{84}{21} = 4$.
+4. $R = \frac{13 \cdot 14 \cdot 15}{4 \cdot 84} = \frac{2730}{336} = \frac{65}{8}$.
+Odpowiedź: $P = 84$, $r = 4$, $R = \frac{65}{8}$
+
+### Przykład: wysokość na przeciwprostokątną
+Przyprostokątne trójkąta prostokątnego mają $6$ i $8$. Oblicz wysokość opuszczoną na przeciwprostokątną.
+1. Przeciwprostokątna: $\sqrt{36 + 64} = 10$.
+2. Pole liczone z przyprostokątnych: $P = \frac12 \cdot 6 \cdot 8 = 24$.
+3. To samo pole z przeciwprostokątnej: $24 = \frac12 \cdot 10 \cdot h$, więc $h = 4{,}8$.
+Odpowiedź: $4{,}8$
+
+### Sprawdź się: promień okręgu wpisanego
+Trójkąt ma boki $5$, $5$, $6$. Oblicz promień okręgu wpisanego w ten trójkąt.
+1. $p = \frac{5 + 5 + 6}{2} = 8$.
+2. $P = \sqrt{8 \cdot 3 \cdot 3 \cdot 2} = \sqrt{144} = 12$.
+3. $r = \frac{12}{8} = 1{,}5$.
+Odpowiedź: $1{,}5$
+Wynik: 1,5|3/2|1.5

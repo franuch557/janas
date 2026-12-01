@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import katex from 'katex';
 import { MATH_TOPICS } from '../src/data/taxonomy';
+import { MATH_SKILLS, SKILL_BY_ID } from '../src/data/skills';
 import { parseTheory } from '../src/logic/theory';
 
 const dir = join(__dirname, '../data/teoria-matematyka');
@@ -21,6 +22,29 @@ describe('teoria z matematyki', () => {
           expect(ex.answer, `${t.id}: ${ex.title}`).not.toBe('');
         }
     }
+  });
+
+  it('każda umiejętność ma dokładnie jedną lekcję w swoim dziale', () => {
+    const found = new Map<string, string[]>();
+    for (const f of readdirSync(dir)) {
+      const topic = f.replace(/\.md$/, '');
+      for (const l of parseTheory(readFileSync(join(dir, f), 'utf8')).lessons)
+        for (const s of l.skills) {
+          expect(SKILL_BY_ID[s]?.topic, `${f}: ${l.title}: ${s}`).toBe(topic);
+          found.set(s, [...(found.get(s) ?? []), l.title]);
+        }
+    }
+    for (const s of MATH_SKILLS) expect(found.get(s.id), s.id).toHaveLength(1);
+  });
+
+  it('lekcja umiejętności ma przykład i zadanie „Sprawdź się”', () => {
+    for (const f of readdirSync(dir))
+      for (const l of parseTheory(readFileSync(join(dir, f), 'utf8')).lessons) {
+        if (!l.skills.length) continue;
+        expect(l.examples.some((e) => !e.self), `${f}: ${l.title}`).toBe(true);
+        expect(l.examples.some((e) => e.self), `${f}: ${l.title}`).toBe(true);
+        expect(l.parts.some((p) => p.kind === 'warn'), `${f}: ${l.title} (typowy błąd)`).toBe(true);
+      }
   });
 
   it('wzory dają się złożyć w KaTeX', () => {
@@ -43,6 +67,8 @@ describe('teoria z matematyki', () => {
     const th = parseTheory('# X\nWstęp\n## Lekcja\nTeoria:\n- punkt\n### Przykład: test\nOblicz $1+1$.\n1. Dodajemy.\n2. Wynik $2$.\nOdpowiedź: $2$\n');
     expect(th.intro).toBe('Wstęp');
     expect(th.lessons[0].theory).toBe('Teoria:\n\n- punkt');
+    expect(th.lessons[0].skills).toEqual([]);
+    expect(parseTheory('## L\nUmiejętność: a, b\nTekst.').lessons[0]).toMatchObject({ skills: ['a', 'b'], theory: 'Tekst.' });
     expect(th.lessons[0].examples[0]).toEqual({ title: 'test', task: 'Oblicz $1+1$.', steps: ['Dodajemy.', 'Wynik $2$.'], answer: '$2$' });
   });
 

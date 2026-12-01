@@ -3,6 +3,7 @@
 Kąty w okręgu, styczne, okręgi wpisane i opisane – zadania są krótkie, jeśli zna się kilka twierdzeń.
 
 ## Kąty w okręgu
+Umiejętność: katy-srodkowe-wpisane
 - **Kąt środkowy** ma wierzchołek w środku okręgu.
 - **Kąt wpisany** ma wierzchołek na okręgu.
 - Kąt wpisany jest **dwa razy mniejszy** niż kąt środkowy oparty na tym samym łuku.
@@ -12,6 +13,8 @@ Kąty w okręgu, styczne, okręgi wpisane i opisane – zadania są krótkie, je
 > Kąt środkowy jest **dwa razy większy** od kąta wpisanego opartego na tym samym łuku
 > Kąty wpisane oparte na tym samym łuku są równe
 > Kąt wpisany oparty na średnicy ma $90^\circ$
+
+> Uwaga: kąt wpisany jest równy **połowie** kąta środkowego opartego na tym samym łuku, a nie odwrotnie. Kąt wpisany oparty na półokręgu jest prosty.
 
 ### Przykład: kąt wpisany
 Kąt środkowy oparty na łuku $AB$ ma $110°$. Oblicz kąt wpisany oparty na tym samym łuku.
@@ -33,11 +36,14 @@ Odpowiedź: $55^\circ$
 Wynik: 55
 
 ## Styczna do okręgu
+Umiejętność: styczna-okrag
 - Styczna jest **prostopadła** do promienia poprowadzonego do punktu styczności.
 - Odcinki stycznych poprowadzonych z jednego punktu do okręgu są **równe**.
 
 > Styczna jest **prostopadła** do promienia w punkcie styczności
 > Odcinki stycznych poprowadzonych z jednego punktu są równe
+
+> Uwaga: styczna jest prostopadła do **promienia** poprowadzonego do punktu styczności, a nie do dowolnej cięciwy. Ten kąt prosty zwykle daje trójkąt prostokątny do twierdzenia Pitagorasa.
 
 ### Przykład: odległość od środka
 Z punktu $P$ odległego od środka okręgu o $13$ poprowadzono styczną. Promień ma $5$. Oblicz długość odcinka stycznej.
@@ -54,6 +60,7 @@ Odpowiedź: $12$
 Wynik: 12
 
 ## Okrąg wpisany i opisany
+Umiejętność: okrag-wpisany-opisany
 - **Okrąg opisany na trójkącie:** środek w punkcie przecięcia symetralnych boków. W trójkącie prostokątnym środek to środek przeciwprostokątnej, a $R = \frac{c}{2}$.
 - **Okrąg wpisany w trójkąt:** środek w punkcie przecięcia dwusiecznych kątów. Pole $P = r \cdot p$, gdzie $p$ to połowa obwodu. W trójkącie prostokątnym $r = \frac{a + b - c}{2}$.
 - W trójkącie równobocznym o boku $a$: $R = \frac{a\sqrt3}{3}$, $r = \frac{a\sqrt3}{6}$.
@@ -61,6 +68,8 @@ Wynik: 12
 
 > Trójkąt równoboczny o boku $a$: $r = \frac{a\sqrt3}{6}$, $R = \frac{a\sqrt3}{3}$
 > Trójkąt prostokątny: $R$ to połowa przeciwprostokątnej, $r = \frac{a + b - c}{2}$
+
+> Uwaga: w trójkącie prostokątnym środek okręgu opisanego leży w środku przeciwprostokątnej, więc $R = \frac{c}{2}$. Promień okręgu wpisanego to $r = \frac{a + b - c}{2}$, nie myl tych wzorów.
 
 ### Przykład: trójkąt prostokątny
 Trójkąt prostokątny ma przyprostokątne $6$ i $8$. Oblicz promienie okręgu wpisanego i opisanego.

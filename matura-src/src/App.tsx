@@ -379,7 +379,7 @@ export default function App() {
       view = <MemoryMapView />;
       break;
     case 'teoria':
-      view = <TheoryView key={route.topic ?? ''} topic={route.topic} />;
+      view = <TheoryView key={route.topic ?? ''} topic={route.topic} skill={route.skill} />;
       break;
     case 'lektury':
       view = <BooksView />;

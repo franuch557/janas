@@ -3,6 +3,7 @@
 Ciąg to lista liczb ułożonych w kolejności: $a_1, a_2, a_3, \dots$. Na maturze najczęściej trzeba wyznaczyć wyraz ogólny, różnicę lub iloraz i policzyć sumę.
 
 ## Ciąg i jego wyraz ogólny
+Umiejętność: ciag-wzor-ogolny
 Wyraz ogólny $a_n$ to wzór, z którego liczymy dowolny wyraz. Np. dla $a_n = 3n - 1$: $a_1 = 2$, $a_2 = 5$, $a_{10} = 29$.
 
 Ciąg jest **rosnący**, gdy $a_{n+1} - a_n > 0$ dla każdego $n$, a **malejący**, gdy $a_{n+1} - a_n < 0$.
@@ -28,6 +29,7 @@ Odpowiedź: $a_{16} = 41$
 Wynik: 16
 
 ## Ciąg arytmetyczny
+Umiejętność: ciag-arytmetyczny
 Każdy kolejny wyraz powstaje przez dodanie tej samej liczby $r$ (różnicy).
 - wyraz ogólny: $a_n = a_1 + (n - 1)r$,
 - suma $n$ wyrazów: $S_n = \dfrac{a_1 + a_n}{2} \cdot n$ albo $S_n = \dfrac{2a_1 + (n - 1)r}{2} \cdot n$,
@@ -62,6 +64,7 @@ Odpowiedź: $S_8 = 156$
 Wynik: 156
 
 ## Ciąg geometryczny
+Umiejętność: ciag-geometryczny
 Każdy kolejny wyraz powstaje przez pomnożenie przez tę samą liczbę $q$ (iloraz).
 - wyraz ogólny: $a_n = a_1 \cdot q^{n-1}$,
 - suma $n$ wyrazów: $S_n = a_1 \cdot \dfrac{1 - q^n}{1 - q}$ dla $q \neq 1$ (dla $q = 1$: $S_n = n \cdot a_1$),
@@ -94,6 +97,7 @@ Odpowiedź: $a_6 = 96$
 Wynik: 96
 
 ## Szereg geometryczny (rozszerzenie)
+Umiejętność: szereg-geometryczny
 Gdy $|q| < 1$, suma nieskończenie wielu wyrazów ciągu geometrycznego istnieje i wynosi:
 
 > $$S = \frac{a_1}{1 - q}$$

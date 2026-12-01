@@ -3,6 +3,7 @@
 Prawdopodobieństwo klasyczne to iloraz liczby zdarzeń sprzyjających przez liczbę wszystkich możliwych.
 
 ## Prawdopodobieństwo klasyczne
+Umiejętność: prob-klasyczne
 
 > $$P(A) = \frac{|A|}{|\Omega|}$$
 
@@ -64,12 +65,12 @@ W urnie są $4$ kule czerwone i $6$ niebieskich. Losujemy dwie bez zwracania. Ob
 Odpowiedź: $\frac{2}{15}$
 Wynik: 2/15
 
-## Prawdopodobieństwo warunkowe i schemat Bernoulliego (rozszerzenie)
+## Prawdopodobieństwo warunkowe i całkowite (rozszerzenie)
+Umiejętność: prob-warunkowe
 Prawdopodobieństwo warunkowe odpowiada na pytanie: jaka jest szansa zdarzenia $A$, jeśli **wiemy**, że zaszło $B$? Zbiór wszystkich możliwości zawęża się wtedy do $B$.
 
 > $P(A|B) = \dfrac{P(A \cap B)}{P(B)}$, a przy wynikach jednakowo prawdopodobnych $P(A|B) = \dfrac{|A \cap B|}{|B|}$
 > Prawdopodobieństwo całkowite: $P(A) = P(A|B_1)P(B_1) + P(A|B_2)P(B_2) + \dots$
-> Schemat Bernoulliego: $P(k \text{ sukcesów w } n \text{ próbach}) = \binom{n}{k} p^k (1-p)^{n-k}$
 
 > Metoda:
 > 1. Ustal, co jest warunkiem ($B$), a co pytaniem ($A$).
@@ -85,16 +86,51 @@ Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek jest równa
 3. $P(A|B) = \frac{2}{18} = \frac19$.
 Odpowiedź: $\frac{1}{9}$
 
-### Przykład: schemat Bernoulliego
+### Przykład: prawdopodobieństwo całkowite
+W pierwszej urnie są $2$ kule białe i $3$ czarne, w drugiej $4$ białe i $1$ czarna. Rzucamy monetą: orzeł oznacza losowanie z pierwszej urny, reszka z drugiej. Oblicz prawdopodobieństwo wylosowania kuli białej.
+1. Każdą urnę wybieramy z prawdopodobieństwem $\frac12$.
+2. $P(\text{biała}) = \frac12 \cdot \frac25 + \frac12 \cdot \frac45$.
+3. $P = \frac15 + \frac25 = \frac35$.
+Odpowiedź: $\frac{3}{5}$
+
+### Sprawdź się: warunek na kostce
+Rzucamy raz kostką. Wiadomo, że wypadła liczba parzysta. Oblicz prawdopodobieństwo, że wypadła liczba większa od $3$.
+1. $B = \{2, 4, 6\}$, $|B| = 3$.
+2. $A \cap B = \{4, 6\}$, $|A \cap B| = 2$.
+3. $P(A|B) = \frac23$.
+Odpowiedź: $\frac{2}{3}$
+Wynik: 2/3
+
+## Schemat Bernoulliego (rozszerzenie)
+Umiejętność: bernoulli
+Schemat Bernoulliego to $n$ jednakowych, niezależnych prób. Każda kończy się sukcesem (z prawdopodobieństwem $p$) albo porażką (z prawdopodobieństwem $1 - p$). Przykłady: kolejne rzuty monetą, seria rzutów do kosza.
+
+> $P(\text{dokładnie } k \text{ sukcesów w } n \text{ próbach}) = \dbinom{n}{k} p^k (1-p)^{n-k}$
+> $P(\text{co najmniej jeden sukces}) = 1 - (1-p)^n$
+
+> Uwaga: nie zapominaj o $\binom{n}{k}$. Liczy on, na ilu miejscach w serii mogą stać sukcesy. Bez niego dostajesz prawdopodobieństwo jednej konkretnej kolejności.
+
+> Metoda:
+> 1. Wypisz $n$, $k$, $p$ i $1 - p$.
+> 2. „Dokładnie $k$” licz ze wzoru, „co najmniej jeden” przez zdarzenie przeciwne.
+> 3. „Co najmniej $k$” to suma wyników dla $k, k+1, \dots, n$.
+
+### Przykład: dokładnie trzy trafienia
 Prawdopodobieństwo trafienia do kosza w jednym rzucie wynosi $\frac23$. Oblicz prawdopodobieństwo, że w $4$ rzutach zawodnik trafi dokładnie $3$ razy.
 1. $n = 4$, $k = 3$, $p = \frac23$, $1 - p = \frac13$.
 2. $P = \binom{4}{3} \cdot \left(\frac23\right)^3 \cdot \frac13 = 4 \cdot \frac{8}{27} \cdot \frac13$.
 3. $P = \frac{32}{81}$.
 Odpowiedź: $\frac{32}{81}$
 
+### Przykład: co najmniej jedno trafienie
+Strzelec trafia w cel z prawdopodobieństwem $0{,}4$. Oddaje $3$ strzały. Oblicz prawdopodobieństwo, że trafi co najmniej raz.
+1. Zdarzenie przeciwne: ani jednego trafienia, $P = 0{,}6^3 = 0{,}216$.
+2. $P = 1 - 0{,}216 = 0{,}784$.
+Odpowiedź: $0{,}784$
+
 ### Sprawdź się: rzuty monetą
 Rzucamy $6$ razy symetryczną monetą. Oblicz prawdopodobieństwo, że orzeł wypadnie dokładnie $2$ razy.
-1. $\binom{6}{2} = 15$, wszystkich ciągów wyników jest $2^6 = 64$.
+1. $\binom{6}{2} = 15$, a $p^k(1-p)^{n-k} = \left(\frac12\right)^6 = \frac{1}{64}$.
 2. $P = \frac{15}{64}$.
 Odpowiedź: $\frac{15}{64}$
 Wynik: 15/64

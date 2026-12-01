@@ -3,6 +3,7 @@
 Dowód to ciąg logicznych kroków, który pokazuje, że twierdzenie jest prawdziwe **zawsze**, a nie tylko dla przykładów. Przykład liczbowy nie jest dowodem.
 
 ## Dowody algebraiczne – przekształcenia równoważne
+Umiejętność: dowod-algebraiczny
 Typowe zadanie: „Wykaż, że dla każdej liczby rzeczywistej… zachodzi nierówność…”.
 
 Schemat:
@@ -35,6 +36,7 @@ Odpowiedź: $c = 4$, czyli $x^2 - 8x + 20 \ge 4$
 Wynik: 4
 
 ## Dowody z liczbami całkowitymi
+Umiejętność: dowod-podzielnosc
 Zapisuj liczby za pomocą zmiennej:
 - liczba parzysta: $2k$, nieparzysta: $2k + 1$ ($k$ – liczba całkowita),
 - kolejne liczby: $n$, $n + 1$, $n + 2$,
@@ -66,12 +68,15 @@ Odpowiedź: przez $3$
 Wynik: 3
 
 ## Dowody geometryczne
+Umiejętność: dowod-geometryczny
 Opieraj się na znanych twierdzeniach i zapisuj uzasadnienia: „bo kąty wpisane oparte na tym samym łuku są równe”, „z cechy kąt-kąt-kąt trójkąty są podobne”. Rysunek z oznaczeniami jest bardzo ważny.
 
 > Metoda:
 > 1. Narysuj rysunek i oznacz wszystko, co znasz.
 > 2. Do każdego kroku dopisz uzasadnienie (nazwę twierdzenia albo własności).
 > 3. Zakończ wnioskiem, który powtarza tezę.
+
+> Uwaga: nie zakładaj tego, co masz udowodnić, i nie odczytuj równości z rysunku. Każdą równość kątów albo odcinków uzasadnij twierdzeniem albo daną z treści, a na końcu napisz wprost, co zostało wykazane.
 
 ### Przykład: równoległobok
 Wykaż, że przekątne równoległoboku dzielą go na cztery trójkąty o równych polach.

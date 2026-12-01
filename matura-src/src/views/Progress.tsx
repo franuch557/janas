@@ -433,9 +433,14 @@ function SkillPanel({ subject, topic, ratings, today, onClose }: { subject: Subj
             <span className="tt-bar sk-bar">
               <i style={{ width: `${Math.round((v.value ?? 0) * 100)}%` }} />
             </span>
-            <span className="small muted">
-              {r ? `${zadan(r.attempts)}, ostatnio ${fmtDayMonth(r.last)}` : 'Planer wrzuci zadanie, żeby to sprawdzić.'}
-              {s.levels === 'R' ? ' · rozszerzenie' : ''}
+            <span className="sk-meta">
+              <span className="small muted">
+                {r ? `${zadan(r.attempts)}, ostatnio ${fmtDayMonth(r.last)}` : 'Planer wrzuci zadanie, żeby to sprawdzić.'}
+                {s.levels === 'R' ? ' · rozszerzenie' : ''}
+              </span>
+              <a className="sk-link small" href={`#teoria-${topic}/${s.id}`} aria-label={`Lekcja: ${s.name}`}>
+                Lekcja
+              </a>
             </span>
           </li>
         ))}

@@ -3,6 +3,7 @@
 Statystyka na maturze to średnia, mediana, dominanta, odchylenie standardowe i odczytywanie danych z tabeli albo diagramu. Zadania są krótkie, ale łatwo o błąd w liczeniu.
 
 ## Średnia, mediana i dominanta
+Umiejętność: statystyka-srednia-mediana
 - **średnia arytmetyczna:** suma wartości podzielona przez ich liczbę,
 - **mediana:** wartość środkowa po uporządkowaniu (przy parzystej liczbie danych – średnia dwóch środkowych),
 - **dominanta:** wartość występująca najczęściej.
@@ -36,6 +37,7 @@ Odpowiedź: $4$
 Wynik: 4
 
 ## Odchylenie standardowe i dane z tabeli
+Umiejętność: statystyka-dane
 **Odchylenie standardowe** mówi, jak bardzo dane są rozrzucone wokół średniej:
 
 > $$\sigma = \sqrt{\dfrac{(x_1 - \bar{x})^2 + \dots + (x_n - \bar{x})^2}{n}}$$

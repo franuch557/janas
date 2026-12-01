@@ -3,6 +3,7 @@
 Wartość bezwzględna to odległość liczby od zera na osi liczbowej. Dzięki tej interpretacji większość zadań rozwiązuje się szybko, bez rozpatrywania przypadków.
 
 ## Definicja i interpretacja
+Umiejętność: wartosc-definicja
 
 > $$|x| = \begin{cases} x, & \text{gdy } x \ge 0 \\ -x, & \text{gdy } x < 0 \end{cases}$$
 
@@ -29,6 +30,7 @@ Odpowiedź: $-1$
 Wynik: -1
 
 ## Równania z wartością bezwzględną
+Umiejętność: wartosc-rownania
 
 > $|x - a| = r$ (dla $r > 0$) ma dwa rozwiązania: $x = a - r$ lub $x = a + r$
 > $|x - a| = 0$ ma jedno rozwiązanie $x = a$
@@ -37,6 +39,8 @@ Wynik: -1
 > Metoda:
 > 1. $|x - a| = b$ dla $b > 0$ ma dwa rozwiązania: $x = a + b$ i $x = a - b$.
 > 2. Dla $b = 0$ jedno, dla $b < 0$ żadnego.
+
+> Uwaga: równanie $|x - a| = b$ ma rozwiązania tylko dla $b \ge 0$. Gdy po prawej stronie jest liczba ujemna, rozwiązań nie ma, bo wartość bezwzględna nie jest ujemna.
 
 ### Przykład: odległość na osi
 Rozwiąż $|x + 3| = 4$.

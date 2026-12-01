@@ -3,6 +3,7 @@
 Punkty, odcinki, proste i okręgi w układzie współrzędnych. Większość zadań to zastosowanie kilku wzorów.
 
 ## Odcinek: długość i środek
+Umiejętność: odcinek-srodek-dlugosc
 Dla punktów $A = (x_A, y_A)$ i $B = (x_B, y_B)$:
 - długość: $|AB| = \sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$,
 - środek: $S = \left(\dfrac{x_A + x_B}{2}, \dfrac{y_A + y_B}{2}\right)$.
@@ -28,58 +29,36 @@ Oblicz długość odcinka o końcach $A = (1, 2)$ i $B = (7, 10)$.
 Odpowiedź: $10$
 Wynik: 10
 
-## Funkcja liniowa
-Funkcja liniowa ma wzór $f(x) = ax + b$. Jej wykresem jest prosta.
-- $a$ – **współczynnik kierunkowy**: dla $a > 0$ funkcja rośnie, dla $a < 0$ maleje, dla $a = 0$ jest stała.
-- $b$ – punkt przecięcia z osią $Oy$: $(0, b)$.
-- Miejsce zerowe (dla $a \neq 0$): $x_0 = -\frac{b}{a}$.
+## Równanie prostej
+Umiejętność: prosta-rownanie
+Prostą zapisujemy na dwa sposoby:
+- **postać kierunkowa** $y = ax + b$: $a$ to współczynnik kierunkowy (o ile zmienia się $y$, gdy $x$ rośnie o $1$), $b$ to punkt przecięcia z osią $Oy$,
+- **postać ogólna** $Ax + By + C = 0$: obejmuje też proste pionowe $x = c$, które nie mają postaci kierunkowej.
 
-> Proste $y = a_1x + b_1$ i $y = a_2x + b_2$ są równoległe, gdy $a_1 = a_2$
-> Proste są prostopadłe, gdy $a_1 \cdot a_2 = -1$
-> Współczynnik kierunkowy prostej przez punkty $A$ i $B$: $a = \frac{y_B - y_A}{x_B - x_A}$
+> Współczynnik kierunkowy prostej przez punkty $A$ i $B$: $a = \dfrac{y_B - y_A}{x_B - x_A}$
+> $a = \operatorname{tg}\alpha$, gdzie $\alpha$ to kąt nachylenia prostej do osi $Ox$
+> Punkt leży na prostej, gdy jego współrzędne spełniają równanie prostej
 
-### Przykład: wzór prostej przez dwa punkty
-Wyznacz wzór funkcji liniowej, której wykres przechodzi przez $A = (1, 3)$ i $B = (3, 7)$.
-1. $a = \frac{7 - 3}{3 - 1} = \frac{4}{2} = 2$.
-2. Podstawiamy punkt $A$: $3 = 2 \cdot 1 + b$, więc $b = 1$.
-Odpowiedź: $f(x) = 2x + 1$
-
-### Przykład: prosta prostopadła
-Wyznacz prostą prostopadłą do $y = 2x - 5$ przechodzącą przez punkt $P = (4, 1)$.
-1. Prostopadła: $2 \cdot a = -1$, więc $a = -\frac{1}{2}$.
-2. $1 = -\frac{1}{2} \cdot 4 + b$, czyli $1 = -2 + b$, $b = 3$.
-Odpowiedź: $y = -\frac{1}{2}x + 3$
-
-### Sprawdź się: miejsce zerowe
-Podaj miejsce zerowe funkcji $f(x) = -3x + 12$.
-1. $-3x + 12 = 0$.
-2. $x = 4$.
-Odpowiedź: $4$
-Wynik: 4
-
-## Prosta
-Postać kierunkowa: $y = ax + b$, gdzie $a$ to **współczynnik kierunkowy**, $b$ – punkt przecięcia z osią $OY$.
-
-Współczynnik przez dwa punkty: $a = \dfrac{y_B - y_A}{x_B - x_A}$.
-- proste **równoległe**: $a_1 = a_2$,
-- proste **prostopadłe**: $a_1 \cdot a_2 = -1$.
+> Uwaga: w ilorazie $\frac{y_B - y_A}{x_B - x_A}$ odejmuj w tej samej kolejności na górze i na dole. Pomieszana kolejność zmienia znak $a$.
 
 > Metoda:
-> 1. Proste równoległe mają ten sam współczynnik $a$.
-> 2. Proste prostopadłe: $a_1 \cdot a_2 = -1$.
-> 3. Żeby znaleźć $b$, podstaw do $y = ax + b$ współrzędne punktu, przez który przechodzi prosta.
+> 1. Oblicz $a$ ze wzoru na współczynnik kierunkowy.
+> 2. Żeby znaleźć $b$, wstaw do $y = ax + b$ współrzędne dowolnego punktu prostej.
+> 3. Sprawdź drugim punktem, czy równanie się zgadza.
 
 ### Przykład: prosta przez dwa punkty
 Wyznacz równanie prostej przez $A = (1, 3)$ i $B = (3, 7)$.
 1. $a = \frac{7 - 3}{3 - 1} = 2$.
 2. Wstawiamy $A$: $3 = 2 \cdot 1 + b$, więc $b = 1$.
+3. Sprawdzenie punktem $B$: $2 \cdot 3 + 1 = 7$. Zgadza się.
 Odpowiedź: $y = 2x + 1$
 
-### Przykład: prosta prostopadła
-Wyznacz prostą prostopadłą do $y = 2x + 1$ przechodzącą przez $P = (4, 1)$.
-1. $2 \cdot a = -1$, więc $a = -\frac12$.
-2. $1 = -\frac12 \cdot 4 + b$, więc $b = 3$.
-Odpowiedź: $y = -\frac{1}{2}x + 3$
+### Przykład: z postaci ogólnej do kierunkowej
+Zapisz prostą $3x + 2y - 6 = 0$ w postaci kierunkowej i podaj punkt przecięcia z osią $Oy$.
+1. Zostawiamy $2y$ po lewej: $2y = -3x + 6$.
+2. Dzielimy przez $2$: $y = -\frac32 x + 3$.
+3. $b = 3$, więc prosta przecina oś $Oy$ w punkcie $(0, 3)$.
+Odpowiedź: $y = -\frac{3}{2}x + 3$, punkt $(0, 3)$
 
 ### Sprawdź się: prosta przez dwa punkty
 Wyznacz współczynnik kierunkowy prostej przechodzącej przez punkty $(1, 3)$ i $(4, 12)$.
@@ -88,7 +67,49 @@ Wyznacz współczynnik kierunkowy prostej przechodzącej przez punkty $(1, 3)$ i
 Odpowiedź: $a = 3$
 Wynik: 3
 
+## Proste równoległe i prostopadłe
+Umiejętność: proste-rownolegle-prostopadle
+Dwie proste w postaci kierunkowej $y = a_1x + b_1$ i $y = a_2x + b_2$:
+
+> **równoległe**, gdy $a_1 = a_2$
+> **prostopadłe**, gdy $a_1 \cdot a_2 = -1$, czyli $a_2 = -\dfrac{1}{a_1}$
+> w postaci ogólnej $A_1x + B_1y + C_1 = 0$ i $A_2x + B_2y + C_2 = 0$ są prostopadłe, gdy $A_1A_2 + B_1B_2 = 0$
+
+> Uwaga: współczynnik prostej prostopadłej to odwrotność **ze zmienionym znakiem**. Dla $a = \frac23$ prostopadła ma $a = -\frac32$, a nie $\frac32$ ani $-\frac23$.
+
+> Metoda:
+> 1. Odczytaj $a$ danej prostej (jeśli trzeba, przekształć ją do postaci $y = ax + b$).
+> 2. Równoległa ma to samo $a$, prostopadła ma $-\frac{1}{a}$.
+> 3. Wstaw punkt do $y = ax + b$ i oblicz $b$.
+
+### Przykład: prosta prostopadła
+Wyznacz prostą prostopadłą do $y = 2x + 1$ przechodzącą przez $P = (4, 1)$.
+1. $2 \cdot a = -1$, więc $a = -\frac12$.
+2. $1 = -\frac12 \cdot 4 + b$, czyli $1 = -2 + b$, więc $b = 3$.
+Odpowiedź: $y = -\frac{1}{2}x + 3$
+
+### Przykład: równoległa do prostej w postaci ogólnej
+Wyznacz prostą równoległą do $2x - 3y + 6 = 0$ przechodzącą przez $P = (3, 1)$.
+1. $3y = 2x + 6$, więc $y = \frac23 x + 2$ i $a = \frac23$.
+2. Równoległa ma $a = \frac23$: $1 = \frac23 \cdot 3 + b = 2 + b$, więc $b = -1$.
+Odpowiedź: $y = \frac{2}{3}x - 1$
+
+### Przykład: parametr
+Dla jakiego $m$ proste $y = (m - 1)x + 3$ i $y = 2x - 4$ są prostopadłe?
+1. Warunek prostopadłości: $(m - 1) \cdot 2 = -1$.
+2. $m - 1 = -\frac12$.
+3. $m = \frac12$.
+Odpowiedź: $m = \frac{1}{2}$
+
+### Sprawdź się: współczynnik prostopadłej
+Prosta $k$ ma równanie $y = -4x + 7$. Podaj współczynnik kierunkowy prostej prostopadłej do $k$.
+1. $-4 \cdot a = -1$.
+2. $a = \frac14$.
+Odpowiedź: $\frac{1}{4}$
+Wynik: 1/4|0,25|0.25
+
 ## Okrąg
+Umiejętność: okrag-rownanie
 Okrąg o środku $S = (a, b)$ i promieniu $r$:
 
 > $$(x - a)^2 + (y - b)^2 = r^2$$
@@ -116,7 +137,53 @@ Okrąg ma równanie $(x - 3)^2 + (y + 1)^2 = 49$. Podaj jego promień.
 Odpowiedź: $r = 7$, środek $(3, -1)$
 Wynik: 7
 
+## Wielokąty w układzie współrzędnych
+Umiejętność: geometria-analityczna-zlozone
+Zadania złożone łączą kilka wzorów: wierzchołki trójkąta albo równoległoboku, wysokość, pole, symetralna. Zawsze zaczynaj od rysunku w układzie, nawet odręcznego.
+
+> Narzędzia: środek odcinka, długość odcinka, współczynnik kierunkowy, warunek prostopadłości
+> Równoległobok $ABCD$: przekątne dzielą się na pół, więc $D = A + C - B$ (osobno dla $x$ i dla $y$)
+> Symetralna odcinka $AB$: prosta przez środek $AB$, prostopadła do $AB$
+> Pole trójkąta $ABC$: $P = \frac12 \left|(x_B - x_A)(y_C - y_A) - (y_B - y_A)(x_C - x_A)\right|$
+
+> Uwaga: w równoległoboku $ABCD$ wierzchołki idą po kolei, więc przeciwległe są $A$ i $C$ oraz $B$ i $D$. Pomylona kolejność daje inny czworokąt.
+
+> Metoda:
+> 1. Narysuj punkty i zaznacz, czego szukasz.
+> 2. Rozbij zadanie na małe kroki: środek, współczynnik, prosta, odległość.
+> 3. Na końcu sprawdź na rysunku, czy wynik leży mniej więcej tam, gdzie powinien.
+
+### Przykład: czwarty wierzchołek równoległoboku
+Dane są $A = (1, 1)$, $B = (5, 2)$, $C = (6, 6)$. Wyznacz wierzchołek $D$ równoległoboku $ABCD$.
+1. Środek przekątnej $AC$: $\left(\frac{1 + 6}{2}, \frac{1 + 6}{2}\right) = (3{,}5;\ 3{,}5)$.
+2. To także środek przekątnej $BD$: $\frac{5 + x_D}{2} = 3{,}5$, więc $x_D = 2$.
+3. $\frac{2 + y_D}{2} = 3{,}5$, więc $y_D = 5$.
+Odpowiedź: $D = (2, 5)$
+
+### Przykład: symetralna odcinka
+Wyznacz równanie symetralnej odcinka $AB$, gdzie $A = (-2, 1)$, $B = (4, 5)$.
+1. Środek: $S = \left(\frac{-2 + 4}{2}, \frac{1 + 5}{2}\right) = (1, 3)$.
+2. $a_{AB} = \frac{5 - 1}{4 - (-2)} = \frac23$, więc symetralna ma $a = -\frac32$.
+3. $3 = -\frac32 \cdot 1 + b$, więc $b = \frac92$.
+Odpowiedź: $y = -\frac{3}{2}x + \frac{9}{2}$
+
+### Przykład: pole trójkąta
+Oblicz pole trójkąta o wierzchołkach $A = (0, 0)$, $B = (6, 0)$, $C = (2, 5)$.
+1. Bok $AB$ leży na osi $Ox$, $|AB| = 6$.
+2. Wysokość z $C$ to odległość $C$ od osi $Ox$, czyli $5$.
+3. $P = \frac12 \cdot 6 \cdot 5 = 15$.
+Odpowiedź: $15$
+
+### Sprawdź się: pole trójkąta
+Oblicz pole trójkąta o wierzchołkach $A = (1, 1)$, $B = (7, 1)$, $C = (3, 9)$.
+1. Bok $AB$ jest poziomy, $|AB| = 7 - 1 = 6$.
+2. Wysokość z $C$: $9 - 1 = 8$.
+3. $P = \frac12 \cdot 6 \cdot 8 = 24$.
+Odpowiedź: $24$
+Wynik: 24
+
 ## Odległość punktu od prostej (rozszerzenie)
+Umiejętność: odleglosc-punktu-od-prostej
 Odległość punktu od prostej to długość odcinka prostopadłego poprowadzonego z punktu do prostej. Nie trzeba go wyznaczać – jest gotowy wzór.
 
 > $d = \dfrac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}$ – odległość punktu $(x_0, y_0)$ od prostej $Ax + By + C = 0$

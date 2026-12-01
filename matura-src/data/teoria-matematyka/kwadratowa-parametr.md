@@ -38,6 +38,7 @@ Odpowiedź: $3$
 Wynik: 3
 
 ## Trzy postacie funkcji kwadratowej
+Umiejętność: kwadratowa-postacie
 
 > **ogólna:** $f(x) = ax^2 + bx + c$
 > **kanoniczna:** $f(x) = a(x - p)^2 + q$, gdzie $W = (p, q)$ to wierzchołek
@@ -71,6 +72,7 @@ Odpowiedź: $W = (3, -4)$, więc $p = 3$
 Wynik: 3
 
 ## Monotoniczność i wartość największa / najmniejsza
+Umiejętność: kwadratowa-optymalizacja
 Dla $a > 0$ funkcja maleje na $(-\infty, p]$ i rośnie na $[p, +\infty)$, a najmniejsza wartość to $q$. Dla $a < 0$ odwrotnie, a $q$ jest wartością największą.
 
 **W przedziale domkniętym** $[m, n]$ wartości największej i najmniejszej szukamy wśród: $f(m)$, $f(n)$ i $f(p)$ – ale $f(p)$ tylko wtedy, gdy $p \in [m, n]$.
@@ -79,6 +81,8 @@ Dla $a > 0$ funkcja maleje na $(-\infty, p]$ i rośnie na $[p, +\infty)$, a najm
 > 1. Oblicz $p$ – pierwszą współrzędną wierzchołka.
 > 2. Sprawdź, czy $p$ należy do przedziału z zadania.
 > 3. Porównaj wartości w $p$ (jeśli należy) i na końcach przedziału.
+
+> Uwaga: gdy szukasz wartości największej lub najmniejszej w przedziale, sprawdź, czy $p$ (pierwsza współrzędna wierzchołka) leży w tym przedziale. Jeśli nie, wartości skrajne są na końcach przedziału.
 
 ### Przykład: przedział domknięty
 Wyznacz najmniejszą i największą wartość $f(x) = x^2 - 4x + 1$ w przedziale $[0, 5]$.
@@ -102,7 +106,42 @@ Wyznacz najmniejszą wartość funkcji $f(x) = x^2 - 4x + 1$ w przedziale $[0, 5
 Odpowiedź: $-3$
 Wynik: -3
 
+## Równanie kwadratowe z parametrem (rozszerzenie)
+Umiejętność: kwadratowa-parametr
+Liczba rozwiązań równania $ax^2 + bx + c = 0$ zależy od wyróżnika $\Delta = b^2 - 4ac$. Gdy w równaniu jest parametr $m$, liczymy $\Delta$ z $m$ i rozwiązujemy nierówność albo równanie z niewiadomą $m$.
+
+> $\Delta > 0$ – dwa rozwiązania, $\Delta = 0$ – jedno, $\Delta < 0$ – brak rozwiązań
+> Gdy parametr stoi przy $x^2$, sprawdź osobno przypadek $a = 0$: wtedy równanie jest liniowe
+
+> Uwaga: najczęstszy błąd to pominięcie przypadku $a = 0$. Równanie $mx^2 + 4x + 2 = 0$ dla $m = 0$ ma jedno rozwiązanie, choć $\Delta$ nic o tym nie mówi.
+
+> Metoda:
+> 1. Jeśli współczynnik przy $x^2$ zależy od $m$, rozpatrz najpierw $a = 0$.
+> 2. Dla $a \neq 0$ policz $\Delta$ w zależności od $m$ i zapisz warunek z treści.
+> 3. Rozwiąż warunek i połącz wyniki obu przypadków.
+
+### Przykład: dokładnie jedno rozwiązanie
+Dla jakich $m$ równanie $mx^2 + 4x + 2 = 0$ ma dokładnie jedno rozwiązanie?
+1. $m = 0$: równanie $4x + 2 = 0$ ma jedno rozwiązanie $x = -\frac12$, więc $m = 0$ pasuje.
+2. $m \neq 0$: $\Delta = 16 - 8m = 0$, więc $m = 2$.
+3. Łączymy oba przypadki.
+Odpowiedź: $m \in \{0, 2\}$
+
+### Przykład: brak rozwiązań
+Dla jakich $m$ równanie $x^2 + mx + 4 = 0$ nie ma rozwiązań?
+1. $\Delta = m^2 - 16 < 0$.
+2. $(m - 4)(m + 4) < 0$, parabola ramionami do góry, więc wartości ujemne między pierwiastkami.
+Odpowiedź: $m \in (-4, 4)$
+
+### Sprawdź się: jedno rozwiązanie
+Dla jakiego $m$ równanie $x^2 - 6x + m = 0$ ma dokładnie jedno rozwiązanie?
+1. $\Delta = 36 - 4m = 0$.
+2. $m = 9$.
+Odpowiedź: $m = 9$
+Wynik: 9
+
 ## Wzory Viète'a i parametr
+Umiejętność: viete
 Gdy $\Delta \ge 0$:
 
 > $$x_1 + x_2 = \frac{-b}{a}, \qquad x_1 \cdot x_2 = \frac{c}{a}$$

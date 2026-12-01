@@ -3,6 +3,7 @@
 Ten dział to podstawa całej matury. Musisz sprawnie liczyć potęgi o wykładnikach całkowitych i wymiernych, zamieniać pierwiastki na potęgi i znać wykres funkcji wykładniczej.
 
 ## Działania na potęgach
+Umiejętność: potegi-dzialania
 Potęga $a^n$ to iloczyn $n$ czynników równych $a$, np. $2^3 = 2 \cdot 2 \cdot 2 = 8$.
 
 > $a^m \cdot a^n = a^{m+n}$ – mnożenie: wykładniki **dodajemy**
@@ -39,6 +40,7 @@ Odpowiedź: $9$
 Wynik: 9
 
 ## Pierwiastki i usuwanie niewymierności
+Umiejętność: pierwiastki
 Pierwiastek kwadratowy z liczby $a \geq 0$ to taka liczba $b \geq 0$, że $b^2 = a$. Pierwiastek trzeciego stopnia istnieje także z liczb ujemnych: $\sqrt[3]{-8} = -2$.
 
 > $\sqrt{a \cdot b} = \sqrt{a} \cdot \sqrt{b}$, $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$ (dla $a, b \geq 0$, $b \neq 0$)
@@ -98,9 +100,16 @@ Oblicz $27^{\frac{2}{3}} \cdot 9^{-1}$.
 Odpowiedź: $1$
 Wynik: 1
 
-## Notacja wykładnicza
+## Przybliżenia, błąd i notacja wykładnicza
+Umiejętność: przyblizenia
+**Zaokrąglanie:** patrzymy na pierwszą odrzucaną cyfrę. Gdy jest to $5$ lub więcej, ostatnią zostawioną cyfrę zwiększamy o $1$, w przeciwnym razie zostawiamy ją bez zmian. Np. $3{,}14159 \approx 3{,}14$, a $2{,}675 \approx 2{,}68$ (do części setnych).
+
+> Błąd bezwzględny: $|x - a|$, gdzie $x$ to wartość dokładna, $a$ to przybliżenie
+> Błąd względny: $\dfrac{|x - a|}{|x|} \cdot 100\%$
 > $a \cdot 10^k$, gdzie $1 \le a < 10$, a $k$ jest liczbą całkowitą
 > $45\,000 = 4{,}5 \cdot 10^4$, $0{,}0032 = 3{,}2 \cdot 10^{-3}$
+
+> Uwaga: w błędzie względnym dzielimy przez wartość **dokładną** $x$, a nie przez przybliżenie. W notacji wykładniczej liczba przed potęgą musi spełniać $1 \le a < 10$, więc $12 \cdot 10^3$ to jeszcze nie jest wynik końcowy.
 
 > Metoda:
 > 1. Mnożąc albo dzieląc, licz osobno liczby i osobno potęgi dziesiątki.
@@ -113,6 +122,12 @@ Oblicz $(3 \cdot 10^5) \cdot (4 \cdot 10^{-2})$ i zapisz wynik w notacji wykład
 3. Wynik: $1{,}2 \cdot 10^1 \cdot 10^3 = 1{,}2 \cdot 10^4$.
 Odpowiedź: $1{,}2 \cdot 10^4$
 
+### Przykład: błąd bezwzględny i względny
+Liczbę $40$ przybliżono liczbą $42$. Oblicz błąd bezwzględny i względny tego przybliżenia.
+1. Błąd bezwzględny: $|40 - 42| = 2$.
+2. Błąd względny: $\frac{2}{40} \cdot 100\% = 5\%$.
+Odpowiedź: $2$ oraz $5\%$
+
 ### Sprawdź się: iloraz
 Oblicz $\dfrac{8 \cdot 10^{6}}{2 \cdot 10^{2}}$. Podaj wynik jako liczbę.
 1. $8 : 2 = 4$, $10^6 : 10^2 = 10^4$.
@@ -121,6 +136,7 @@ Odpowiedź: $40\,000 = 4 \cdot 10^4$
 Wynik: 40000
 
 ## Funkcja wykładnicza
+Umiejętność: funkcja-wykladnicza
 > $f(x) = a^x$, gdzie $a > 0$, $a \neq 1$
 > Dziedzina: $\mathbb{R}$, zbiór wartości: $(0, +\infty)$, wykres przechodzi przez $(0, 1)$
 > $a > 1$ – funkcja **rosnąca**, $0 < a < 1$ – **malejąca**

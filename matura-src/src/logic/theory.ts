@@ -2,6 +2,7 @@
 //   # Dział            – pomijany (nazwa jest w taksonomii)
 //   tekst              – wstęp działu
 //   ## Lekcja          – teoria lekcji (akapity, listy, wzory $…$)
+//   Umiejętność: id    – (zaraz pod tytułem) umiejętności z src/data/skills.ts, których dotyczy lekcja
 //   ### Przykład: tytuł – treść, potem kroki „1. …”, na końcu „Odpowiedź: …”
 //   ### Sprawdź się: tytuł – zadanie do samodzielnego rozwiązania; „Wynik: …” = wartość do sprawdzenia
 //   > …                – ramka w teorii lekcji: „> Uwaga: …” ostrzeżenie, „> Metoda:” + „> 1. …” sposób
@@ -19,6 +20,8 @@ export interface TheoryExample {
 export type TheoryPart = { kind: 'text' | 'key' | 'warn' | 'method'; text: string };
 export interface TheoryLesson {
   title: string;
+  /** umiejętności z matematyki (src/data/skills.ts), których dotyczy lekcja */
+  skills: string[];
   theory: string;
   parts: TheoryPart[];
   examples: TheoryExample[];
@@ -95,7 +98,12 @@ export function parseTheory(md: string): TopicTheory {
     const h2 = line.match(/^## (.+)$/);
     if (h2) {
       closeEx();
-      lessons.push({ title: h2[1].trim(), theory: '', parts: [], examples: [], lines: [] });
+      lessons.push({ title: h2[1].trim(), skills: [], theory: '', parts: [], examples: [], lines: [] });
+      continue;
+    }
+    const sk = line.match(/^Umiejętno(?:ść|ści):\s*(.+)$/);
+    if (sk && lessons.length && !ex) {
+      lessons[lessons.length - 1].skills.push(...sk[1].split(/[,\s]+/).filter(Boolean));
       continue;
     }
     const h3 = line.match(/^### (.+)$/);
@@ -124,8 +132,9 @@ export function parseTheory(md: string): TopicTheory {
   closeEx();
   return {
     intro: blocks(intro),
-    lessons: lessons.map(({ lines, examples, title }) => ({
+    lessons: lessons.map(({ lines, examples, title, skills }) => ({
       title,
+      skills,
       theory: blocks(lines.map((l) => l.replace(/^>\s?/, ''))),
       parts: theoryParts(lines),
       examples: examples.map(({ title: t, task, steps, answer, self, check }) => ({ title: t, task, steps, answer, ...(self ? { self } : {}), ...(check ? { check } : {}) })),

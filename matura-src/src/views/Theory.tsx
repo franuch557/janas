@@ -147,7 +147,7 @@ function Part({ p }: { p: TheoryPart }) {
   );
 }
 
-function TopicPage({ topic }: { topic: string }) {
+function TopicPage({ topic, skill }: { topic: string; skill?: string }) {
   const human = HUMAN_TOPICS.find((x) => x.id === topic);
   const t = MATH_TOPICS.find((x) => x.id === topic) ?? (human ? { id: human.id, name: human.name, levels: ['podstawowy', 'rozszerzony'] as string[] } : undefined);
   const sources = human ? human.sources : MATH_SOURCES[topic] ?? [];
@@ -160,6 +160,11 @@ function TopicPage({ topic }: { topic: string }) {
     if (planItem && !planDone && data) store.tick(planItem.ref);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planItem?.ref, planDone, !!data]);
+  // wejście z panelu umiejętności w Postępie: przewijam do lekcji tej umiejętności
+  const skillLesson = skill && data ? data.lessons.findIndex((l) => l.skills.includes(skill)) : -1;
+  useEffect(() => {
+    if (skillLesson >= 0) document.getElementById(`lekcja-${skillLesson}`)?.scrollIntoView({ block: 'start' });
+  }, [skillLesson]);
   const tips = TIPS[topic];
   if (!t || !loaderFor(topic)) return <Empty text="Nie ma jeszcze teorii do tego działu." action={{ label: 'Wszystkie działy', run: () => go({ name: 'teoria', topic: null }) }} />;
   const rozsz = !t.levels.includes('podstawowy');
@@ -200,7 +205,7 @@ function TopicPage({ topic }: { topic: string }) {
             </nav>
           ) : null}
           {data.lessons.map((l, i) => (
-            <section key={i} id={`lekcja-${i}`} className="th-lesson">
+            <section key={i} id={`lekcja-${i}`} className={`th-lesson${i === skillLesson ? ' th-lesson-target' : ''}`}>
               <div className="th-lesson-head">
                 <span className="th-lesson-no">Lekcja {i + 1}</span>
                 <h2>{l.title}</h2>
@@ -259,8 +264,8 @@ function TopicPage({ topic }: { topic: string }) {
   );
 }
 
-export function TheoryView({ topic }: { topic: string | null }) {
-  if (topic) return <TopicPage topic={topic} />;
+export function TheoryView({ topic, skill }: { topic: string | null; skill?: string }) {
+  if (topic) return <TopicPage topic={topic} skill={skill} />;
   const groups = [
     { name: 'Matematyka: poziom podstawowy i rozszerzony', list: MATH_TOPICS.filter((t) => t.levels.includes('podstawowy')) },
     { name: 'Matematyka: tylko poziom rozszerzony', list: MATH_TOPICS.filter((t) => !t.levels.includes('podstawowy')) },

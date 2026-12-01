@@ -40,6 +40,7 @@ Odpowiedź: $3$
 Wynik: 3
 
 ## Wzory na działania
+Umiejętność: logarytm-obliczanie
 Dla $a > 0$, $a \neq 1$, $x, y > 0$:
 
 > $\log_a x + \log_a y = \log_a (x \cdot y)$ – suma logarytmów to logarytm **iloczynu**
@@ -98,6 +99,7 @@ Odpowiedź: $2$
 Wynik: 2
 
 ## Równania i nierówności logarytmiczne (rozszerzenie)
+Umiejętność: rownania-logarytmiczne
 Równania z logarytmami rozwiązujemy w trzech krokach: dziedzina, sprowadzenie do jednego logarytmu, opuszczenie logarytmu.
 
 > $\log_a f(x) = \log_a g(x) \iff f(x) = g(x)$ (przy $f(x), g(x) > 0$)
