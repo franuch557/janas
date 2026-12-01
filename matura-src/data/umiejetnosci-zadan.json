@@ -1,0 +1,4745 @@
+{
+ "_opis": "Umiejętności zadań CKE z matematyki (scripts/umiejetnosci.mjs). Lista: src/data/skills.ts. Poprawki ręczne: data/umiejetnosci-recznie.json.",
+ "MMAP-P0-100-2305": {
+  "1": [
+   "przedzialy-zbiory",
+   "wartosc-definicja"
+  ],
+  "2": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "3": [
+   "dowod-podzielnosc"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "6": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "7": [
+   "rownanie-iloczynowe"
+  ],
+  "8": [
+   "rownania-wymierne"
+  ],
+  "9": [
+   "wielomian-rownania"
+  ],
+  "10": [
+   "uklad-rownan",
+   "prosta-rownanie"
+  ],
+  "11": [
+   "zadanie-z-trescia",
+   "czworokaty-pola"
+  ],
+  "13": [
+   "funkcja-liniowa"
+  ],
+  "14": [
+   "kwadratowa-postacie"
+  ],
+  "15": [
+   "ciag-wzor-ogolny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "ciag-arytmetyczny"
+  ],
+  "18": [
+   "tryg-dowolny-kat"
+  ],
+  "19": [
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "czworokaty-pola",
+   "sinusy-cosinusy"
+  ],
+  "21": [
+   "katy-srodkowe-wpisane"
+  ],
+  "22": [
+   "podobienstwo-trojkatow",
+   "trojkaty-pitagoras"
+  ],
+  "23": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "24": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "25": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ],
+  "26": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "27": [
+   "ostroslupy"
+  ],
+  "28": [
+   "regula-mnozenia"
+  ],
+  "29": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "30": [
+   "prob-klasyczne"
+  ],
+  "12.1": [
+   "funkcja-wlasnosci"
+  ],
+  "12.2": [
+   "funkcja-wlasnosci"
+  ],
+  "12.3": [
+   "funkcja-wlasnosci"
+  ],
+  "31.1": [
+   "kwadratowa-postacie"
+  ],
+  "31.2": [
+   "kwadratowa-optymalizacja"
+  ]
+ },
+ "MMAP-P0-100-2405": {
+  "1": [
+   "wartosc-rownania",
+   "przedzialy-zbiory"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "dowod-podzielnosc"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "6": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "7": [
+   "rownania-wymierne"
+  ],
+  "8": [
+   "wielomian-rownania"
+  ],
+  "9": [
+   "wielomian-rownania"
+  ],
+  "10": [
+   "procenty-obliczenia",
+   "zadanie-z-trescia"
+  ],
+  "11": [
+   "uklad-rownan",
+   "proste-rownolegle-prostopadle"
+  ],
+  "12": [
+   "funkcja-liniowa"
+  ],
+  "13": [
+   "funkcja-liniowa"
+  ],
+  "15": [
+   "ciag-wzor-ogolny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "ciag-arytmetyczny"
+  ],
+  "18": [
+   "tryg-dowolny-kat"
+  ],
+  "19": [
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "tales"
+  ],
+  "21": [
+   "czworokaty-pola",
+   "sinusy-cosinusy"
+  ],
+  "22": [
+   "katy-srodkowe-wpisane"
+  ],
+  "23": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "24": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "26": [
+   "podobienstwo-trojkatow",
+   "ostroslupy"
+  ],
+  "27": [
+   "permutacje-kombinacje",
+   "regula-mnozenia"
+  ],
+  "28": [
+   "statystyka-srednia-mediana"
+  ],
+  "29": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "30": [
+   "prob-klasyczne"
+  ],
+  "31": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "14.1": [
+   "nierownosc-kwadratowa",
+   "kwadratowa-postacie"
+  ],
+  "14.2": [
+   "kwadratowa-postacie"
+  ],
+  "14.3": [
+   "kwadratowa-postacie"
+  ],
+  "14.4": [
+   "przeksztalcenia-wykresow",
+   "kwadratowa-postacie"
+  ],
+  "25.1": [
+   "graniastoslupy",
+   "trojkaty-pitagoras"
+  ],
+  "25.2": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ]
+ },
+ "MMAP-P0-100-2505": {
+  "1": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "7": [
+   "rownanie-iloczynowe"
+  ],
+  "8": [
+   "wyrazenia-wymierne"
+  ],
+  "9": [
+   "procenty-obliczenia",
+   "zadanie-z-trescia"
+  ],
+  "10": [
+   "nierownosc-kwadratowa"
+  ],
+  "11": [
+   "funkcja-wlasnosci"
+  ],
+  "13": [
+   "funkcja-liniowa"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "tryg-tozsamosci"
+  ],
+  "19": [
+   "katy-srodkowe-wpisane"
+  ],
+  "20": [
+   "trojkaty-pitagoras"
+  ],
+  "21": [
+   "sinusy-cosinusy"
+  ],
+  "22": [
+   "odcinek-srodek-dlugosc",
+   "katy-wielokaty",
+   "tryg-dowolny-kat"
+  ],
+  "23": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "24": [
+   "okrag-rownanie"
+  ],
+  "25": [
+   "bryly-obrotowe",
+   "tryg-trojkat-prostokatny"
+  ],
+  "26": [
+   "graniastoslupy",
+   "katy-wielokaty"
+  ],
+  "27": [
+   "regula-mnozenia"
+  ],
+  "28": [
+   "prob-klasyczne"
+  ],
+  "29": [
+   "statystyka-srednia-mediana"
+  ],
+  "30": [
+   "statystyka-srednia-mediana"
+  ],
+  "31": [
+   "kwadratowa-optymalizacja",
+   "graniastoslupy"
+  ],
+  "12.1": [
+   "kwadratowa-postacie"
+  ],
+  "12.2": [
+   "kwadratowa-postacie"
+  ],
+  "12.3": [
+   "przeksztalcenia-wykresow",
+   "viete"
+  ],
+  "14.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "14.2": [
+   "ciag-arytmetyczny",
+   "ciag-geometryczny"
+  ],
+  "18.1": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "18.2": [
+   "sinusy-cosinusy"
+  ]
+ },
+ "MMAP-P0-100-2605": {
+  "1": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "2": [
+   "procent-skladany"
+  ],
+  "3": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "potegi-dzialania"
+  ],
+  "6": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "7": [
+   "dowod-podzielnosc"
+  ],
+  "8": [
+   "rownanie-iloczynowe"
+  ],
+  "9": [
+   "rownania-liniowe"
+  ],
+  "10": [
+   "nierownosc-kwadratowa",
+   "przedzialy-zbiory"
+  ],
+  "11": [
+   "zadanie-z-trescia",
+   "uklad-rownan"
+  ],
+  "14": [
+   "kwadratowa-postacie"
+  ],
+  "15": [
+   "ciag-wzor-ogolny",
+   "ciag-geometryczny"
+  ],
+  "16": [
+   "ciag-wzor-ogolny",
+   "ciag-arytmetyczny"
+  ],
+  "17": [
+   "ciag-wzor-ogolny",
+   "ciag-geometryczny"
+  ],
+  "18": [
+   "tryg-trojkat-prostokatny",
+   "trojkaty-pitagoras"
+  ],
+  "19": [
+   "katy-srodkowe-wpisane"
+  ],
+  "20": [
+   "tales"
+  ],
+  "21": [
+   "tales"
+  ],
+  "22": [
+   "okrag-wpisany-opisany"
+  ],
+  "23": [
+   "tryg-tozsamosci"
+  ],
+  "25": [
+   "okrag-rownanie",
+   "okrag-wpisany-opisany"
+  ],
+  "26": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "27": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "28": [
+   "bryly-obrotowe"
+  ],
+  "29": [
+   "regula-mnozenia"
+  ],
+  "30": [
+   "prob-klasyczne"
+  ],
+  "31": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "32": [
+   "statystyka-srednia-mediana"
+  ],
+  "12.1": [
+   "funkcja-wlasnosci"
+  ],
+  "12.2": [
+   "funkcja-wlasnosci"
+  ],
+  "13.1": [
+   "funkcja-liniowa"
+  ],
+  "13.2": [
+   "funkcja-liniowa"
+  ],
+  "24.1": [
+   "geometria-analityczna-zlozone"
+  ],
+  "24.2": [
+   "okrag-wpisany-opisany",
+   "odcinek-srodek-dlugosc"
+  ],
+  "33.1": [
+   "kwadratowa-postacie"
+  ],
+  "33.2": [
+   "kwadratowa-postacie",
+   "kwadratowa-optymalizacja"
+  ]
+ },
+ "MMAP-R0-100-2305": {
+  "1": [
+   "funkcja-wykladnicza"
+  ],
+  "2": [
+   "bernoulli"
+  ],
+  "3": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia",
+   "nierownosc-kwadratowa"
+  ],
+  "5": [
+   "sinusy-cosinusy",
+   "tryg-trojkat-prostokatny"
+  ],
+  "6": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "7": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ],
+  "8": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "9": [
+   "wartosc-rownania"
+  ],
+  "10": [
+   "szereg-geometryczny"
+  ],
+  "11": [
+   "kwadratowa-parametr",
+   "viete"
+  ],
+  "13": [
+   "geometria-analityczna-zlozone"
+  ],
+  "12.1": [
+   "logarytm-obliczanie",
+   "dowod-algebraiczny"
+  ],
+  "12.2": [
+   "monotonicznosc-ekstrema",
+   "pochodna-obliczanie"
+  ]
+ },
+ "MMAP-R0-100-2405": {
+  "1": [
+   "funkcja-wykladnicza"
+  ],
+  "2": [
+   "granica-funkcji"
+  ],
+  "3": [
+   "bernoulli"
+  ],
+  "4": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "5": [
+   "logarytm-obliczanie"
+  ],
+  "6": [
+   "permutacje-kombinacje",
+   "regula-mnozenia"
+  ],
+  "7": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "8": [
+   "dowod-geometryczny"
+  ],
+  "9": [
+   "podobienstwo-trojkatow",
+   "czworokaty-pola"
+  ],
+  "10": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "11": [
+   "okrag-rownanie",
+   "odleglosc-punktu-od-prostej"
+  ],
+  "12": [
+   "kwadratowa-parametr",
+   "viete"
+  ],
+  "13.1": [
+   "graniastoslupy"
+  ],
+  "13.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-R0-100-2505": {
+  "1": [
+   "funkcja-wykladnicza"
+  ],
+  "2": [
+   "dowod-algebraiczny",
+   "rownanie-iloczynowe"
+  ],
+  "3": [
+   "sinusy-cosinusy"
+  ],
+  "4": [
+   "prob-klasyczne"
+  ],
+  "5": [
+   "wartosc-rownania"
+  ],
+  "6": [
+   "szereg-geometryczny"
+  ],
+  "7": [
+   "podobienstwo-trojkatow",
+   "czworokaty-pola"
+  ],
+  "8": [
+   "okrag-rownanie"
+  ],
+  "9": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "10": [
+   "katy-w-brylach",
+   "ostroslupy",
+   "sinusy-cosinusy"
+  ],
+  "11": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "12.1": [
+   "bryly-obrotowe"
+  ],
+  "12.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-R0-100-2605": {
+  "1": [
+   "granica-ciagu"
+  ],
+  "2": [
+   "prob-klasyczne"
+  ],
+  "3": [
+   "dowod-algebraiczny",
+   "rownanie-iloczynowe"
+  ],
+  "4": [
+   "podobienstwo-trojkatow"
+  ],
+  "5": [
+   "wartosc-rownania"
+  ],
+  "6": [
+   "ciag-arytmetyczny"
+  ],
+  "7": [
+   "tryg-rownania"
+  ],
+  "8": [
+   "ostroslupy",
+   "sinusy-cosinusy"
+  ],
+  "9": [
+   "geometria-analityczna-zlozone"
+  ],
+  "10": [
+   "kwadratowa-parametr",
+   "viete"
+  ],
+  "11": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "12.1": [
+   "trojkaty-pitagoras"
+  ],
+  "12.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-P0-100-2308": {
+  "1": [
+   "wartosc-rownania",
+   "przedzialy-zbiory"
+  ],
+  "2": [
+   "pierwiastki"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "dowod-podzielnosc"
+  ],
+  "5": [
+   "potegi-dzialania"
+  ],
+  "6": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "7": [
+   "wyrazenia-wymierne"
+  ],
+  "8": [
+   "rownania-wymierne",
+   "rownanie-iloczynowe"
+  ],
+  "9": [
+   "wielomian-rownania"
+  ],
+  "10": [
+   "uklad-rownan"
+  ],
+  "11": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "funkcja-wlasnosci"
+  ],
+  "13": [
+   "kwadratowa-postacie"
+  ],
+  "15": [
+   "funkcja-wlasnosci",
+   "kwadratowa-postacie"
+  ],
+  "16": [
+   "ciag-wzor-ogolny"
+  ],
+  "17": [
+   "ciag-geometryczny"
+  ],
+  "18": [
+   "ciag-arytmetyczny"
+  ],
+  "19": [
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "podobienstwo-trojkatow"
+  ],
+  "21": [
+   "katy-srodkowe-wpisane"
+  ],
+  "22": [
+   "katy-srodkowe-wpisane"
+  ],
+  "23": [
+   "tales"
+  ],
+  "24": [
+   "czworokaty-pola",
+   "tryg-trojkat-prostokatny"
+  ],
+  "25": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "26": [
+   "okrag-rownanie"
+  ],
+  "27": [
+   "prosta-rownanie",
+   "proste-rownolegle-prostopadle"
+  ],
+  "28": [
+   "odcinek-srodek-dlugosc",
+   "czworokaty-pola"
+  ],
+  "30": [
+   "regula-mnozenia"
+  ],
+  "31": [
+   "prob-klasyczne"
+  ],
+  "32": [
+   "statystyka-dane",
+   "statystyka-srednia-mediana"
+  ],
+  "33": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "14.1": [
+   "funkcja-wlasnosci"
+  ],
+  "14.2": [
+   "funkcja-wlasnosci",
+   "przedzialy-zbiory"
+  ],
+  "14.3": [
+   "przeksztalcenia-wykresow"
+  ],
+  "29.1": [
+   "graniastoslupy"
+  ],
+  "29.2": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ]
+ },
+ "MMAP-P0-100-2406": {
+  "1": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "4": [
+   "procent-skladany"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "rownania-liniowe"
+  ],
+  "7": [
+   "uklad-rownan"
+  ],
+  "8": [
+   "wyrazenia-wymierne"
+  ],
+  "9": [
+   "wyrazenia-algebraiczne"
+  ],
+  "10": [
+   "wielomian-rownania"
+  ],
+  "12": [
+   "funkcja-wlasnosci"
+  ],
+  "13": [
+   "funkcja-liniowa"
+  ],
+  "14": [
+   "kwadratowa-postacie"
+  ],
+  "17": [
+   "ciag-arytmetyczny"
+  ],
+  "18": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "19": [
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "tryg-trojkat-prostokatny",
+   "czworokaty-pola"
+  ],
+  "21": [
+   "katy-srodkowe-wpisane"
+  ],
+  "22": [
+   "trojkaty-pitagoras"
+  ],
+  "24": [
+   "odcinek-srodek-dlugosc",
+   "proste-rownolegle-prostopadle"
+  ],
+  "25": [
+   "ostroslupy"
+  ],
+  "26": [
+   "graniastoslupy",
+   "katy-wielokaty"
+  ],
+  "27": [
+   "katy-w-brylach",
+   "katy-wielokaty",
+   "graniastoslupy"
+  ],
+  "28": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "29": [
+   "regula-mnozenia"
+  ],
+  "30": [
+   "prob-klasyczne"
+  ],
+  "31": [
+   "prob-klasyczne"
+  ],
+  "32": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "11.1": [
+   "funkcja-wlasnosci"
+  ],
+  "11.2": [
+   "przeksztalcenia-wykresow"
+  ],
+  "15.1": [
+   "kwadratowa-postacie"
+  ],
+  "15.2": [
+   "kwadratowa-postacie"
+  ],
+  "16.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "16.2": [
+   "ciag-wzor-ogolny"
+  ],
+  "23.1": [
+   "okrag-rownanie"
+  ],
+  "23.2": [
+   "okrag-rownanie"
+  ]
+ },
+ "MMAP-P0-100-2408": {
+  "1": [
+   "wartosc-rownania"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "dowod-podzielnosc"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "6": [
+   "rownania-wymierne",
+   "rownanie-iloczynowe"
+  ],
+  "7": [
+   "wielomian-rownania"
+  ],
+  "8": [
+   "uklad-rownan"
+  ],
+  "9": [
+   "funkcja-wlasnosci"
+  ],
+  "10": [
+   "funkcja-liniowa"
+  ],
+  "13": [
+   "ciag-wzor-ogolny"
+  ],
+  "14": [
+   "ciag-wzor-ogolny",
+   "ciag-geometryczny"
+  ],
+  "15": [
+   "ciag-arytmetyczny",
+   "katy-srodkowe-wpisane"
+  ],
+  "16": [
+   "tryg-tozsamosci"
+  ],
+  "17": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "18": [
+   "sinusy-cosinusy"
+  ],
+  "19": [
+   "katy-srodkowe-wpisane"
+  ],
+  "20": [
+   "trojkaty-pitagoras",
+   "czworokaty-pola"
+  ],
+  "21": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "22": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "23": [
+   "okrag-rownanie",
+   "odcinek-srodek-dlugosc"
+  ],
+  "24": [
+   "ostroslupy"
+  ],
+  "25": [
+   "graniastoslupy"
+  ],
+  "26": [
+   "graniastoslupy",
+   "katy-w-brylach"
+  ],
+  "27": [
+   "regula-mnozenia"
+  ],
+  "28": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "29": [
+   "prob-klasyczne"
+  ],
+  "30": [
+   "kwadratowa-optymalizacja"
+  ],
+  "11.1": [
+   "funkcja-liniowa"
+  ],
+  "11.2": [
+   "funkcja-liniowa",
+   "funkcja-wlasnosci"
+  ],
+  "11.3": [
+   "funkcja-liniowa",
+   "zadanie-z-trescia"
+  ],
+  "12.1": [
+   "kwadratowa-postacie"
+  ],
+  "12.2": [
+   "kwadratowa-postacie"
+  ],
+  "12.3": [
+   "kwadratowa-postacie"
+  ]
+ },
+ "MMAP-P0-100-2506": {
+  "1": [
+   "wartosc-rownania"
+  ],
+  "2": [
+   "potegi-dzialania",
+   "pierwiastki"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "rownania-liniowe"
+  ],
+  "7": [
+   "rownanie-iloczynowe"
+  ],
+  "8": [
+   "procenty-obliczenia",
+   "zadanie-z-trescia"
+  ],
+  "9": [
+   "nierownosc-kwadratowa"
+  ],
+  "10": [
+   "funkcja-wlasnosci"
+  ],
+  "11": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "przeksztalcenia-wykresow",
+   "funkcja-liniowa"
+  ],
+  "13": [
+   "kwadratowa-postacie"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "tryg-tozsamosci"
+  ],
+  "18": [
+   "tryg-trojkat-prostokatny",
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "katy-srodkowe-wpisane",
+   "katy-wielokaty"
+  ],
+  "21": [
+   "podobienstwo-trojkatow"
+  ],
+  "22": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "23": [
+   "okrag-rownanie"
+  ],
+  "24": [
+   "graniastoslupy",
+   "ciag-geometryczny"
+  ],
+  "25": [
+   "ostroslupy"
+  ],
+  "26": [
+   "bryly-obrotowe",
+   "tryg-trojkat-prostokatny"
+  ],
+  "27": [
+   "prob-klasyczne"
+  ],
+  "28": [
+   "regula-mnozenia"
+  ],
+  "29": [
+   "statystyka-srednia-mediana"
+  ],
+  "30": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "31": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "14.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "14.2": [
+   "ciag-arytmetyczny"
+  ],
+  "15.1": [
+   "ciag-arytmetyczny"
+  ],
+  "15.2": [
+   "ciag-arytmetyczny"
+  ],
+  "19.1": [
+   "okrag-wpisany-opisany"
+  ],
+  "19.2": [
+   "okrag-wpisany-opisany",
+   "trojkaty-pitagoras"
+  ]
+ },
+ "MMAP-P0-100-2508": {
+  "1": [
+   "wartosc-definicja",
+   "pierwiastki"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "pierwiastki"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "dowod-podzielnosc",
+   "potegi-dzialania"
+  ],
+  "6": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "7": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "8": [
+   "rownania-wymierne"
+  ],
+  "9": [
+   "nierownosc-kwadratowa"
+  ],
+  "10": [
+   "rownanie-iloczynowe"
+  ],
+  "11": [
+   "zadanie-z-trescia",
+   "uklad-rownan"
+  ],
+  "13": [
+   "funkcja-liniowa"
+  ],
+  "15": [
+   "ciag-wzor-ogolny"
+  ],
+  "16": [
+   "ciag-arytmetyczny"
+  ],
+  "17": [
+   "ciag-geometryczny"
+  ],
+  "18": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "19": [
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "tryg-tozsamosci"
+  ],
+  "23": [
+   "podobienstwo-trojkatow"
+  ],
+  "24": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "25": [
+   "okrag-rownanie"
+  ],
+  "26": [
+   "graniastoslupy",
+   "trojkaty-pitagoras"
+  ],
+  "27": [
+   "bryly-obrotowe"
+  ],
+  "28": [
+   "regula-mnozenia"
+  ],
+  "29": [
+   "prob-klasyczne"
+  ],
+  "30": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "31": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "12.1": [
+   "funkcja-wlasnosci"
+  ],
+  "12.2": [
+   "funkcja-wlasnosci"
+  ],
+  "14.1": [
+   "kwadratowa-postacie"
+  ],
+  "14.2": [
+   "kwadratowa-postacie"
+  ],
+  "14.3": [
+   "przeksztalcenia-wykresow",
+   "kwadratowa-postacie"
+  ],
+  "21.1": [
+   "katy-srodkowe-wpisane"
+  ],
+  "21.2": [
+   "katy-srodkowe-wpisane"
+  ],
+  "22.1": [
+   "sinusy-cosinusy"
+  ],
+  "22.2": [
+   "sinusy-cosinusy"
+  ]
+ },
+ "MMAP-P0-100-2603": {
+  "1": [
+   "zadanie-z-trescia"
+  ],
+  "2": [
+   "pierwiastki"
+  ],
+  "3": [
+   "potegi-dzialania"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "dowod-podzielnosc",
+   "wzory-skroconego-mnozenia"
+  ],
+  "6": [
+   "wyrazenia-wymierne"
+  ],
+  "7": [
+   "rownanie-iloczynowe",
+   "nierownosc-kwadratowa"
+  ],
+  "8": [
+   "nierownosc-kwadratowa"
+  ],
+  "9": [
+   "uklad-rownan"
+  ],
+  "10": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "kwadratowa-postacie"
+  ],
+  "13": [
+   "funkcja-homograficzna"
+  ],
+  "14": [
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "tryg-dowolny-kat",
+   "tryg-tozsamosci"
+  ],
+  "18": [
+   "tryg-trojkat-prostokatny",
+   "trojkaty-pitagoras"
+  ],
+  "19": [
+   "okrag-wpisany-opisany"
+  ],
+  "20": [
+   "katy-srodkowe-wpisane"
+  ],
+  "21": [
+   "czworokaty-pola",
+   "trojkaty-pitagoras"
+  ],
+  "22": [
+   "katy-wielokaty"
+  ],
+  "23": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "24": [
+   "geometria-analityczna-zlozone",
+   "odcinek-srodek-dlugosc"
+  ],
+  "25": [
+   "graniastoslupy",
+   "trojkaty-pitagoras"
+  ],
+  "26": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "27": [
+   "bryly-obrotowe",
+   "podobienstwo-trojkatow"
+  ],
+  "28": [
+   "regula-mnozenia"
+  ],
+  "29": [
+   "prob-klasyczne"
+  ],
+  "30": [
+   "statystyka-srednia-mediana"
+  ],
+  "31": [
+   "statystyka-dane",
+   "statystyka-srednia-mediana"
+  ],
+  "11.1": [
+   "funkcja-wlasnosci"
+  ],
+  "11.2": [
+   "funkcja-wlasnosci"
+  ],
+  "11.3": [
+   "funkcja-wlasnosci"
+  ],
+  "32.1": [
+   "kwadratowa-optymalizacja"
+  ],
+  "32.2": [
+   "kwadratowa-optymalizacja",
+   "kwadratowa-postacie",
+   "tryg-dowolny-kat"
+  ]
+ },
+ "MMAP-P0-100-2606": {
+  "1": [
+   "pierwiastki"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "logarytm-obliczanie",
+   "pierwiastki"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "wyrazenia-algebraiczne"
+  ],
+  "7": [
+   "nierownosc-kwadratowa"
+  ],
+  "8": [
+   "rownania-wymierne"
+  ],
+  "9": [
+   "uklad-rownan",
+   "zadanie-z-trescia"
+  ],
+  "10": [
+   "funkcja-liniowa",
+   "funkcja-wlasnosci"
+  ],
+  "11": [
+   "kwadratowa-postacie"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "ciag-geometryczny",
+   "rownanie-iloczynowe"
+  ],
+  "17": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "18": [
+   "katy-srodkowe-wpisane"
+  ],
+  "19": [
+   "tales"
+  ],
+  "20": [
+   "dowod-geometryczny"
+  ],
+  "21": [
+   "tryg-dowolny-kat",
+   "tryg-tozsamosci"
+  ],
+  "22": [
+   "odcinek-srodek-dlugosc",
+   "prosta-rownanie"
+  ],
+  "23": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "24": [
+   "okrag-rownanie",
+   "odcinek-srodek-dlugosc"
+  ],
+  "25": [
+   "ostroslupy",
+   "trojkaty-pitagoras"
+  ],
+  "26": [
+   "bryly-obrotowe"
+  ],
+  "27": [
+   "bryly-obrotowe",
+   "tryg-trojkat-prostokatny"
+  ],
+  "28": [
+   "regula-mnozenia"
+  ],
+  "29": [
+   "statystyka-srednia-mediana"
+  ],
+  "30": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "31": [
+   "prob-klasyczne"
+  ],
+  "32": [
+   "kwadratowa-optymalizacja",
+   "czworokaty-pola"
+  ],
+  "12.1": [
+   "funkcja-wlasnosci"
+  ],
+  "12.2": [
+   "funkcja-wlasnosci"
+  ],
+  "13.1": [
+   "kwadratowa-postacie"
+  ],
+  "13.2": [
+   "kwadratowa-postacie",
+   "przeksztalcenia-wykresow"
+  ],
+  "14.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "14.2": [
+   "ciag-arytmetyczny"
+  ]
+ },
+ "MMAP-P0-100-2608": {
+  "1": [
+   "pierwiastki"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "rownania-liniowe"
+  ],
+  "7": [
+   "rownanie-iloczynowe"
+  ],
+  "8": [
+   "wyrazenia-wymierne"
+  ],
+  "9": [
+   "nierownosc-kwadratowa"
+  ],
+  "10": [
+   "zadanie-z-trescia",
+   "uklad-rownan"
+  ],
+  "11": [
+   "funkcja-wlasnosci"
+  ],
+  "12": [
+   "funkcja-liniowa"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "tryg-tozsamosci"
+  ],
+  "18": [
+   "katy-srodkowe-wpisane"
+  ],
+  "19": [
+   "czworokaty-pola",
+   "tryg-trojkat-prostokatny"
+  ],
+  "20": [
+   "trojkaty-pitagoras"
+  ],
+  "21": [
+   "podobienstwo-trojkatow"
+  ],
+  "24": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "25": [
+   "graniastoslupy"
+  ],
+  "26": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "27": [
+   "ostroslupy"
+  ],
+  "28": [
+   "prob-klasyczne"
+  ],
+  "29": [
+   "statystyka-srednia-mediana",
+   "statystyka-dane"
+  ],
+  "30": [
+   "kwadratowa-optymalizacja",
+   "bryly-obrotowe"
+  ],
+  "13.1": [
+   "kwadratowa-postacie"
+  ],
+  "13.2": [
+   "kwadratowa-postacie"
+  ],
+  "14.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "14.2": [
+   "ciag-geometryczny"
+  ],
+  "22.1": [
+   "prosta-rownanie"
+  ],
+  "22.2": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "23.1": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "23.2": [
+   "okrag-rownanie"
+  ]
+ },
+ "MMAP-R0-100-2306": {
+  "1": [
+   "logarytm-obliczanie",
+   "potegi-dzialania"
+  ],
+  "2": [
+   "permutacje-kombinacje"
+  ],
+  "3": [
+   "bernoulli"
+  ],
+  "4": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "5": [
+   "dowod-algebraiczny",
+   "rownanie-iloczynowe"
+  ],
+  "6": [
+   "dowod-geometryczny",
+   "styczna-okrag"
+  ],
+  "7": [
+   "szereg-geometryczny"
+  ],
+  "8": [
+   "tryg-rownania"
+  ],
+  "9": [
+   "okrag-rownanie",
+   "geometria-analityczna-zlozone"
+  ],
+  "10": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "11": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "12": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "13": [
+   "optymalizacja",
+   "graniastoslupy"
+  ]
+ },
+ "MMAP-R0-100-2406": {
+  "1": [
+   "funkcja-wykladnicza"
+  ],
+  "2": [
+   "granica-funkcji",
+   "wartosc-rownania"
+  ],
+  "3": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "4": [
+   "bernoulli"
+  ],
+  "5": [
+   "dowod-algebraiczny"
+  ],
+  "6": [
+   "dowod-geometryczny"
+  ],
+  "7": [
+   "szereg-geometryczny"
+  ],
+  "8": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "9": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "10": [
+   "katy-w-brylach",
+   "graniastoslupy",
+   "sinusy-cosinusy"
+  ],
+  "11": [
+   "geometria-analityczna-zlozone"
+  ],
+  "12": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "13.1": [
+   "ostroslupy"
+  ],
+  "13.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-R0-100-2506": {
+  "1": [
+   "bernoulli"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "regula-mnozenia",
+   "permutacje-kombinacje"
+  ],
+  "4": [
+   "czworokaty-pola"
+  ],
+  "5": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "6": [
+   "tryg-rownania"
+  ],
+  "7": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "8": [
+   "wielomian-parametr"
+  ],
+  "9": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "10": [
+   "przekroje",
+   "ostroslupy"
+  ],
+  "11": [
+   "geometria-analityczna-zlozone"
+  ],
+  "12.1": [
+   "graniastoslupy"
+  ],
+  "12.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-R0-100-2606": {
+  "1": [
+   "logarytm-obliczanie",
+   "potegi-dzialania"
+  ],
+  "2": [
+   "permutacje-kombinacje"
+  ],
+  "3": [
+   "pochodna-obliczanie",
+   "monotonicznosc-ekstrema"
+  ],
+  "4": [
+   "dowod-algebraiczny"
+  ],
+  "5": [
+   "dowod-geometryczny"
+  ],
+  "6": [
+   "prob-warunkowe"
+  ],
+  "7": [
+   "szereg-geometryczny",
+   "ciag-geometryczny"
+  ],
+  "8": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "9": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "10": [
+   "tryg-rownania"
+  ],
+  "11": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "12": [
+   "przekroje",
+   "ostroslupy"
+  ],
+  "13.1": [
+   "geometria-analityczna-zlozone"
+  ],
+  "13.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "ZBIOR-MMAP-P0": {
+  "1": [
+   "dowod-podzielnosc"
+  ],
+  "2": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "3": [
+   "pierwiastki",
+   "wyrazenia-algebraiczne"
+  ],
+  "4": [
+   "pierwiastki",
+   "dowod-algebraiczny"
+  ],
+  "5": [
+   "potegi-dzialania",
+   "pierwiastki"
+  ],
+  "6": [
+   "pierwiastki"
+  ],
+  "7": [
+   "logarytm-obliczanie"
+  ],
+  "8": [
+   "logarytm-obliczanie"
+  ],
+  "9": [
+   "wyrazenia-algebraiczne"
+  ],
+  "10": [
+   "wielomian-rownania"
+  ],
+  "11": [
+   "wyrazenia-wymierne",
+   "wzory-skroconego-mnozenia"
+  ],
+  "12": [
+   "wyrazenia-wymierne"
+  ],
+  "13": [
+   "wielomian-rownania"
+  ],
+  "14": [
+   "pierwiastki",
+   "rownania-liniowe"
+  ],
+  "15": [
+   "wielomian-rownania"
+  ],
+  "16": [
+   "wielomian-rownania"
+  ],
+  "17": [
+   "ciag-arytmetyczny",
+   "zadanie-z-trescia"
+  ],
+  "18": [
+   "rownania-wymierne"
+  ],
+  "19": [
+   "zadanie-z-trescia"
+  ],
+  "20": [
+   "uklad-rownan",
+   "zadanie-z-trescia"
+  ],
+  "21": [
+   "zadanie-z-trescia"
+  ],
+  "22": [
+   "procenty-obliczenia",
+   "uklad-rownan"
+  ],
+  "23": [
+   "uklad-rownan"
+  ],
+  "24": [
+   "kwadratowa-postacie"
+  ],
+  "27": [
+   "kwadratowa-postacie"
+  ],
+  "28": [
+   "kwadratowa-postacie"
+  ],
+  "29": [
+   "zadanie-z-trescia"
+  ],
+  "30": [
+   "ciag-arytmetyczny",
+   "ciag-geometryczny"
+  ],
+  "31": [
+   "ciag-arytmetyczny"
+  ],
+  "32": [
+   "ciag-geometryczny"
+  ],
+  "33": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny",
+   "ciag-wzor-ogolny"
+  ],
+  "34": [
+   "ciag-arytmetyczny",
+   "ciag-geometryczny"
+  ],
+  "36": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "38": [
+   "okrag-wpisany-opisany"
+  ],
+  "39": [
+   "katy-srodkowe-wpisane",
+   "katy-wielokaty"
+  ],
+  "40": [
+   "trojkaty-pitagoras",
+   "podobienstwo-trojkatow"
+  ],
+  "41": [
+   "styczna-okrag"
+  ],
+  "42": [
+   "trojkaty-pitagoras",
+   "katy-srodkowe-wpisane"
+  ],
+  "43": [
+   "czworokaty-pola"
+  ],
+  "44": [
+   "podobienstwo-trojkatow",
+   "czworokaty-pola"
+  ],
+  "45": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "47": [
+   "okrag-rownanie"
+  ],
+  "48": [
+   "geometria-analityczna-zlozone"
+  ],
+  "49": [
+   "okrag-rownanie",
+   "odcinek-srodek-dlugosc"
+  ],
+  "50": [
+   "kwadratowa-postacie",
+   "nierownosc-kwadratowa"
+  ],
+  "51": [
+   "ostroslupy"
+  ],
+  "52": [
+   "graniastoslupy",
+   "ostroslupy"
+  ],
+  "53": [
+   "ostroslupy",
+   "graniastoslupy",
+   "podobienstwo-trojkatow"
+  ],
+  "54": [
+   "graniastoslupy",
+   "ostroslupy"
+  ],
+  "55": [
+   "ostroslupy",
+   "podobienstwo-trojkatow"
+  ],
+  "56": [
+   "regula-mnozenia"
+  ],
+  "57": [
+   "regula-mnozenia"
+  ],
+  "58": [
+   "regula-mnozenia"
+  ],
+  "59": [
+   "regula-mnozenia"
+  ],
+  "60": [
+   "regula-mnozenia"
+  ],
+  "61": [
+   "statystyka-srednia-mediana"
+  ],
+  "62": [
+   "statystyka-srednia-mediana",
+   "zadanie-z-trescia"
+  ],
+  "63": [
+   "prob-klasyczne"
+  ],
+  "64": [
+   "prob-klasyczne"
+  ],
+  "65": [
+   "prob-klasyczne"
+  ],
+  "66": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "67": [
+   "kwadratowa-optymalizacja",
+   "czworokaty-pola"
+  ],
+  "68": [
+   "kwadratowa-optymalizacja",
+   "czworokaty-pola"
+  ],
+  "25.1": [
+   "funkcja-wlasnosci"
+  ],
+  "25.2": [
+   "funkcja-wlasnosci"
+  ],
+  "25.3": [
+   "nierownosc-kwadratowa",
+   "funkcja-wlasnosci"
+  ],
+  "26.1": [
+   "funkcja-liniowa"
+  ],
+  "26.2": [
+   "funkcja-liniowa",
+   "uklad-rownan"
+  ],
+  "35.1": [
+   "ciag-arytmetyczny"
+  ],
+  "35.2": [
+   "ciag-arytmetyczny"
+  ],
+  "37.1": [
+   "tales"
+  ],
+  "37.2": [
+   "sinusy-cosinusy"
+  ],
+  "46.1": [
+   "trojkaty-pitagoras",
+   "odcinek-srodek-dlugosc"
+  ],
+  "46.2": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "46.3": [
+   "odcinek-srodek-dlugosc"
+  ]
+ },
+ "ZBIOR-MMAP-R0": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "2": [
+   "dowod-podzielnosc",
+   "ciag-arytmetyczny"
+  ],
+  "3": [
+   "dowod-podzielnosc"
+  ],
+  "4": [
+   "dowod-podzielnosc"
+  ],
+  "5": [
+   "dowod-podzielnosc",
+   "wzory-skroconego-mnozenia"
+  ],
+  "6": [
+   "permutacje-kombinacje"
+  ],
+  "7": [
+   "dowod-algebraiczny",
+   "pierwiastki"
+  ],
+  "8": [
+   "dowod-algebraiczny",
+   "wzory-skroconego-mnozenia"
+  ],
+  "9": [
+   "wartosc-rownania"
+  ],
+  "10": [
+   "nierownosci-wymierne"
+  ],
+  "11": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "12": [
+   "dowod-algebraiczny",
+   "pierwiastki"
+  ],
+  "13": [
+   "uklad-rownan"
+  ],
+  "14": [
+   "funkcja-wlasnosci"
+  ],
+  "15": [
+   "wartosc-rownania",
+   "funkcja-wlasnosci"
+  ],
+  "16": [
+   "ciag-arytmetyczny",
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "prosta-rownanie",
+   "tryg-wzory-redukcyjne"
+  ],
+  "18": [
+   "tryg-rownania",
+   "tryg-tozsamosci",
+   "zadanie-z-trescia"
+  ],
+  "19": [
+   "optymalizacja",
+   "tryg-wzory-redukcyjne"
+  ],
+  "20": [
+   "sinusy-cosinusy"
+  ],
+  "21": [
+   "tales",
+   "czworokaty-pola"
+  ],
+  "22": [
+   "podobienstwo-trojkatow"
+  ],
+  "23": [
+   "granica-funkcji"
+  ],
+  "24": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "25": [
+   "monotonicznosc-ekstrema",
+   "pochodna-obliczanie"
+  ],
+  "26": [
+   "optymalizacja",
+   "okrag-wpisany-opisany"
+  ],
+  "27": [
+   "optymalizacja",
+   "sinusy-cosinusy"
+  ],
+  "28": [
+   "optymalizacja",
+   "graniastoslupy"
+  ],
+  "29": [
+   "optymalizacja"
+  ],
+  "30": [
+   "optymalizacja"
+  ],
+  "31": [
+   "optymalizacja",
+   "bryly-obrotowe"
+  ],
+  "32.1": [
+   "bryly-obrotowe"
+  ],
+  "32.2": [
+   "optymalizacja",
+   "bryly-obrotowe"
+  ]
+ },
+ "INF-MMAP-P0": {
+  "1": [
+   "wyrazenia-wymierne"
+  ],
+  "2": [
+   "procenty-obliczenia"
+  ],
+  "3": [
+   "dowod-podzielnosc"
+  ],
+  "4": [
+   "dowod-podzielnosc"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "pierwiastki"
+  ],
+  "7": [
+   "dowod-podzielnosc",
+   "potegi-dzialania"
+  ],
+  "8": [
+   "wartosc-definicja",
+   "pierwiastki"
+  ],
+  "9": [
+   "procent-skladany"
+  ],
+  "10": [
+   "funkcja-wykladnicza",
+   "logarytm-obliczanie"
+  ],
+  "11": [
+   "logarytm-obliczanie",
+   "potegi-dzialania"
+  ],
+  "12": [
+   "logarytm-obliczanie",
+   "wzory-skroconego-mnozenia"
+  ],
+  "13": [
+   "wyrazenia-wymierne",
+   "pierwiastki"
+  ],
+  "14": [
+   "pierwiastki",
+   "wyrazenia-wymierne"
+  ],
+  "15": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "16": [
+   "wyrazenia-wymierne"
+  ],
+  "17": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "18": [
+   "rownania-wymierne"
+  ],
+  "19": [
+   "nierownosc-kwadratowa"
+  ],
+  "20": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "21": [
+   "uklad-rownan",
+   "prosta-rownanie",
+   "rownania-liniowe"
+  ],
+  "22": [
+   "funkcja-wlasnosci"
+  ],
+  "23": [
+   "proste-rownolegle-prostopadle",
+   "funkcja-liniowa"
+  ],
+  "24": [
+   "funkcja-wlasnosci"
+  ],
+  "25": [
+   "funkcja-wlasnosci",
+   "pierwiastki"
+  ],
+  "26": [
+   "kwadratowa-postacie"
+  ],
+  "28": [
+   "funkcja-wlasnosci"
+  ],
+  "29": [
+   "przeksztalcenia-wykresow"
+  ],
+  "30": [
+   "kwadratowa-postacie"
+  ],
+  "31": [
+   "kwadratowa-postacie"
+  ],
+  "34": [
+   "ciag-wzor-ogolny"
+  ],
+  "35": [
+   "ciag-arytmetyczny"
+  ],
+  "36": [
+   "ciag-wzor-ogolny"
+  ],
+  "37": [
+   "ciag-geometryczny"
+  ],
+  "38": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "39": [
+   "tryg-dowolny-kat",
+   "tryg-tozsamosci"
+  ],
+  "40": [
+   "sinusy-cosinusy"
+  ],
+  "41": [
+   "katy-srodkowe-wpisane",
+   "trojkaty-pitagoras"
+  ],
+  "42": [
+   "trojkaty-pitagoras"
+  ],
+  "43": [
+   "styczna-okrag",
+   "katy-srodkowe-wpisane"
+  ],
+  "44": [
+   "okrag-wpisany-opisany"
+  ],
+  "45": [
+   "podobienstwo-trojkatow"
+  ],
+  "46": [
+   "dowod-geometryczny",
+   "trojkaty-pitagoras"
+  ],
+  "47": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "48": [
+   "styczna-okrag",
+   "katy-srodkowe-wpisane"
+  ],
+  "49": [
+   "sinusy-cosinusy"
+  ],
+  "50": [
+   "tales"
+  ],
+  "51": [
+   "okrag-rownanie"
+  ],
+  "52": [
+   "prosta-rownanie",
+   "odcinek-srodek-dlugosc"
+  ],
+  "53": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "54": [
+   "geometria-analityczna-zlozone"
+  ],
+  "55": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "56": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "58": [
+   "podobienstwo-trojkatow",
+   "graniastoslupy"
+  ],
+  "60": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "61": [
+   "bryly-obrotowe",
+   "tryg-dowolny-kat",
+   "okrag-wpisany-opisany"
+  ],
+  "62": [
+   "regula-mnozenia"
+  ],
+  "64": [
+   "prob-klasyczne"
+  ],
+  "66": [
+   "prob-klasyczne"
+  ],
+  "27.1": [
+   "funkcja-wlasnosci"
+  ],
+  "27.2": [
+   "funkcja-wlasnosci"
+  ],
+  "27.3": [
+   "funkcja-wlasnosci"
+  ],
+  "32.1": [
+   "kwadratowa-postacie"
+  ],
+  "32.2": [
+   "kwadratowa-optymalizacja"
+  ],
+  "32.3": [
+   "kwadratowa-postacie",
+   "nierownosc-kwadratowa"
+  ],
+  "33.1": [
+   "funkcja-wykladnicza"
+  ],
+  "33.2": [
+   "funkcja-wykladnicza"
+  ],
+  "57.1": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ],
+  "57.2": [
+   "graniastoslupy",
+   "katy-w-brylach"
+  ],
+  "59.1": [
+   "bryly-obrotowe"
+  ],
+  "59.2": [
+   "bryly-obrotowe",
+   "katy-srodkowe-wpisane"
+  ],
+  "63.1": [
+   "regula-mnozenia"
+  ],
+  "63.2": [
+   "regula-mnozenia"
+  ],
+  "65.1": [
+   "statystyka-srednia-mediana"
+  ],
+  "65.2": [
+   "statystyka-srednia-mediana"
+  ],
+  "65.3": [
+   "statystyka-srednia-mediana"
+  ],
+  "65.4": [
+   "procenty-obliczenia",
+   "statystyka-dane"
+  ]
+ },
+ "INF-MMAP-R0": {
+  "1": [
+   "uklad-rownan"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "wielomian-rownania"
+  ],
+  "4": [
+   "funkcja-homograficzna"
+  ],
+  "5": [
+   "wielomian-parametr",
+   "viete"
+  ],
+  "6": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "7": [
+   "monotonicznosc-ekstrema",
+   "pochodna-obliczanie"
+  ],
+  "8": [
+   "granica-ciagu"
+  ],
+  "9": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ],
+  "10": [
+   "optymalizacja"
+  ],
+  "11": [
+   "monotonicznosc-ekstrema",
+   "pochodna-obliczanie"
+  ],
+  "12": [
+   "monotonicznosc-ekstrema",
+   "pochodna-obliczanie"
+  ],
+  "13": [
+   "szereg-geometryczny",
+   "ciag-geometryczny"
+  ],
+  "14": [
+   "pochodna-obliczanie",
+   "monotonicznosc-ekstrema"
+  ],
+  "15": [
+   "tryg-rownania"
+  ],
+  "16": [
+   "granica-funkcji"
+  ],
+  "17": [
+   "granica-ciagu"
+  ],
+  "19": [
+   "optymalizacja"
+  ],
+  "20": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ],
+  "21": [
+   "ostroslupy",
+   "sinusy-cosinusy"
+  ],
+  "22": [
+   "uklad-rownan",
+   "geometria-analityczna-zlozone"
+  ],
+  "23": [
+   "okrag-rownanie",
+   "geometria-analityczna-zlozone"
+  ],
+  "24": [
+   "geometria-analityczna-zlozone"
+  ],
+  "25": [
+   "graniastoslupy",
+   "sinusy-cosinusy"
+  ],
+  "26": [
+   "dowod-geometryczny",
+   "podobienstwo-trojkatow"
+  ],
+  "27": [
+   "sinusy-cosinusy"
+  ],
+  "28": [
+   "prob-klasyczne",
+   "permutacje-kombinacje"
+  ],
+  "29": [
+   "bernoulli"
+  ],
+  "30": [
+   "prob-warunkowe"
+  ],
+  "31": [
+   "permutacje-kombinacje"
+  ],
+  "18.1": [
+   "optymalizacja",
+   "uklad-rownan"
+  ],
+  "18.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-P0-100-1505": {
+  "1": [
+   "przedzialy-zbiory",
+   "rownania-liniowe"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "procenty-obliczenia"
+  ],
+  "4": [
+   "pierwiastki"
+  ],
+  "5": [
+   "uklad-rownan"
+  ],
+  "6": [
+   "rownanie-iloczynowe"
+  ],
+  "7": [
+   "rownania-wymierne"
+  ],
+  "8": [
+   "funkcja-wlasnosci"
+  ],
+  "9": [
+   "funkcja-liniowa"
+  ],
+  "10": [
+   "funkcja-liniowa"
+  ],
+  "11": [
+   "kwadratowa-postacie",
+   "funkcja-wlasnosci"
+  ],
+  "12": [
+   "rownania-liniowe"
+  ],
+  "13": [
+   "ciag-geometryczny"
+  ],
+  "14": [
+   "tryg-dowolny-kat"
+  ],
+  "15": [
+   "tryg-tozsamosci"
+  ],
+  "16": [
+   "katy-srodkowe-wpisane"
+  ],
+  "17": [
+   "czworokaty-pola",
+   "sinusy-cosinusy"
+  ],
+  "18": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "19": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "20": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "21": [
+   "graniastoslupy"
+  ],
+  "22": [
+   "bryly-obrotowe"
+  ],
+  "23": [
+   "graniastoslupy"
+  ],
+  "24": [
+   "statystyka-srednia-mediana"
+  ],
+  "25": [
+   "prob-klasyczne"
+  ],
+  "26": [
+   "nierownosc-kwadratowa"
+  ],
+  "27": [
+   "dowod-algebraiczny"
+  ],
+  "28": [
+   "dowod-geometryczny"
+  ],
+  "29": [
+   "kwadratowa-optymalizacja"
+  ],
+  "30": [
+   "prosta-rownanie"
+  ],
+  "31": [
+   "zadanie-z-trescia",
+   "uklad-rownan"
+  ],
+  "32": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ],
+  "33": [
+   "prob-klasyczne",
+   "statystyka-dane"
+  ],
+  "34": [
+   "ciag-arytmetyczny",
+   "ciag-geometryczny"
+  ]
+ },
+ "MMAP-P0-100-1605": {
+  "1": [
+   "potegi-dzialania"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "procenty-obliczenia"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "5": [
+   "rownania-liniowe"
+  ],
+  "6": [
+   "uklad-rownan"
+  ],
+  "7": [
+   "katy-srodkowe-wpisane"
+  ],
+  "8": [
+   "funkcja-liniowa"
+  ],
+  "9": [
+   "rownania-wymierne"
+  ],
+  "10": [
+   "funkcja-wlasnosci"
+  ],
+  "11": [
+   "kwadratowa-optymalizacja"
+  ],
+  "12": [
+   "funkcja-wlasnosci"
+  ],
+  "13": [
+   "katy-srodkowe-wpisane"
+  ],
+  "14": [
+   "ciag-arytmetyczny"
+  ],
+  "15": [
+   "ciag-geometryczny"
+  ],
+  "16": [
+   "podobienstwo-trojkatow"
+  ],
+  "17": [
+   "tryg-tozsamosci"
+  ],
+  "18": [
+   "trojkaty-pitagoras"
+  ],
+  "19": [
+   "styczna-okrag"
+  ],
+  "20": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "21": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "22": [
+   "prob-klasyczne"
+  ],
+  "23": [
+   "bryly-obrotowe"
+  ],
+  "24": [
+   "graniastoslupy",
+   "katy-w-brylach"
+  ],
+  "25": [
+   "statystyka-srednia-mediana"
+  ],
+  "26": [
+   "statystyka-srednia-mediana"
+  ],
+  "27": [
+   "nierownosc-kwadratowa"
+  ],
+  "28": [
+   "rownanie-iloczynowe"
+  ],
+  "29": [
+   "podobienstwo-trojkatow",
+   "trojkaty-pitagoras"
+  ],
+  "30": [
+   "dowod-algebraiczny",
+   "ciag-wzor-ogolny"
+  ],
+  "31": [
+   "logarytm-obliczanie"
+  ],
+  "32": [
+   "zadanie-z-trescia",
+   "katy-wielokaty"
+  ],
+  "33": [
+   "ostroslupy",
+   "tryg-trojkat-prostokatny"
+  ],
+  "34": [
+   "prob-klasyczne"
+  ]
+ },
+ "MMAP-P0-100-1705": {
+  "1": [
+   "potegi-dzialania"
+  ],
+  "2": [
+   "pierwiastki"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "procenty-obliczenia"
+  ],
+  "5": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "6": [
+   "nierownosc-kwadratowa"
+  ],
+  "7": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "8": [
+   "rownanie-iloczynowe"
+  ],
+  "9": [
+   "funkcja-liniowa"
+  ],
+  "10": [
+   "kwadratowa-postacie"
+  ],
+  "11": [
+   "funkcja-wykladnicza"
+  ],
+  "12": [
+   "ciag-arytmetyczny"
+  ],
+  "13": [
+   "ciag-geometryczny"
+  ],
+  "14": [
+   "tryg-tozsamosci"
+  ],
+  "15": [
+   "katy-srodkowe-wpisane"
+  ],
+  "16": [
+   "tales",
+   "podobienstwo-trojkatow"
+  ],
+  "17": [
+   "trojkaty-pitagoras"
+  ],
+  "18": [
+   "tryg-dowolny-kat",
+   "prosta-rownanie"
+  ],
+  "19": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "20": [
+   "okrag-rownanie"
+  ],
+  "21": [
+   "graniastoslupy"
+  ],
+  "22": [
+   "bryly-obrotowe",
+   "tryg-trojkat-prostokatny"
+  ],
+  "23": [
+   "bryly-obrotowe"
+  ],
+  "24": [
+   "statystyka-srednia-mediana"
+  ],
+  "25": [
+   "prob-klasyczne"
+  ],
+  "26": [
+   "nierownosc-kwadratowa"
+  ],
+  "27": [
+   "dowod-podzielnosc",
+   "potegi-dzialania"
+  ],
+  "28": [
+   "dowod-geometryczny"
+  ],
+  "29": [
+   "kwadratowa-postacie"
+  ],
+  "30": [
+   "trojkaty-pitagoras",
+   "tryg-trojkat-prostokatny"
+  ],
+  "31": [
+   "ciag-arytmetyczny"
+  ],
+  "32": [
+   "geometria-analityczna-zlozone",
+   "prosta-rownanie"
+  ],
+  "33": [
+   "prob-klasyczne"
+  ],
+  "34": [
+   "ostroslupy"
+  ]
+ },
+ "MMAP-P0-100-1805": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "2": [
+   "potegi-dzialania",
+   "pierwiastki"
+  ],
+  "3": [
+   "potegi-dzialania"
+  ],
+  "4": [
+   "procenty-obliczenia"
+  ],
+  "5": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "6": [
+   "kwadratowa-postacie"
+  ],
+  "7": [
+   "rownania-wymierne"
+  ],
+  "8": [
+   "funkcja-liniowa"
+  ],
+  "9": [
+   "kwadratowa-postacie"
+  ],
+  "10": [
+   "funkcja-liniowa"
+  ],
+  "11": [
+   "ciag-arytmetyczny"
+  ],
+  "12": [
+   "ciag-arytmetyczny"
+  ],
+  "13": [
+   "ciag-geometryczny"
+  ],
+  "14": [
+   "tryg-trojkat-prostokatny",
+   "trojkaty-pitagoras"
+  ],
+  "15": [
+   "podobienstwo-trojkatow",
+   "trojkaty-pitagoras"
+  ],
+  "16": [
+   "katy-srodkowe-wpisane",
+   "okrag-rownanie"
+  ],
+  "17": [
+   "czworokaty-pola",
+   "tryg-trojkat-prostokatny"
+  ],
+  "18": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "19": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "20": [
+   "ostroslupy"
+  ],
+  "21": [
+   "graniastoslupy",
+   "katy-w-brylach"
+  ],
+  "22": [
+   "bryly-obrotowe"
+  ],
+  "23": [
+   "statystyka-srednia-mediana"
+  ],
+  "24": [
+   "regula-mnozenia"
+  ],
+  "25": [
+   "prob-klasyczne"
+  ],
+  "26": [
+   "nierownosc-kwadratowa"
+  ],
+  "27": [
+   "rownanie-iloczynowe"
+  ],
+  "28": [
+   "dowod-algebraiczny"
+  ],
+  "29": [
+   "dowod-geometryczny",
+   "styczna-okrag"
+  ],
+  "30": [
+   "funkcja-wykladnicza",
+   "przeksztalcenia-wykresow"
+  ],
+  "31": [
+   "ciag-arytmetyczny",
+   "ciag-wzor-ogolny"
+  ],
+  "32": [
+   "geometria-analityczna-zlozone",
+   "prosta-rownanie"
+  ],
+  "33": [
+   "prob-klasyczne"
+  ],
+  "34": [
+   "graniastoslupy",
+   "trojkaty-pitagoras"
+  ]
+ },
+ "MMAP-P0-100-1905": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "procenty-obliczenia"
+  ],
+  "4": [
+   "wyrazenia-algebraiczne"
+  ],
+  "5": [
+   "uklad-rownan"
+  ],
+  "6": [
+   "rownania-wymierne"
+  ],
+  "7": [
+   "funkcja-liniowa",
+   "funkcja-wlasnosci"
+  ],
+  "8": [
+   "funkcja-wlasnosci"
+  ],
+  "9": [
+   "kwadratowa-optymalizacja"
+  ],
+  "10": [
+   "kwadratowa-postacie"
+  ],
+  "11": [
+   "ciag-arytmetyczny"
+  ],
+  "12": [
+   "ciag-geometryczny"
+  ],
+  "13": [
+   "tryg-tozsamosci"
+  ],
+  "14": [
+   "katy-srodkowe-wpisane",
+   "okrag-wpisany-opisany"
+  ],
+  "15": [
+   "styczna-okrag"
+  ],
+  "16": [
+   "czworokaty-pola",
+   "sinusy-cosinusy"
+  ],
+  "17": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "18": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "19": [
+   "funkcja-liniowa",
+   "funkcja-wlasnosci"
+  ],
+  "20": [
+   "okrag-wpisany-opisany",
+   "odcinek-srodek-dlugosc"
+  ],
+  "21": [
+   "graniastoslupy"
+  ],
+  "22": [
+   "bryly-obrotowe"
+  ],
+  "23": [
+   "statystyka-srednia-mediana"
+  ],
+  "24": [
+   "regula-mnozenia"
+  ],
+  "25": [
+   "prob-klasyczne"
+  ],
+  "26": [
+   "rownanie-iloczynowe"
+  ],
+  "27": [
+   "nierownosc-kwadratowa"
+  ],
+  "28": [
+   "dowod-algebraiczny"
+  ],
+  "29": [
+   "dowod-geometryczny"
+  ],
+  "30": [
+   "prob-klasyczne"
+  ],
+  "31": [
+   "tryg-trojkat-prostokatny",
+   "trojkaty-pitagoras"
+  ],
+  "32": [
+   "ciag-arytmetyczny"
+  ],
+  "33": [
+   "odcinek-srodek-dlugosc",
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "34": [
+   "ostroslupy",
+   "katy-w-brylach"
+  ]
+ },
+ "MMAP-P0-100-2203": {
+  "1": [
+   "potegi-dzialania"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "regula-mnozenia"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "5": [
+   "katy-wielokaty"
+  ],
+  "6": [
+   "wielomian-rownania"
+  ],
+  "7": [
+   "rownania-wymierne",
+   "rownanie-iloczynowe"
+  ],
+  "8": [
+   "przedzialy-zbiory"
+  ],
+  "9": [
+   "dowod-podzielnosc"
+  ],
+  "11": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "14": [
+   "procent-skladany"
+  ],
+  "15": [
+   "ciag-wzor-ogolny"
+  ],
+  "16": [
+   "trojkaty-pitagoras"
+  ],
+  "17": [
+   "okrag-rownanie"
+  ],
+  "18": [
+   "podobienstwo-trojkatow"
+  ],
+  "19": [
+   "prosta-rownanie",
+   "proste-rownolegle-prostopadle"
+  ],
+  "20": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "21": [
+   "katy-srodkowe-wpisane"
+  ],
+  "22": [
+   "tryg-tozsamosci"
+  ],
+  "23": [
+   "podobienstwo-trojkatow"
+  ],
+  "24": [
+   "styczna-okrag"
+  ],
+  "25": [
+   "graniastoslupy"
+  ],
+  "26": [
+   "ostroslupy",
+   "podobienstwo-trojkatow"
+  ],
+  "27": [
+   "katy-w-brylach",
+   "graniastoslupy"
+  ],
+  "28": [
+   "prob-klasyczne"
+  ],
+  "29": [
+   "kwadratowa-optymalizacja",
+   "czworokaty-pola"
+  ],
+  "10.1": [
+   "przeksztalcenia-wykresow"
+  ],
+  "10.2": [
+   "kwadratowa-postacie",
+   "nierownosc-kwadratowa"
+  ],
+  "10.3": [
+   "kwadratowa-postacie"
+  ],
+  "13.1": [
+   "ciag-geometryczny",
+   "funkcja-wlasnosci"
+  ],
+  "13.2": [
+   "ciag-geometryczny"
+  ],
+  "30.1": [
+   "statystyka-srednia-mediana"
+  ],
+  "30.2": [
+   "statystyka-srednia-mediana"
+  ]
+ },
+ "MMAP-P0-100-2005": {
+  "1": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "2": [
+   "potegi-dzialania"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "procenty-obliczenia"
+  ],
+  "5": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "6": [
+   "rownanie-iloczynowe"
+  ],
+  "7": [
+   "kwadratowa-postacie"
+  ],
+  "8": [
+   "kwadratowa-optymalizacja"
+  ],
+  "9": [
+   "kwadratowa-postacie"
+  ],
+  "10": [
+   "rownanie-iloczynowe"
+  ],
+  "11": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "funkcja-wykladnicza",
+   "potegi-dzialania"
+  ],
+  "13": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "14": [
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "funkcja-liniowa"
+  ],
+  "17": [
+   "katy-srodkowe-wpisane"
+  ],
+  "18": [
+   "prosta-rownanie"
+  ],
+  "19": [
+   "tryg-tozsamosci"
+  ],
+  "20": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "21": [
+   "regula-mnozenia"
+  ],
+  "22": [
+   "czworokaty-pola"
+  ],
+  "23": [
+   "statystyka-srednia-mediana"
+  ],
+  "24": [
+   "graniastoslupy",
+   "katy-wielokaty"
+  ],
+  "25": [
+   "bryly-obrotowe"
+  ],
+  "26": [
+   "nierownosc-kwadratowa"
+  ],
+  "27": [
+   "rownanie-iloczynowe"
+  ],
+  "28": [
+   "dowod-algebraiczny"
+  ],
+  "29": [
+   "dowod-geometryczny",
+   "trojkaty-pitagoras",
+   "podobienstwo-trojkatow"
+  ],
+  "30": [
+   "prob-klasyczne"
+  ],
+  "31": [
+   "tryg-tozsamosci"
+  ],
+  "32": [
+   "geometria-analityczna-zlozone",
+   "proste-rownolegle-prostopadle"
+  ],
+  "33": [
+   "ciag-geometryczny"
+  ],
+  "34": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ]
+ },
+ "MMAP-P0-100-2105": {
+  "1": [
+   "potegi-dzialania"
+  ],
+  "2": [
+   "procenty-obliczenia"
+  ],
+  "3": [
+   "przedzialy-zbiory"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "przyblizenia"
+  ],
+  "6": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "7": [
+   "funkcja-wlasnosci"
+  ],
+  "8": [
+   "uklad-rownan"
+  ],
+  "9": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "10": [
+   "wyrazenia-algebraiczne",
+   "pierwiastki"
+  ],
+  "11": [
+   "funkcja-wykladnicza"
+  ],
+  "12": [
+   "kwadratowa-postacie"
+  ],
+  "13": [
+   "ciag-geometryczny"
+  ],
+  "14": [
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "tryg-tozsamosci"
+  ],
+  "17": [
+   "styczna-okrag"
+  ],
+  "18": [
+   "tryg-trojkat-prostokatny"
+  ],
+  "19": [
+   "trojkaty-pitagoras"
+  ],
+  "20": [
+   "trojkaty-pitagoras"
+  ],
+  "21": [
+   "katy-srodkowe-wpisane"
+  ],
+  "22": [
+   "katy-wielokaty",
+   "czworokaty-pola"
+  ],
+  "23": [
+   "katy-wielokaty"
+  ],
+  "24": [
+   "czworokaty-pola"
+  ],
+  "25": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "26": [
+   "prob-klasyczne"
+  ],
+  "27": [
+   "regula-mnozenia"
+  ],
+  "28": [
+   "statystyka-srednia-mediana"
+  ],
+  "29": [
+   "nierownosc-kwadratowa"
+  ],
+  "30": [
+   "dowod-algebraiczny"
+  ],
+  "31": [
+   "funkcja-liniowa"
+  ],
+  "32": [
+   "rownania-wymierne"
+  ],
+  "33": [
+   "podobienstwo-trojkatow",
+   "trojkaty-pitagoras"
+  ],
+  "34": [
+   "prob-klasyczne"
+  ],
+  "35": [
+   "geometria-analityczna-zlozone",
+   "odcinek-srodek-dlugosc"
+  ]
+ },
+ "MMAP-P0-100-2205": {
+  "1": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "2": [
+   "wyrazenia-wymierne"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "procenty-obliczenia"
+  ],
+  "5": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "6": [
+   "uklad-rownan"
+  ],
+  "7": [
+   "rownania-liniowe",
+   "przedzialy-zbiory"
+  ],
+  "8": [
+   "rownanie-iloczynowe"
+  ],
+  "9": [
+   "funkcja-wlasnosci"
+  ],
+  "10": [
+   "funkcja-wlasnosci",
+   "przedzialy-zbiory"
+  ],
+  "11": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "kwadratowa-postacie"
+  ],
+  "13": [
+   "ciag-wzor-ogolny"
+  ],
+  "14": [
+   "ciag-arytmetyczny",
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-geometryczny"
+  ],
+  "16": [
+   "tryg-tozsamosci"
+  ],
+  "17": [
+   "katy-srodkowe-wpisane"
+  ],
+  "18": [
+   "czworokaty-pola"
+  ],
+  "19": [
+   "trojkaty-pitagoras"
+  ],
+  "20": [
+   "czworokaty-pola",
+   "sinusy-cosinusy"
+  ],
+  "21": [
+   "prosta-rownanie"
+  ],
+  "22": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "23": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "24": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "25": [
+   "graniastoslupy"
+  ],
+  "26": [
+   "ostroslupy",
+   "graniastoslupy"
+  ],
+  "27": [
+   "regula-mnozenia"
+  ],
+  "28": [
+   "statystyka-srednia-mediana"
+  ],
+  "29": [
+   "nierownosc-kwadratowa",
+   "przedzialy-zbiory"
+  ],
+  "30": [
+   "ciag-arytmetyczny"
+  ],
+  "31": [
+   "dowod-algebraiczny"
+  ],
+  "32": [
+   "tryg-tozsamosci"
+  ],
+  "33": [
+   "katy-wielokaty",
+   "podobienstwo-trojkatow"
+  ],
+  "34": [
+   "prob-klasyczne"
+  ],
+  "35": [
+   "kwadratowa-postacie"
+  ]
+ },
+ "MMAP-R0-100-1505": {
+  "1": [
+   "wartosc-rownania",
+   "przedzialy-zbiory"
+  ],
+  "2": [
+   "funkcja-wlasnosci",
+   "rownania-liniowe"
+  ],
+  "3": [
+   "wzory-skroconego-mnozenia",
+   "pierwiastki"
+  ],
+  "4": [
+   "tryg-rownania"
+  ],
+  "5": [
+   "odleglosc-punktu-od-prostej"
+  ],
+  "6": [
+   "granica-ciagu"
+  ],
+  "7": [
+   "kwadratowa-postacie"
+  ],
+  "8": [
+   "dowod-algebraiczny"
+  ],
+  "9": [
+   "dowod-geometryczny"
+  ],
+  "10": [
+   "sinusy-cosinusy"
+  ],
+  "11": [
+   "prob-warunkowe"
+  ],
+  "12": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "13": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "14": [
+   "ostroslupy",
+   "katy-w-brylach",
+   "sinusy-cosinusy"
+  ],
+  "15": [
+   "wielomian-rownania",
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "optymalizacja",
+   "bryly-obrotowe"
+  ]
+ },
+ "MMAP-R0-100-1605": {
+  "1": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "2": [
+   "wielomian-reszta",
+   "wielomian-rownania"
+  ],
+  "3": [
+   "funkcja-homograficzna"
+  ],
+  "4": [
+   "pochodna-obliczanie"
+  ],
+  "5": [
+   "granica-ciagu"
+  ],
+  "6": [
+   "statystyka-dane"
+  ],
+  "7": [
+   "szereg-geometryczny",
+   "ciag-geometryczny"
+  ],
+  "8": [
+   "dowod-algebraiczny"
+  ],
+  "9": [
+   "dowod-geometryczny"
+  ],
+  "10": [
+   "kwadratowa-parametr"
+  ],
+  "11": [
+   "tryg-rownania",
+   "przedzialy-zbiory"
+  ],
+  "12": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "13": [
+   "geometria-analityczna-zlozone"
+  ],
+  "14": [
+   "permutacje-kombinacje",
+   "regula-mnozenia"
+  ],
+  "15": [
+   "ostroslupy",
+   "sinusy-cosinusy"
+  ],
+  "16": [
+   "optymalizacja",
+   "geometria-analityczna-zlozone"
+  ]
+ },
+ "MMAP-R0-100-1705": {
+  "1": [
+   "pierwiastki",
+   "wzory-skroconego-mnozenia"
+  ],
+  "2": [
+   "granica-ciagu"
+  ],
+  "3": [
+   "okrag-wpisany-opisany"
+  ],
+  "4": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "5": [
+   "wielomian-reszta"
+  ],
+  "6": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "7": [
+   "dowod-algebraiczny"
+  ],
+  "8": [
+   "sinusy-cosinusy"
+  ],
+  "9": [
+   "ostroslupy"
+  ],
+  "10": [
+   "tryg-rownania"
+  ],
+  "11": [
+   "prob-klasyczne"
+  ],
+  "12": [
+   "kwadratowa-parametr",
+   "viete"
+  ],
+  "13": [
+   "okrag-rownanie"
+  ],
+  "14": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "15": [
+   "optymalizacja",
+   "bryly-obrotowe"
+  ]
+ },
+ "MMAP-R0-100-1805": {
+  "1": [
+   "potegi-dzialania"
+  ],
+  "2": [
+   "wartosc-rownania"
+  ],
+  "3": [
+   "logarytm-obliczanie"
+  ],
+  "4": [
+   "granica-ciagu",
+   "granica-funkcji"
+  ],
+  "5": [
+   "funkcja-homograficzna"
+  ],
+  "6": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "7": [
+   "dowod-geometryczny"
+  ],
+  "8": [
+   "dowod-podzielnosc"
+  ],
+  "9": [
+   "prob-klasyczne",
+   "permutacje-kombinacje"
+  ],
+  "10": [
+   "bryly-obrotowe"
+  ],
+  "11": [
+   "tryg-rownania"
+  ],
+  "12": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "13": [
+   "ciag-geometryczny"
+  ],
+  "14": [
+   "geometria-analityczna-zlozone"
+  ],
+  "15": [
+   "optymalizacja",
+   "czworokaty-pola"
+  ]
+ },
+ "MMAP-R0-100-1905": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "2": [
+   "tryg-wzory-redukcyjne"
+  ],
+  "3": [
+   "funkcja-wlasnosci"
+  ],
+  "4": [
+   "prob-klasyczne"
+  ],
+  "5": [
+   "granica-ciagu"
+  ],
+  "6": [
+   "permutacje-kombinacje"
+  ],
+  "7": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "8": [
+   "dowod-algebraiczny"
+  ],
+  "9": [
+   "dowod-geometryczny"
+  ],
+  "10": [
+   "sinusy-cosinusy"
+  ],
+  "11": [
+   "okrag-rownanie"
+  ],
+  "12": [
+   "ciag-geometryczny",
+   "ciag-arytmetyczny"
+  ],
+  "13": [
+   "wielomian-reszta"
+  ],
+  "14": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "15": [
+   "optymalizacja",
+   "graniastoslupy"
+  ]
+ },
+ "MMAP-R0-100-2203": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "2": [
+   "styczna-wykres",
+   "pochodna-obliczanie"
+  ],
+  "3": [
+   "szereg-geometryczny"
+  ],
+  "4": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "7": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "8": [
+   "dowod-geometryczny"
+  ],
+  "9": [
+   "geometria-analityczna-zlozone",
+   "odleglosc-punktu-od-prostej"
+  ],
+  "10": [
+   "ostroslupy",
+   "sinusy-cosinusy"
+  ],
+  "11": [
+   "bernoulli",
+   "prob-klasyczne"
+  ],
+  "6.1": [
+   "odcinek-srodek-dlugosc"
+  ],
+  "6.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-R0-100-2005": {
+  "1": [
+   "wielomian-reszta"
+  ],
+  "2": [
+   "granica-ciagu"
+  ],
+  "3": [
+   "prob-warunkowe"
+  ],
+  "4": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "5": [
+   "sinusy-cosinusy"
+  ],
+  "6": [
+   "kwadratowa-parametr",
+   "wartosc-rownania"
+  ],
+  "7": [
+   "dowod-geometryczny"
+  ],
+  "8": [
+   "dowod-algebraiczny"
+  ],
+  "9": [
+   "tryg-rownania"
+  ],
+  "10": [
+   "ciag-geometryczny"
+  ],
+  "11": [
+   "kwadratowa-parametr",
+   "viete"
+  ],
+  "12": [
+   "okrag-rownanie",
+   "geometria-analityczna-zlozone"
+  ],
+  "13": [
+   "permutacje-kombinacje"
+  ],
+  "14": [
+   "ostroslupy",
+   "katy-w-brylach"
+  ],
+  "15": [
+   "optymalizacja"
+  ]
+ },
+ "MMAP-R0-100-2105": {
+  "1": [
+   "tryg-wzory-redukcyjne"
+  ],
+  "2": [
+   "tryg-dowolny-kat"
+  ],
+  "3": [
+   "wielomian-rownania"
+  ],
+  "4": [
+   "wartosc-rownania"
+  ],
+  "5": [
+   "granica-ciagu"
+  ],
+  "6": [
+   "logarytm-obliczanie"
+  ],
+  "7": [
+   "nierownosci-wymierne"
+  ],
+  "8": [
+   "sinusy-cosinusy"
+  ],
+  "9": [
+   "prob-klasyczne"
+  ],
+  "10": [
+   "styczna-okrag",
+   "odleglosc-punktu-od-prostej"
+  ],
+  "11": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "12": [
+   "tryg-rownania",
+   "tryg-wzory-redukcyjne"
+  ],
+  "13": [
+   "tryg-trojkat-prostokatny",
+   "okrag-wpisany-opisany"
+  ],
+  "14": [
+   "optymalizacja",
+   "odleglosc-punktu-od-prostej"
+  ],
+  "15": [
+   "optymalizacja"
+  ]
+ },
+ "MMAP-R0-100-2205": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "2": [
+   "pochodna-obliczanie"
+  ],
+  "3": [
+   "tryg-dowolny-kat",
+   "tryg-wzory-redukcyjne"
+  ],
+  "4": [
+   "prob-warunkowe"
+  ],
+  "5": [
+   "granica-ciagu"
+  ],
+  "6": [
+   "dowod-algebraiczny",
+   "rownanie-iloczynowe"
+  ],
+  "7": [
+   "wartosc-rownania"
+  ],
+  "8": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "9": [
+   "wielomian-reszta"
+  ],
+  "10": [
+   "szereg-geometryczny"
+  ],
+  "11": [
+   "tryg-rownania"
+  ],
+  "12": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "13": [
+   "sinusy-cosinusy",
+   "graniastoslupy"
+  ],
+  "14": [
+   "odleglosc-punktu-od-prostej",
+   "geometria-analityczna-zlozone"
+  ],
+  "15": [
+   "optymalizacja"
+  ]
+ },
+ "MMAP-P0-100-2209": {
+  "1": [
+   "potegi-dzialania"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "regula-mnozenia"
+  ],
+  "4": [
+   "wyrazenia-wymierne"
+  ],
+  "5": [
+   "wzory-skroconego-mnozenia"
+  ],
+  "6": [
+   "wielomian-rownania"
+  ],
+  "7": [
+   "rownania-wymierne",
+   "rownanie-iloczynowe"
+  ],
+  "8": [
+   "przedzialy-zbiory"
+  ],
+  "9": [
+   "zadanie-z-trescia",
+   "uklad-rownan"
+  ],
+  "11": [
+   "okrag-rownanie"
+  ],
+  "15": [
+   "prosta-rownanie"
+  ],
+  "17": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "18": [
+   "tryg-tozsamosci"
+  ],
+  "19": [
+   "prob-klasyczne"
+  ],
+  "20": [
+   "katy-srodkowe-wpisane"
+  ],
+  "21": [
+   "sinusy-cosinusy"
+  ],
+  "22": [
+   "tales"
+  ],
+  "23": [
+   "kwadratowa-optymalizacja",
+   "zadanie-z-trescia"
+  ],
+  "25": [
+   "ostroslupy",
+   "trojkaty-pitagoras"
+  ],
+  "26": [
+   "dowod-podzielnosc"
+  ],
+  "10.1": [
+   "funkcja-wlasnosci"
+  ],
+  "10.2": [
+   "funkcja-wlasnosci"
+  ],
+  "10.3": [
+   "funkcja-wlasnosci"
+  ],
+  "12.1": [
+   "kwadratowa-optymalizacja"
+  ],
+  "12.2": [
+   "kwadratowa-postacie"
+  ],
+  "13.1": [
+   "kwadratowa-postacie"
+  ],
+  "13.2": [
+   "kwadratowa-postacie"
+  ],
+  "14.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "14.2": [
+   "ciag-geometryczny"
+  ],
+  "16.1": [
+   "ciag-wzor-ogolny"
+  ],
+  "16.2": [
+   "ciag-wzor-ogolny"
+  ],
+  "16.3": [
+   "ciag-wzor-ogolny"
+  ],
+  "24.1": [
+   "statystyka-srednia-mediana"
+  ],
+  "24.2": [
+   "statystyka-srednia-mediana"
+  ],
+  "24.3": [
+   "procenty-obliczenia",
+   "statystyka-dane"
+  ]
+ },
+ "MMAP-P0-100-2212": {
+  "1": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "2": [
+   "procent-skladany"
+  ],
+  "3": [
+   "zadanie-z-trescia"
+  ],
+  "4": [
+   "wyrazenia-wymierne"
+  ],
+  "5": [
+   "regula-mnozenia"
+  ],
+  "6": [
+   "logarytm-obliczanie"
+  ],
+  "8": [
+   "nierownosc-kwadratowa"
+  ],
+  "9": [
+   "kwadratowa-postacie"
+  ],
+  "10": [
+   "uklad-rownan"
+  ],
+  "11": [
+   "wielomian-rownania"
+  ],
+  "12": [
+   "rownania-wymierne",
+   "rownanie-iloczynowe"
+  ],
+  "13": [
+   "rownania-liniowe"
+  ],
+  "14": [
+   "dowod-podzielnosc"
+  ],
+  "15": [
+   "ciag-wzor-ogolny"
+  ],
+  "16": [
+   "ciag-arytmetyczny"
+  ],
+  "17": [
+   "ciag-geometryczny"
+  ],
+  "18": [
+   "tryg-tozsamosci"
+  ],
+  "19": [
+   "katy-srodkowe-wpisane"
+  ],
+  "20": [
+   "kwadratowa-optymalizacja",
+   "czworokaty-pola"
+  ],
+  "21": [
+   "czworokaty-pola"
+  ],
+  "22": [
+   "podobienstwo-trojkatow",
+   "trojkaty-pitagoras"
+  ],
+  "23": [
+   "czworokaty-pola"
+  ],
+  "24": [
+   "sinusy-cosinusy",
+   "czworokaty-pola"
+  ],
+  "26": [
+   "podobienstwo-trojkatow",
+   "czworokaty-pola"
+  ],
+  "27": [
+   "okrag-rownanie"
+  ],
+  "28": [
+   "proste-rownolegle-prostopadle",
+   "prosta-rownanie"
+  ],
+  "29": [
+   "prosta-rownanie",
+   "odcinek-srodek-dlugosc"
+  ],
+  "31": [
+   "graniastoslupy",
+   "podobienstwo-trojkatow"
+  ],
+  "32": [
+   "prob-klasyczne"
+  ],
+  "33": [
+   "statystyka-dane",
+   "statystyka-srednia-mediana"
+  ],
+  "7.1": [
+   "kwadratowa-postacie"
+  ],
+  "7.2": [
+   "kwadratowa-postacie"
+  ],
+  "25.1": [
+   "trojkaty-pitagoras",
+   "czworokaty-pola"
+  ],
+  "25.2": [
+   "trojkaty-pitagoras"
+  ],
+  "30.1": [
+   "ostroslupy"
+  ],
+  "30.2": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ]
+ },
+ "MMAP-R0-100-2212": {
+  "1": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "dowod-algebraiczny",
+   "rownanie-iloczynowe"
+  ],
+  "4": [
+   "bernoulli",
+   "prob-klasyczne"
+  ],
+  "5": [
+   "tryg-rownania"
+  ],
+  "6": [
+   "tales"
+  ],
+  "7": [
+   "optymalizacja"
+  ],
+  "8": [
+   "nierownosci-wymierne"
+  ],
+  "9": [
+   "viete",
+   "kwadratowa-parametr"
+  ],
+  "10": [
+   "przekroje",
+   "ostroslupy"
+  ],
+  "11": [
+   "sinusy-cosinusy",
+   "okrag-wpisany-opisany"
+  ],
+  "12": [
+   "geometria-analityczna-zlozone"
+  ],
+  "2.1": [
+   "funkcja-wlasnosci"
+  ],
+  "2.2": [
+   "kwadratowa-parametr",
+   "funkcja-wlasnosci"
+  ]
+ },
+ "MMAP-P0-100-2312": {
+  "1": [
+   "potegi-dzialania",
+   "pierwiastki"
+  ],
+  "2": [
+   "logarytm-obliczanie"
+  ],
+  "3": [
+   "procent-skladany"
+  ],
+  "4": [
+   "przedzialy-zbiory",
+   "wartosc-rownania"
+  ],
+  "5": [
+   "dowod-podzielnosc"
+  ],
+  "6": [
+   "uklad-rownan"
+  ],
+  "7": [
+   "wyrazenia-wymierne"
+  ],
+  "8": [
+   "wielomian-rownania"
+  ],
+  "9": [
+   "wielomian-rownania"
+  ],
+  "10": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "funkcja-wykladnicza"
+  ],
+  "13": [
+   "ciag-arytmetyczny"
+  ],
+  "14": [
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-geometryczny"
+  ],
+  "16": [
+   "tryg-dowolny-kat",
+   "tryg-tozsamosci"
+  ],
+  "17": [
+   "tryg-tozsamosci"
+  ],
+  "18": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "19": [
+   "uklad-rownan",
+   "prosta-rownanie"
+  ],
+  "20": [
+   "okrag-rownanie",
+   "styczna-okrag"
+  ],
+  "21": [
+   "trojkaty-pitagoras",
+   "odcinek-srodek-dlugosc"
+  ],
+  "22": [
+   "styczna-okrag"
+  ],
+  "23": [
+   "czworokaty-pola",
+   "tryg-trojkat-prostokatny"
+  ],
+  "24": [
+   "katy-srodkowe-wpisane"
+  ],
+  "25": [
+   "graniastoslupy"
+  ],
+  "26": [
+   "ostroslupy",
+   "katy-w-brylach"
+  ],
+  "27": [
+   "regula-mnozenia"
+  ],
+  "28": [
+   "prob-klasyczne"
+  ],
+  "30": [
+   "czworokaty-pola",
+   "kwadratowa-optymalizacja"
+  ],
+  "11.1": [
+   "kwadratowa-postacie"
+  ],
+  "11.2": [
+   "kwadratowa-postacie",
+   "nierownosc-kwadratowa"
+  ],
+  "11.3": [
+   "kwadratowa-postacie"
+  ],
+  "11.4": [
+   "przeksztalcenia-wykresow",
+   "kwadratowa-postacie"
+  ],
+  "29.1": [
+   "prob-klasyczne"
+  ],
+  "29.2": [
+   "statystyka-srednia-mediana"
+  ]
+ },
+ "MMAP-P0-100-2412": {
+  "1": [
+   "wartosc-rownania"
+  ],
+  "2": [
+   "pierwiastki",
+   "potegi-dzialania"
+  ],
+  "3": [
+   "dowod-podzielnosc",
+   "potegi-dzialania"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "procent-skladany"
+  ],
+  "6": [
+   "wyrazenia-wymierne"
+  ],
+  "7": [
+   "uklad-rownan"
+  ],
+  "8": [
+   "rownania-wymierne"
+  ],
+  "9": [
+   "nierownosc-kwadratowa",
+   "przedzialy-zbiory"
+  ],
+  "10": [
+   "funkcja-wlasnosci"
+  ],
+  "11": [
+   "funkcja-liniowa"
+  ],
+  "13": [
+   "logarytm-obliczanie",
+   "funkcja-wlasnosci"
+  ],
+  "14": [
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "18": [
+   "tryg-dowolny-kat",
+   "tryg-tozsamosci"
+  ],
+  "19": [
+   "czworokaty-pola",
+   "trojkaty-pitagoras"
+  ],
+  "20": [
+   "katy-srodkowe-wpisane"
+  ],
+  "21": [
+   "odcinek-srodek-dlugosc",
+   "geometria-analityczna-zlozone"
+  ],
+  "22": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "23": [
+   "okrag-rownanie"
+  ],
+  "24": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "25": [
+   "graniastoslupy"
+  ],
+  "26": [
+   "bryly-obrotowe",
+   "tryg-trojkat-prostokatny"
+  ],
+  "27": [
+   "regula-mnozenia"
+  ],
+  "28": [
+   "prob-klasyczne"
+  ],
+  "29": [
+   "statystyka-srednia-mediana"
+  ],
+  "30": [
+   "kwadratowa-optymalizacja",
+   "graniastoslupy"
+  ],
+  "12.1": [
+   "kwadratowa-postacie",
+   "funkcja-wlasnosci"
+  ],
+  "12.2": [
+   "kwadratowa-postacie"
+  ],
+  "12.3": [
+   "przeksztalcenia-wykresow",
+   "kwadratowa-postacie"
+  ],
+  "17.1": [
+   "sinusy-cosinusy"
+  ],
+  "17.2": [
+   "tryg-trojkat-prostokatny"
+  ]
+ },
+ "MMAP-R0-100-2412": {
+  "1": [
+   "funkcja-wykladnicza"
+  ],
+  "2": [
+   "styczna-okrag",
+   "podobienstwo-trojkatow"
+  ],
+  "3": [
+   "bryly-obrotowe"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "prob-warunkowe"
+  ],
+  "6": [
+   "wartosc-rownania"
+  ],
+  "7": [
+   "okrag-rownanie"
+  ],
+  "8": [
+   "granica-ciagu",
+   "ciag-arytmetyczny"
+  ],
+  "9": [
+   "tryg-rownania"
+  ],
+  "10": [
+   "ciag-arytmetyczny"
+  ],
+  "11": [
+   "kwadratowa-parametr",
+   "viete"
+  ],
+  "12": [
+   "sinusy-cosinusy"
+  ],
+  "13.1": [
+   "geometria-analityczna-zlozone"
+  ],
+  "13.2": [
+   "optymalizacja",
+   "monotonicznosc-ekstrema"
+  ]
+ },
+ "MMAP-P0-100-2601": {
+  "1": [
+   "zadanie-z-trescia"
+  ],
+  "2": [
+   "pierwiastki"
+  ],
+  "3": [
+   "potegi-dzialania"
+  ],
+  "4": [
+   "logarytm-obliczanie"
+  ],
+  "5": [
+   "dowod-podzielnosc",
+   "wzory-skroconego-mnozenia"
+  ],
+  "6": [
+   "wyrazenia-wymierne"
+  ],
+  "7": [
+   "rownanie-iloczynowe",
+   "nierownosc-kwadratowa"
+  ],
+  "8": [
+   "nierownosc-kwadratowa"
+  ],
+  "9": [
+   "uklad-rownan"
+  ],
+  "10": [
+   "funkcja-liniowa"
+  ],
+  "12": [
+   "kwadratowa-postacie"
+  ],
+  "13": [
+   "funkcja-homograficzna"
+  ],
+  "14": [
+   "ciag-wzor-ogolny"
+  ],
+  "15": [
+   "ciag-arytmetyczny"
+  ],
+  "16": [
+   "ciag-geometryczny"
+  ],
+  "17": [
+   "tryg-dowolny-kat",
+   "tryg-tozsamosci"
+  ],
+  "18": [
+   "tryg-trojkat-prostokatny",
+   "trojkaty-pitagoras"
+  ],
+  "19": [
+   "okrag-wpisany-opisany"
+  ],
+  "20": [
+   "katy-srodkowe-wpisane"
+  ],
+  "21": [
+   "czworokaty-pola",
+   "trojkaty-pitagoras"
+  ],
+  "22": [
+   "katy-wielokaty"
+  ],
+  "23": [
+   "proste-rownolegle-prostopadle"
+  ],
+  "24": [
+   "geometria-analityczna-zlozone",
+   "odcinek-srodek-dlugosc"
+  ],
+  "25": [
+   "graniastoslupy",
+   "trojkaty-pitagoras"
+  ],
+  "26": [
+   "katy-w-brylach",
+   "ostroslupy"
+  ],
+  "27": [
+   "bryly-obrotowe",
+   "podobienstwo-trojkatow"
+  ],
+  "28": [
+   "regula-mnozenia"
+  ],
+  "29": [
+   "prob-klasyczne"
+  ],
+  "30": [
+   "statystyka-srednia-mediana"
+  ],
+  "31": [
+   "statystyka-dane",
+   "statystyka-srednia-mediana"
+  ],
+  "11.1": [
+   "funkcja-wlasnosci"
+  ],
+  "11.2": [
+   "funkcja-wlasnosci"
+  ],
+  "11.3": [
+   "funkcja-wlasnosci"
+  ],
+  "32.1": [
+   "kwadratowa-optymalizacja"
+  ],
+  "32.2": [
+   "kwadratowa-optymalizacja"
+  ]
+ }
+}
