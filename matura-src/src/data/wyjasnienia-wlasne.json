@@ -115,5 +115,130 @@
   "Pochodna: P′(a) = −1/2 + 2/a² = (4 − a²)/(2a²). Mianownik jest dodatni, więc P′(a) = 0 dla a² = 4, a z a < 0 mamy a = −2.",
   "Dla a < −2 jest P′(a) < 0 (pole maleje), a dla −2 < a < 0 jest P′(a) > 0 (pole rośnie). Zatem dla a = −2 pole jest najmniejsze.",
   "Prosta o współczynniku −2 przez K = (1, 2): y = −2(x − 1) + 2 = −2x + 4."
+ ],
+ "MMAP-P0-100-2505-n10": [
+  "Wymnażamy i przenosimy wszystko na lewą stronę: 6x² − 11x + 3 < 0.",
+  "Δ = (−11)² − 4 · 6 · 3 = 121 − 72 = 49, √Δ = 7. Pierwiastki: x₁ = (11 − 7)/12 = 1/3, x₂ = (11 + 7)/12 = 3/2.",
+  "Parabola ma ramiona w górę, a szukamy wartości ujemnych, więc bierzemy część między pierwiastkami: x ∈ (1/3, 3/2)."
+ ],
+ "MMAP-P0-100-2505-n11": [
+  "Dziedzina: od −4 (kółko zamalowane) do 4 (kółko puste), czyli [−4, 4).",
+  "Wartości: najwyższa to 3, a na końcu wykres schodzi do −3, ale tej wartości nie osiąga. Zbiór wartości: (−3, 3].",
+  "Dodatnie wartości: wykres jest nad osią Ox od −4 aż do miejsca zerowego 3, bo −3x + 9 > 0 dla x < 3. Odpowiedź: [−4, 3).",
+  "Wartość 3 wykres przyjmuje na całym poziomym odcinku, razem z punktem x = −2 (tam −2 + 5 = 3). Odpowiedź: [−2, 2]."
+ ],
+ "MMAP-P0-100-2505-n12-3": [
+  "g(x) = 0 oznacza f(x) − 3 = 0, czyli f(x) = 3. Szukamy miejsc, w których f ma wartość 3.",
+  "Z rysunku f(0) = 3, więc x₁ = 0. Parabola jest symetryczna względem prostej x = 3, więc drugi taki punkt to x₂ = 6.",
+  "Suma: 0 + 6 = 6."
+ ],
+ "MMAP-P0-100-2505-n30": [
+  "Dodajemy liczby uczniów: 1 + 3 + 4 + 4 + 5 + 7 = 24. Mediana to średnia 12. i 13. oceny po ustawieniu od najmniejszej.",
+  "Zliczamy po kolei: 1, 4, 8, 12, 17. Zatem 12. ocena to 4, a 13. to 5. Mediana = (4 + 5)/2 = 4,5.",
+  "Dominanta to ocena, która wystąpiła najczęściej: 6 (7 razy)."
+ ],
+ "MMAP-P0-100-2506-n1": [
+  "|x − 6| = 4 oznacza, że x leży w odległości 4 od liczby 6: x = 10 lub x = 2.",
+  "Iloczyn rozwiązań: 10 · 2 = 20. Odpowiedź B."
+ ],
+ "MMAP-P0-100-2506-n9": [
+  "Wymnażamy i przenosimy na lewą stronę: x² + 4x − x + 2 < 0, czyli x² + 3x + 2 < 0.",
+  "Δ = 3² − 4 · 1 · 2 = 1. Pierwiastki: x₁ = (−3 − 1)/2 = −2, x₂ = (−3 + 1)/2 = −1.",
+  "Ramiona paraboli są w górę, a szukamy wartości ujemnych, więc bierzemy część między pierwiastkami: x ∈ (−2, −1)."
+ ],
+ "MMAP-P0-100-2506-n10": [
+  "Dziedzina: od −5 (kółko puste) do 3 (kółko zamalowane), czyli (−5, 3].",
+  "Najniższa wartość to 0, a najwyższa to 3, osiągana dla x = 3. Zbiór wartości: [0, 3].",
+  "Miejsca zerowe to cały poziomy odcinek na osi Ox: [−2, 1].",
+  "f(−3) = 3 − 2 = 1, więc szukamy f(x) < 1. Na pierwszym odcinku jest tak dla x > −3, potem wartość to 0, a za x = 1 wartości są większe od 1. Odpowiedź: (−3, 1]."
+ ],
+ "MMAP-P0-100-2506-n17": [
+  "W liczniku wyłączamy sin 25° przed nawias: sin 25° · (sin² 25° + cos² 25°).",
+  "Z jedynki trygonometrycznej nawias jest równy 1, więc zostaje sin 25°/cos 25° = tg 25°. Odpowiedź C."
+ ],
+ "MMAP-P0-100-2506-n30": [
+  "Liczba uczniów: 4 + 2 + 5 + 5 + 11 + 5 = 32. Suma punktów: 0 · 4 + 1 · 2 + 2 · 5 + 3 · 5 + 4 · 11 + 5 · 5 = 96. Średnia = 96/32 = 3.",
+  "Wynik niższy od średniej mają uczniowie z 0, 1 lub 2 punktami: 4 + 2 + 5 = 11.",
+  "Mediana to średnia 16. i 17. wyniku. Zliczamy: 4, 6, 11, 16, 27. Zatem 16. wynik to 3, a 17. to 4. Mediana = 3,5.",
+  "Dominanta to wynik, który wystąpił najczęściej: 4 (11 uczniów)."
+ ],
+ "MMAP-P0-100-2508-n9": [
+  "Przenosimy na lewą stronę: −3x² − 6x + 9 > 0. Dzielimy przez −3 i odwracamy znak: x² + 2x − 3 < 0.",
+  "Δ = 2² − 4 · 1 · (−3) = 16, √Δ = 4. Pierwiastki: x₁ = (−2 − 4)/2 = −3, x₂ = (−2 + 4)/2 = 1.",
+  "Ramiona paraboli są w górę, a szukamy wartości ujemnych, więc bierzemy część między pierwiastkami: x ∈ (−3, 1)."
+ ],
+ "MMAP-P0-100-2508-n12-1": [
+  "Wykres przecina oś Ox w punkcie x = 1, bo 1 − 1 = 0. W punkcie x = −5 jest puste kółko, więc −5 nie jest miejscem zerowym. Miejsce zerowe to 1.",
+  "Obie liczby −2 i 2 są w drugim przedziale: f(−2) = −2 − 1 = −3, f(2) = 2 − 1 = 1.",
+  "f(−2) + 3 · f(2) = −3 + 3 · 1 = 0."
+ ],
+ "MMAP-P0-100-2508-n12-2": [
+  "Najniższy punkt wykresu to (−3, −4), a najwyższy to (4, 3). Zbiór wartości: [−4, 3].",
+  "Pierwsza część: −2x − 10 < −2, więc −2x < 8, czyli x > −4 (dzielimy przez liczbę ujemną, znak się odwraca).",
+  "Druga część: x − 1 < −2, czyli x < −1. Razem dostajemy przedział (−4, −1)."
+ ],
+ "MMAP-P0-100-2508-n24": [
+  "Proste są równoległe, gdy mają równe współczynniki kierunkowe: 3 − m = m + 3.",
+  "Stąd −2m = 0, czyli m = 0. Sprawdzenie: obie proste mają współczynnik 3."
+ ],
+ "MMAP-P0-100-2508-n27": [
+  "Objętość walca: V = πr²h. Podstawiamy r = 2: π · 4 · h = 16π².",
+  "Dzielimy obie strony przez 4π: h = 4π. Odpowiedź D."
+ ],
+ "MMAP-P0-100-2508-n30": [
+  "Dominanta to wynik, który wystąpił najczęściej: 1 usterka (16 samochodów).",
+  "Samochodów jest 16 + 10 + 6 + 2 + 2 = 36. Suma usterek: 16 + 20 + 18 + 8 + 10 = 72. Średnia = 72/36 = 2.",
+  "Co najmniej dwie usterki miało 10 + 6 + 2 + 2 = 20 samochodów, a dokładnie jedną 16. Szukany procent: 20/16 · 100% = 125%."
+ ],
+ "MMAP-R0-100-2506-n3": [
+  "Iloczyn cyfr ma być parzysty i mniejszy od 5, więc jest równy 0, 2 lub 4.",
+  "Iloczyn 0: co najmniej jedna cyfra to 0. Od wszystkich liczb sześciocyfrowych odejmujemy te bez zera: 900000 − 9⁶ = 900000 − 531441 = 368559.",
+  "Iloczyn 2: jedna dwójka i pięć jedynek, czyli 6 liczb. Iloczyn 4: jedna czwórka i pięć jedynek (6 liczb) albo dwie dwójki i cztery jedynki (6 · 5 : 2 = 15 liczb), razem 21.",
+  "Wszystkich liczb jest 368559 + 6 + 21 = 368586."
+ ],
+ "MMAP-P0-100-2405-n14-1": [
+  "Wykres przecina oś Ox w punktach x = −2 oraz x = 4.",
+  "Między tymi punktami wykres jest nad osią. Nierówność dopuszcza też zero, więc końce należą: [−2, 4]."
+ ],
+ "MMAP-P0-100-2405-n26": [
+  "Stosunek objętości brył podobnych to k³: 512/64 = 8, więc k = 2.",
+  "Stosunek pól powierzchni to k² = 2² = 4."
+ ],
+ "MMAP-P0-100-2406-n9": [
+  "Suma współczynników wielomianu to jego wartość dla x = 1, bo wtedy a · 1 + b · 1 + c · 1 + d = a + b + c + d.",
+  "W(1) = F(1) · G(1) = (2 − 3)² · (3 − 2) = 1 · 1 = 1."
+ ],
+ "MMAP-P0-100-2406-n11-1": [
+  "Prosta y = 2 przecina wykres w punktach (0, 2) i (4, 2).",
+  "Między nimi wykres leży poniżej 2. Nierówność dopuszcza też równość, więc końce należą: [0, 4]."
+ ],
+ "MMAP-P0-100-2408-n1": [
+  "|x + 1| < 3 oznacza −3 < x + 1 < 3, czyli −4 < x < 2.",
+  "Liczby całkowite w tym przedziale: −3, −2, −1, 0, 1. Jest ich 5. Odpowiedź C."
+ ],
+ "MMAP-P0-100-2408-n10": [
+  "Współczynnik kierunkowy prostej to tangens kąta nachylenia do osi Ox: tg α = √3/3.",
+  "Kąt ostry o takim tangensie to 30°, więc sin α = sin 30° = 1/2."
+ ],
+ "MMAP-R0-100-2406-n1": [
+  "Gdy t rośnie bez końca, 2^(−0,05t) dąży do 0, więc masa dąży do b. Stąd b = m₀/9. Z m(0) = a + b = m₀ mamy a = 8m₀/9.",
+  "Przereagowało 87,5%, więc zostało 12,5% = 1/8 masy: m₀/8 = 8m₀/9 · 2^(−0,05t) + m₀/9.",
+  "Dzielimy przez m₀ i odejmujemy 1/9: 1/8 − 1/9 = 1/72, więc 8/9 · 2^(−0,05t) = 1/72, czyli 2^(−0,05t) = 1/64 = 2⁻⁶.",
+  "Porównujemy wykładniki: 0,05t = 6, więc t = 120 sekund."
+ ],
+ "MMAP-P0-100-2412-n9": [
+  "Wymnażamy i przenosimy na lewą stronę: x² − 6x − 7 ≤ 0.",
+  "Δ = (−6)² − 4 · 1 · (−7) = 64, √Δ = 8. Pierwiastki: x₁ = (6 − 8)/2 = −1, x₂ = (6 + 8)/2 = 7.",
+  "Ramiona paraboli są w górę, więc wartości niedodatnie są między pierwiastkami. Znak ≤ oznacza, że końce należą: x ∈ [−1, 7]."
+ ],
+ "MMAP-P0-100-2412-n10": [
+  "Dziedzina: od −4 (kółko puste) do 4 (kółko zamalowane), czyli (−4, 4].",
+  "Najniższa wartość to −1 (dla x = 2), a najwyższa to 3. Zbiór wartości: [−1, 3].",
+  "Wartości ujemne: wykres jest pod osią Ox między miejscami zerowymi 1 i 3, bez nich samych: (1, 3).",
+  "Największą wartość 3 wykres ma na poziomym odcinku: (−4, −2]."
+ ],
+ "MMAP-P0-100-2412-n29": [
+  "Suma książek: 4 · 5 + 5 · 8 + 6 · 12 + 7 · 13 + 8 · 12 = 20 + 40 + 72 + 91 + 96 = 319. Średnia = 319/50 = 6,38.",
+  "Mediana 50 liczb to średnia 25. i 26. wyniku. Zliczamy: 5, 13, 25, 38. Zatem 25. wynik to 6, a 26. to 7. Mediana = 6,5."
  ]
 }

@@ -18,9 +18,9 @@ describe('own explanations for CKE maths tasks', () => {
     expect(steps.length).toBeLessThanOrEqual(4);
     for (const s of steps) expect(s).not.toMatch(/\$|\\|—/);
   });
-  it('every maths task from the 2026 sheets has an explanation', () => {
+  it('every maths task from the 2024-2026 sheets has an explanation', () => {
     const missing = tasks
-      .filter((x) => /-26\d\d$/.test(x.id))
+      .filter((x) => /-2[456]\d\d$/.test(x.id))
       .flatMap((x) => x.ids)
       .filter((id) => !(id in cke) && !(id in own) && !(id in closed));
     expect(missing).toEqual([]);
