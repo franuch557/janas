@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadPack } from '../store/catalog';
-import { bookLabel, displayNr, type CkePack } from '../logic/cke';
+import { bookLabel, isOwnId, displayNr, type CkePack } from '../logic/cke';
 import type { AppTask } from '../store/derived';
 import { useStore } from '../store/AppStore';
 import { Icon } from './icons';
+import { MathText } from './MathText';
 
 export const ZADANIA_INFO_NOTE = 'Materiał pobrany z portalu zadania.info';
 
@@ -30,6 +31,7 @@ const LEVEL = { podstawowy: 'poziom podstawowy', rozszerzony: 'poziom rozszerzon
 
 export function captionFor(t: AppTask, kind: 'zad' | 'odp', level?: 'podstawowy' | 'rozszerzony'): string {
   if (t.user) return t.user.source === 'zadania.info' ? `${ZADANIA_INFO_NOTE}${t.user.ref ? `, zadanie ${t.user.ref}` : ''}` : 'Zadanie dodane przez ciebie';
+  if (isOwnId(t.examId)) return `${t.label}${kind === 'odp' ? ', rozwiązanie' : level ? `, ${LEVEL[level]}` : ''}. Napisane dla tej aplikacji, nie pochodzi z arkusza CKE`;
   const n = displayNr(t.nr);
   const what = n.startsWith('temat') ? `wypracowanie, ${n}` : `zadanie ${n}`;
   if (t.session === 'zbiór') return `${bookLabel(t.examId)} ${t.year}${kind === 'odp' ? ', zasady oceniania' : level ? `, ${LEVEL[level]}` : ''}, ${what}`;
@@ -88,7 +90,7 @@ export function Sheetimg({ src, alt }: { src: string; alt: string }) {
 /** Kartka z treścią zadania (obraz z arkusza CKE albo zrzut ekranu ucznia). */
 export function TaskSheet({ task, kind = 'zad', level, showContext = true }: { task: AppTask; kind?: 'zad' | 'odp'; level?: 'podstawowy' | 'rozszerzony'; showContext?: boolean }) {
   const { loadImage } = useStore();
-  const { pack, error, retry } = usePack(task.user ? null : task.examId);
+  const { pack, error, retry } = usePack(task.user || task.text ? null : task.examId);
   const [userImg, setUserImg] = useState<string | null>(null);
   const [userErr, setUserErr] = useState(false);
   useEffect(() => {
@@ -111,6 +113,18 @@ export function TaskSheet({ task, kind = 'zad', level, showContext = true }: { t
       <figure style={{ margin: 0 }} className="stack-2">
         {task.user.imageId ? userImg ? <Sheetimg src={userImg} alt="Treść zadania" /> : <div className="kartka-ph">{userErr ? 'Nie udało się wczytać zrzutu ekranu.' : 'Ładowanie zadania…'}</div> : null}
         {task.user.text ? <div className="kartka text">{task.user.text}</div> : null}
+        <figcaption className="caption">{caption}</figcaption>
+      </figure>
+    );
+  }
+  if (task.text) {
+    // rozwiązanie zadania własnego pokazuje „Wyjaśnienie krok po kroku”
+    if (kind === 'odp') return null;
+    return (
+      <figure style={{ margin: 0 }} className="stack-2">
+        <div className="kartka text own-text">
+          <MathText text={task.text} />
+        </div>
         <figcaption className="caption">{caption}</figcaption>
       </figure>
     );
@@ -146,7 +160,7 @@ export function TaskSheet({ task, kind = 'zad', level, showContext = true }: { t
  * na komputerze zawsze widoczny w lewej kolumnie.
  */
 export function ContextSheet({ task, collapsible }: { task: AppTask; collapsible: boolean }) {
-  const { pack, error, retry } = usePack(task.user ? null : task.examId);
+  const { pack, error, retry } = usePack(task.user || task.text ? null : task.examId);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
   if (!task.context || task.user) return null;

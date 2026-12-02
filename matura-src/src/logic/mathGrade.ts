@@ -13,6 +13,8 @@ export interface MathParams {
   minWork: number;
   /** Ile punktów najwyżej za sam wynik bez rozwiązania. */
   bareCap: number;
+  /** Dokładny klucz (zadania własne): liczby z samego wyniku nie są obliczeniami. */
+  strict?: boolean;
 }
 export const DEFAULT_MATH_PARAMS: MathParams = { coverage: 0.75, minWork: 2, bareCap: 1 };
 
@@ -49,7 +51,7 @@ export function intervalsIn(s: string): Interval[] {
   return out;
 }
 const sameIv = (a: Interval, b: Interval) => (a.lo === b.lo || close(a.lo, b.lo)) && (a.hi === b.hi || close(a.hi, b.hi)) && (a.loC === b.loC || !Number.isFinite(a.lo)) && (a.hiC === b.hiC || !Number.isFinite(a.hi));
-const looksInterval = (s: string) => /[[\]⟨⟩∞]/.test(s);
+const looksInterval = (s: string) => /[[\]⟨⟩∞∈]/.test(s);
 
 /** Jednostki na końcu wyniku („4,5 m”, „12 cm²”, „30°”) nie są częścią wartości. */
 const stripUnits = (s: string) => s.replace(/\s*\((?:mm|cm|dm|km|m|j)\^?[23²³]?\s*\)\s*$/i, '').replace(/\s*(?:mm|cm|dm|km|m|kg|g|zł|h|min|s|l|ha|j)(?:\^?[23²³])?\s*$/i, '').replace(/\s*(?:°\s*C|°|%|stopni\w*|zł|złotych|km\/h|m\/s)\s*\.?$/i, '');
@@ -246,6 +248,8 @@ export interface MathKey {
   levels: KeyLevel[];
   answers?: string[];
   proof?: boolean;
+  /** Klucz zadania własnego: poziom wymaga wszystkich wyników, nie części. */
+  strict?: boolean;
   /** Wynik końcowy ze wzorcowego rozwiązania CKE (gdy opis najwyższego poziomu ma rozbity wzór). */
   final?: string[];
 }
@@ -296,6 +300,7 @@ const CONCLUSION = /co należało|c\.?\s?n\.?\s?[dw]\.?|zatem|więc|stąd|dlateg
 
 /** Ocena według klucza aplikacji: odpowiedź krótka, poziomy, dowód (pełne punkty po krokach z klucza i wniosku). */
 export function gradeTask(key: MathKey, max: number, text: string, params: MathParams = DEFAULT_MATH_PARAMS): MathGrade | null {
+  if (key.strict) params = { ...params, coverage: 1, strict: true };
   const hasTopFacts = key.levels.some((l) => l.points === max && l.alts.some((a) => factsOf(a).length));
   if (key.answers?.length) {
     const g = gradeAnswers(key.answers, max, text);
@@ -345,6 +350,14 @@ export function workBeyond(w: Work, result: Fact[]): number {
   return own.size + eqs.length;
 }
 
+/** Ile obliczeń jest w rozwiązaniu poza wynikiem. Dokładny klucz odejmuje też liczby i wiersze samego wyniku. */
+export function solutionWork(w: Work, result: Fact[], text: string, strict?: boolean): number {
+  if (!strict) return Math.max(workBeyond(w, result), mathLineCount(text) - 1);
+  const bare = workOf(result.map((f) => f.text).join('\n')).values;
+  const own = new Set(w.values.filter((v) => !bare.some((x) => close(x, v))).map((v) => v.toPrecision(8)));
+  return Math.max(own.size, mathLineCount(text) - Math.max(1, result.length));
+}
+
 /** Ocena rozwiązania: najwyższy poziom, którego któryś wariant ma pokryte fakty. */
 export function gradeMath(levels: KeyLevel[], max: number, answer: string, params: MathParams = DEFAULT_MATH_PARAMS): MathGrade | null {
   if (!answer.trim()) return null;
@@ -371,7 +384,7 @@ export function gradeMath(levels: KeyLevel[], max: number, answer: string, param
   let points = best.points;
   // sam wynik bez rozwiązania: CKE zwykle przyznaje najwyżej 1 pkt (liczę kroki poza wynikiem)
   const topFacts = sorted.filter((l) => l.points === max).flatMap((l) => l.alts.flatMap((a) => factsOf(a)));
-  const work = Math.max(workBeyond(w, topFacts), mathLineCount(answer) - 1);
+  const work = solutionWork(w, topFacts, answer, params.strict);
   if (points === max && max > 1 && work < params.minWork) points = Math.min(points, params.bareCap);
   return { points, max, found: best.found, missing: points < max ? topMissing : best.missing, confident: true };
 }

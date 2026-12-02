@@ -15,8 +15,11 @@ import { Icon } from '../ui/icons';
 import { compressImage } from './AddTask';
 
 /** Obrazy zadania z pakietu: treść, materiał i (opcjonalnie) klucz z zasad oceniania. */
+/** Zadanie własne nie ma obrazu, więc treść idzie do modelu razem z nazwą. */
+export const aiLabel = (t: AppTask) => (t.text ? `${t.label} (treść: ${t.text})` : t.label);
+
 export async function taskImageUrls(t: AppTask, withKey: boolean): Promise<{ zad: string | null; ctx: string | null; odp: string | null }> {
-  if (t.user || !t.examId) return { zad: null, ctx: null, odp: null };
+  if (t.user || t.text || !t.examId) return { zad: null, ctx: null, odp: null };
   try {
     const pack = await loadPack(t.examId);
     return { zad: pack.zad[t.nr] ?? null, ctx: t.context ? pack.ctx[t.context] ?? null : null, odp: withKey ? pack.odp[t.nr] ?? null : null };
@@ -69,7 +72,7 @@ export function OpenGrader({ t, onGraded, initialText = '' }: { t: AppTask; onGr
     const r = await call.run(async (s, o) => {
       const images = await imagesFor([urls.zad, urls.ctx, urls.odp, photo]);
       const raw = await s.json(
-        gradePrompt({ subject: sub.name.toLowerCase(), label: t.label, max: t.maxPoints, answer: text.trim(), hasPhoto: !!photo && images.length > 1, hasKey: !!urls.odp, memory: memoryHint(data.memory, t.subjectId, t.topics[0] ?? null) }),
+        gradePrompt({ subject: sub.name.toLowerCase(), label: aiLabel(t), max: t.maxPoints, answer: text.trim(), hasPhoto: !!photo && images.length > 1, hasKey: !!urls.odp, memory: memoryHint(data.memory, t.subjectId, t.topics[0] ?? null) }),
         { signal: o.signal, images, cache: false },
       );
       return parseGrade(raw, t.maxPoints);
@@ -147,7 +150,7 @@ export function Explain({ t }: { t: AppTask }) {
     const urls = await taskImageUrls(t, stage === 'full');
     const res = await call.run(async (s, o) => {
       const images = await imagesFor([urls.zad, urls.ctx, urls.odp]);
-      const r = await s(explainPrompt({ stage, subject: sub.name.toLowerCase(), label: t.label, memory, hasKey: !!urls.odp, hint: ex?.hint }), { signal: o.signal, onText: o.onText, images });
+      const r = await s(explainPrompt({ stage, subject: sub.name.toLowerCase(), label: aiLabel(t), memory, hasKey: !!urls.odp, hint: ex?.hint }), { signal: o.signal, onText: o.onText, images });
       return r.text;
     });
     if (res) save((e) => ({ ...e, [stage]: res }));
@@ -160,7 +163,7 @@ export function Explain({ t }: { t: AppTask }) {
     setQ('');
     save((e) => ({ ...e, chat: turns }));
     const res = await call.run(async (s, o) => {
-      const r = await s([{ role: 'user', content: chatIntro({ subject: sub.name.toLowerCase(), label: t.label, hint: ex?.hint ?? null, full: ex?.full ?? null, memory }) }, ...turns], { signal: o.signal, onText: o.onText, cache: false });
+      const r = await s([{ role: 'user', content: chatIntro({ subject: sub.name.toLowerCase(), label: aiLabel(t), hint: ex?.hint ?? null, full: ex?.full ?? null, memory }) }, ...turns], { signal: o.signal, onText: o.onText, cache: false });
       return r.text;
     });
     if (res) {
@@ -245,7 +248,7 @@ export function CardsFromTask({ t }: { t: AppTask }) {
     const urls = await taskImageUrls(t, false);
     const cards = await call.run(async (s, o) => {
       const images = await imagesFor([urls.ctx, urls.zad]);
-      return parseCards(await s.json(cardsFromTaskPrompt(t.label), { signal: o.signal, images }), 15);
+      return parseCards(await s.json(cardsFromTaskPrompt(aiLabel(t)), { signal: o.signal, images }), 15);
     });
     if (!cards?.length) return;
     const now = Date.now();

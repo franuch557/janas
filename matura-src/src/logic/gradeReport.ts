@@ -2,7 +2,7 @@
 // Punkty liczy gradeTask (mathGrade.ts); tu rozpisuję, które etapy rozwiązanie spełnia,
 // czego brakuje i dlaczego wynik jest niższy niż maksimum. Raport pokazuję dopiero po sprawdzeniu.
 
-import { DEFAULT_MATH_PARAMS, factHit, factsOf, gradeTask, mathLineCount, workBeyond, workOf, type MathKey, type MathParams } from './mathGrade';
+import { DEFAULT_MATH_PARAMS, factHit, factsOf, gradeTask, solutionWork, workOf, type MathKey, type MathParams } from './mathGrade';
 
 export interface Stage {
   /** Liczba punktów za ten etap (próg z zasad oceniania). */
@@ -72,7 +72,7 @@ export function gradeReport(key: MathKey, max: number, text: string, params: Mat
   else {
     const topFacts = key.levels.filter((l) => l.points === max).flatMap((l) => l.alts.flatMap((a) => factsOf(a)));
     const allTop = topFacts.length > 0 && topFacts.every((f) => factHit(f, w) > 0);
-    const work = Math.max(workBeyond(w, topFacts), mathLineCount(text) - 1);
+    const work = solutionWork(w, topFacts, text, key.strict);
     if (allTop && work < params.minWork) tips.push('Wynik się zgadza, ale brakuje obliczeń. Za sam wynik bez rozwiązania można dostać najwyżej 1 pkt – zapisz kolejne kroki.');
     const next = list.find((s) => !s.met);
     if (next) tips.push(`Następny etap (${next.points} pkt): ${next.label.charAt(0).toLowerCase()}${next.label.slice(1)}.`);

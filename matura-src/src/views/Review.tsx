@@ -356,7 +356,7 @@ function Step({ t, nr, total, retry, onRated, onLater }: { t: AppTask; nr: numbe
         {t.context ? <ContextSheet task={t} collapsible /> : null}
       </div>
       {closed ? <AnswerCard answer={t.answer!} value={choice} onChange={(i, o) => !shown && setChoice((c) => ({ ...c, [i]: o }))} onAll={(v) => !shown && setChoice(v)} checked={shown} /> : null}
-      {!closed && !t.essay && !autoKind ? <OwnAnswer key={`own-${t.id}`} id={t.id} shown={shown} onCompare={reveal} /> : null}
+      {!closed && !t.essay && !autoKind ? <OwnAnswer key={`own-${t.id}`} id={t.id} own={!!t.text} shown={shown} onCompare={reveal} /> : null}
       {!shown ? (
         <>
           {hintSteps ? <HintSteps steps={hintSteps} shown={hints} onShow={() => setHints((h) => h + 1)} /> : null}

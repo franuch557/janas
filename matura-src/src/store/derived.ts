@@ -142,7 +142,7 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     const avail = [...tasks.values()].filter((t) => t.subjectId === s.id && hasImage(t) && !reported.has(t.id));
     available[s.id] = avail;
     const order = Object.entries(p).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-    diagnosis[s.id] = selectDiagnosis(avail.filter((t) => !t.user), order);
+    diagnosis[s.id] = selectDiagnosis(avail.filter((t) => !t.user && !t.text), order);
   }
 
   const plannable: PlanTask[] = SUBJECTS.flatMap((s) =>

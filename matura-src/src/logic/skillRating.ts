@@ -91,7 +91,7 @@ export function setSkillTasks(exams: CkeExam[], raw: unknown): void {
       const v = m[t.nr];
       const skills = (Array.isArray(v) ? v : v?.s ?? []).filter((s) => SKILL_BY_ID[s]);
       if (!skills.length) return;
-      TASKS.set(t.id, { skills, b: priorDifficulty({ level: e.level, maxPoints: t.maxPoints, closed: t.type === 'zamknięte', pos: n > 1 ? i / (n - 1) : 0.5 }) });
+      TASKS.set(t.id, { skills, b: priorDifficulty({ level: e.level, maxPoints: t.maxPoints, closed: t.type === 'zamknięte', pos: n > 1 && !t.text ? i / (n - 1) : 0.5 }) });
     });
   }
 }

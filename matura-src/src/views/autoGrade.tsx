@@ -16,7 +16,7 @@ type TextKeys = Record<string, { q: string | null; ex: [number, string][] }>;
 let mathKeys: Promise<{ keys: MathKeys; params: MathParams }> | null = null;
 let textKeys: Promise<{ keys: TextKeys; params: TextParams }> | null = null;
 const loadMath = () =>
-  (mathKeys ??= Promise.all([import('../data/klucze-matematyka.json'), import('../data/ocena-matematyka.json')]).then(([k, p]) => ({ keys: k.default as unknown as MathKeys, params: p.default.params })));
+  (mathKeys ??= Promise.all([import('../data/klucze-matematyka.json'), import('../data/ocena-matematyka.json'), import('../data/zadaniaWlasne')]).then(([k, p, w]) => ({ keys: { ...(k.default as unknown as MathKeys), ...w.OWN_KEYS }, params: p.default.params })));
 let engKeys: Promise<Record<string, EnglishItem[]>> | null = null;
 const loadEng = () => (engKeys ??= import('../data/klucze-angielski.json').then((k) => k.default as unknown as Record<string, EnglishItem[]>));
 const loadText = () =>
@@ -134,7 +134,7 @@ export function AutoGrader({ t, kind, initialText = '', onGraded, disabled }: { 
     setErr(null);
     try {
       const r = await autoGrade(t, kind, text, (p) => setProgress(p));
-      if (!r) setErr('Tego rozwiązania nie umiem sprawdzić automatycznie. Oceń je według zasad CKE poniżej.');
+      if (!r) setErr('Tego rozwiązania nie umiem sprawdzić automatycznie. Oceń je według punktacji poniżej.');
       else {
         setRes(r);
         onGraded(r);
@@ -198,14 +198,14 @@ export function AutoGrader({ t, kind, initialText = '', onGraded, disabled }: { 
  * Pole odpowiedzi do zadania otwartego bez klucza do automatycznego sprawdzania:
  * wpisana odpowiedź zostaje widoczna po odsłonięciu rozwiązania CKE, do porównania.
  */
-export function OwnAnswer({ id, shown, onCompare }: { id: string; shown: boolean; onCompare: () => void }) {
+export function OwnAnswer({ id, own, shown, onCompare }: { id: string; own?: boolean; shown: boolean; onCompare: () => void }) {
   const [text, setText] = useState('');
   if (shown)
     return text.trim() ? (
       <div className="card stack-2 own-answer">
         <h3>Twoja odpowiedź</h3>
         <p className="own-answer-text">{text}</p>
-        <span className="hint">Porównaj ją z rozwiązaniem CKE i oceń, ile punktów by dostała.</span>
+        <span className="hint">Porównaj ją z rozwiązaniem {own ? '' : 'CKE '}i oceń, ile punktów by dostała.</span>
       </div>
     ) : null;
   return (
@@ -213,10 +213,10 @@ export function OwnAnswer({ id, shown, onCompare }: { id: string; shown: boolean
       <div className="field">
         <label htmlFor={`own-${id}`}>Twoja odpowiedź</label>
         <textarea id={`own-${id}`} className="textarea" value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} placeholder="Wynik albo kluczowe kroki rozwiązania" />
-        <span className="hint">Tego zadania aplikacja nie sprawdza sama. Po porównaniu zobaczysz swoją odpowiedź obok rozwiązania CKE.</span>
+        <span className="hint">Tego zadania aplikacja nie sprawdza sama. Po porównaniu zobaczysz swoją odpowiedź obok rozwiązania{own ? '' : ' CKE'}.</span>
       </div>
       <button type="button" className="btn btn-secondary" disabled={!text.trim()} onClick={onCompare}>
-        Porównaj z rozwiązaniem CKE
+        Porównaj z rozwiązaniem{own ? '' : ' CKE'}
       </button>
     </div>
   );

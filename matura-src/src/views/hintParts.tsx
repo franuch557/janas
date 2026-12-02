@@ -6,8 +6,8 @@ import type { AppTask } from '../store/derived';
 
 let hintsData: Promise<Record<string, string[]>> | null = null;
 const loadHints = () =>
-  (hintsData ??= Promise.all([import('../data/wyjasnienia-wlasne.json'), import('../data/rozwiazania-matematyka.json')]).then(
-    ([own, cke]) => ({ ...own.default, ...cke.default }) as unknown as Record<string, string[]>,
+  (hintsData ??= Promise.all([import('../data/wyjasnienia-wlasne.json'), import('../data/rozwiazania-matematyka.json'), import('../data/zadaniaWlasne')]).then(
+    ([own, cke, w]) => ({ ...own.default, ...cke.default, ...w.OWN_STEPS }) as unknown as Record<string, string[]>,
   ));
 
 export function useHintSteps(t: AppTask): string[] | null {

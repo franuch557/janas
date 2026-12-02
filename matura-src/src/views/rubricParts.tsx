@@ -5,12 +5,12 @@ import { useState } from 'react';
 import type { Rubric } from '../logic/cke';
 import { matchResult } from '../logic/rubric';
 
-export function RubricGrader({ id, rubric, value, onChange, initialText = '', disabled }: { id: string; rubric: Rubric; value: number | null; onChange: (pts: number) => void; initialText?: string; disabled?: boolean }) {
+export function RubricGrader({ id, own, rubric, value, onChange, initialText = '', disabled }: { id: string; own?: boolean; rubric: Rubric; value: number | null; onChange: (pts: number) => void; initialText?: string; disabled?: boolean }) {
   const [res, setRes] = useState(initialText);
   const m = matchResult(res, rubric.result);
   return (
     <div className="card stack-2 rubric">
-      <h3>Oceń według zasad CKE</h3>
+      <h3>{own ? 'Oceń według punktacji' : 'Oceń według zasad CKE'}</h3>
       {rubric.result ? (
         <div className="field">
           <label htmlFor={`res-${id}`}>Twój wynik końcowy</label>
@@ -35,7 +35,7 @@ export function RubricGrader({ id, rubric, value, onChange, initialText = '', di
           </button>
         ))}
       </div>
-      <p className="small muted">Opis poziomów pochodzi z zasad oceniania CKE. Wzory i szczegóły są na obrazie zasad.</p>
+      {own ? null : <p className="small muted">Opis poziomów pochodzi z zasad oceniania CKE. Wzory i szczegóły są na obrazie zasad.</p>}
     </div>
   );
 }

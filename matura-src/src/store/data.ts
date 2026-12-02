@@ -7,9 +7,9 @@ import { setKatex } from '../ui/MathText';
 let loading: Promise<void> | null = null;
 
 export function loadData(): Promise<void> {
-  return (loading ??= Promise.all([import('../../data/exams.json'), import('./booksData'), import('katex'), import('../../data/umiejetnosci-zadan.json')]).then(([ex, books, k, sk]) => {
+  return (loading ??= Promise.all([import('../../data/exams.json'), import('./booksData'), import('katex'), import('../../data/umiejetnosci-zadan.json'), import('../data/zadaniaWlasne')]).then(([ex, books, k, sk, own]) => {
     setKatex(k.default);
-    setExams(ex.default, sk.default);
+    setExams({ exams: [...ex.default.exams, own.OWN_EXAM] }, { ...sk.default, ...own.OWN_SKILLS });
     setBooksData(books.default);
   }));
 }

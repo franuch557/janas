@@ -329,7 +329,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
                     {!revealed && !autoKind ? <p className="muted">Rozwiąż na kartce albo wpisz odpowiedź poniżej.</p> : null}
                     {autoKind && !revealed ? null : (
                       <button type="button" className="btn btn-secondary btn-block" onClick={() => setRevealed((r) => !r)} aria-expanded={revealed}>
-                        {revealed ? 'Ukryj rozwiązanie CKE' : 'Pokaż rozwiązanie CKE'}
+                        {`${revealed ? 'Ukryj' : 'Pokaż'} rozwiązanie${t.text ? '' : ' CKE'}`}
                       </button>
                     )}
                   </>
@@ -365,10 +365,11 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
                 Nie wiem – pokaż rozwiązanie
               </button>
             ) : null}
-            {!t.auto && !t.essay && !autoKind ? <OwnAnswer key={`own-${t.id}`} id={t.id} shown={revealed || checked || !!grade} onCompare={() => setRevealed(true)} /> : null}
+            {!t.auto && !t.essay && !autoKind ? <OwnAnswer key={`own-${t.id}`} id={t.id} own={!!t.text} shown={revealed || checked || !!grade} onCompare={() => setRevealed(true)} /> : null}
             {!t.auto && t.rubric && !grade && (revealed || checked) ? (
               <RubricGrader
                 id={t.id}
+                own={!!t.text}
                 rubric={t.rubric}
                 value={self}
                 disabled={checked}

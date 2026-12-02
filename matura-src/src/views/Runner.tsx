@@ -29,7 +29,7 @@ import { Icon } from '../ui/icons';
 import { go, goBack } from '../ui/router';
 import { CriteriaForm, criteriaComplete, criteriaSum, WordCounter } from './sessionParts';
 import { shortTopic, taskPlanItem, typeText, usePlanEdit } from './planParts';
-import { EssayGrader, OpenGrader, taskImageUrls } from './aiParts';
+import { EssayGrader, OpenGrader, aiLabel, taskImageUrls } from './aiParts';
 import { AiStatus, imagesFor, useAi, useAiCall } from '../ui/ai';
 import { gradePrompt, parseGrade } from '../logic/ai';
 import { memoryHint } from '../logic/memory';
@@ -525,7 +525,7 @@ function Grading({ s, tasks, title, onDone }: { s: Session; tasks: AppTask[]; ti
                   <OpenGrader key={t.id} t={t} initialText={a.text ?? ''} onGraded={(r) => grade(r.points, undefined, 'claude', r.feedback)} />
                 )}
                 {autoKind && a.by !== 'claude' ? <AutoGrader key={`a-${t.id}`} t={t} kind={autoKind} initialText={a.text ?? ''} onGraded={(r) => grade(r.points, undefined, 'automat', r.feedback)} /> : null}
-                {t.rubric && a.by !== 'claude' ? <RubricGrader key={`r-${t.id}`} id={t.id} rubric={t.rubric} value={a.self ?? null} initialText={a.text ?? ''} onChange={(v) => grade(v)} /> : null}
+                {t.rubric && a.by !== 'claude' ? <RubricGrader key={`r-${t.id}`} id={t.id} own={!!t.text} rubric={t.rubric} value={a.self ?? null} initialText={a.text ?? ''} onChange={(v) => grade(v)} /> : null}
                 <SelfGrade max={t.maxPoints} value={a.self ?? null} onChange={(v) => grade(v)} />
               </>
             )}
@@ -563,7 +563,7 @@ function BulkGrader({ s, list }: { s: Session; list: AppTask[] }) {
       const r = await call.run(async (fn, o) => {
         const images = await imagesFor([urls.zad, urls.ctx, urls.odp]);
         const raw = await fn.json(
-          gradePrompt({ subject: subjectDef(t.subjectId)!.name.toLowerCase(), label: t.label, max: t.maxPoints, answer: (s.answers[t.id]?.text ?? '').trim(), hasPhoto: false, hasKey: !!urls.odp, memory: memoryHint(data.memory, t.subjectId, t.topics[0] ?? null) }),
+          gradePrompt({ subject: subjectDef(t.subjectId)!.name.toLowerCase(), label: aiLabel(t), max: t.maxPoints, answer: (s.answers[t.id]?.text ?? '').trim(), hasPhoto: false, hasKey: !!urls.odp, memory: memoryHint(data.memory, t.subjectId, t.topics[0] ?? null) }),
           { signal: o.signal, images, cache: false },
         );
         return parseGrade(raw, t.maxPoints);

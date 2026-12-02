@@ -14,7 +14,7 @@ const load = (name: 'mat' | 'own' | 'pol' | 'ang') => {
   if (!cache.has(name))
     cache.set(
       name,
-      (name === 'mat' ? import('../data/rozwiazania-matematyka.json') : name === 'own' ? import('../data/wyjasnienia-wlasne.json') : name === 'pol' ? import('../data/wyjasnienia-polski.json') : import('../data/klucze-angielski.json')).then((m) => m.default as Record<string, unknown>),
+      (name === 'mat' ? import('../data/rozwiazania-matematyka.json') : name === 'own' ? Promise.all([import('../data/wyjasnienia-wlasne.json'), import('../data/zadaniaWlasne')]).then(([a, b]) => ({ default: { ...a.default, ...b.OWN_STEPS } as Record<string, unknown> })) : name === 'pol' ? import('../data/wyjasnienia-polski.json') : import('../data/klucze-angielski.json')).then((m) => m.default as Record<string, unknown>),
     );
   return cache.get(name)!;
 };
@@ -57,7 +57,7 @@ export function OfflineExplain({ t, open: startOpen = false }: { t: AppTask; ope
       </div>
       {open && (d.mat || d.own) ? (
         <>
-          <p className="small muted">{d.mat ? 'Wzorcowe rozwiązanie z zasad oceniania CKE (sposób I).' : 'Opracowanie własne aplikacji. Wynik zgodny z kluczem CKE.'}</p>
+          <p className="small muted">{d.mat ? 'Wzorcowe rozwiązanie z zasad oceniania CKE (sposób I).' : t.text ? 'Opracowanie własne aplikacji.' : 'Opracowanie własne aplikacji. Wynik zgodny z kluczem CKE.'}</p>
           <ol className="steps">
             {(d.mat ?? d.own ?? []).map((s, i) => (
               <li key={i} style={{ whiteSpace: 'pre-wrap' }}>

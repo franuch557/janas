@@ -49,6 +49,8 @@ export interface CkeTask {
   answer: ClosedAnswer | null;
   topics: string[];
   summary: string | null;
+  /** Treść zadania własnego ($…$ dla wzorów); zadania CKE mają obraz w pakiecie. */
+  text?: string;
   context: string | null;
   audio: { start: number | null; end: number | null } | null;
   alternative: string | null;
@@ -219,6 +221,7 @@ export function normalizeExams(raw: unknown, skillMap?: unknown): CkeExam[] {
           return fromSkills.length ? fromSkills : Array.isArray(t.topics) ? t.topics.filter((x): x is string => typeof x === 'string') : [];
         })(),
         summary: str(t.summary)?.replace(/\uFFFD/g, '').replace(/\s+/g, ' ').trim() || null,
+        ...(str(t.text) ? { text: str(t.text)! } : {}),
         context: str(t.context),
         audio: audioRaw,
         alternative: str(t.alternative),
@@ -262,7 +265,11 @@ const MONTHS_NOM: Record<string, string> = { styczeń: 'styczeń (próbna)', mar
 export const NEW_FORMULA_EXTRA = new Set(['styczeń', 'marzec', 'wrzesień', 'grudzień']);
 
 /** Nazwa źródła zadania spoza arkuszy: zbiór zadań CKE (2022) albo informator CKE (2024). */
+/** Zadania własne (src/data/zadaniaWlasne.ts): treść jest w aplikacji, bez pakietu obrazów. */
+export const isOwnId = (id: string) => id.startsWith('WLASNE-');
+
 export function bookLabel(id: string): string {
+  if (isOwnId(id)) return 'Zadanie własne';
   return id.startsWith('INF-') ? 'Informator CKE' : 'Zbiór zadań CKE';
 }
 
@@ -280,7 +287,8 @@ export function displayNr(nr: string): string {
   return nr;
 }
 
-export function taskLabel(t: { year: number; session: string; nr: string }): string {
+export function taskLabel(t: { year: number; session: string; nr: string; examId?: string }): string {
+  if (isOwnId(t.examId ?? '')) return `Zadanie własne ${t.nr}`;
   const n = displayNr(t.nr);
   return n.startsWith('temat') ? `${examLabel(t)}, wypracowanie, ${n}` : `${examLabel(t)}, zad. ${n}`;
 }

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AppEvent, DayOverride, Essay, LocalData, PlanItem, ResultEvent, Session, Stan } from '../model';
 import { addDays, todayISO } from '../logic/dates';
+import { isOwnId } from '../logic/cke';
 import { mergeEvents } from '../logic/events';
 import { EXAMS, PACK_MANIFEST, probePack, type PackState } from './catalog';
 import { derive, makeInProgress, type Derived } from './derived';
@@ -130,11 +131,11 @@ export function AppStore({ children }: { children: ReactNode }) {
     const ids = EXAMS.filter((e) => e.tasks.length > 0).map((e) => e.id);
     if (useManifest && PACK_MANIFEST) {
       const have = new Set(PACK_MANIFEST);
-      setPacks(Object.fromEntries(ids.map((id) => [id, have.has(id) ? 'jest' : 'brak'])) as Record<string, PackState>);
+      setPacks(Object.fromEntries(ids.map((id) => [id, have.has(id) || isOwnId(id) ? 'jest' : 'brak'])) as Record<string, PackState>);
       return;
     }
-    setPacks((p) => Object.fromEntries(ids.map((id) => [id, p[id] === 'jest' ? 'jest' : 'ladowanie'])) as Record<string, PackState>);
-    for (const id of ids) void probePack(id).then((st) => setPacks((p) => ({ ...p, [id]: st })));
+    setPacks((p) => Object.fromEntries(ids.map((id) => [id, p[id] === 'jest' || isOwnId(id) ? 'jest' : 'ladowanie'])) as Record<string, PackState>);
+    for (const id of ids) if (!isOwnId(id)) void probePack(id).then((st) => setPacks((p) => ({ ...p, [id]: st })));
   }, []);
   useEffect(() => probe(true), [probe]);
 
