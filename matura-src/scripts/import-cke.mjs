@@ -50,6 +50,9 @@ const audioTimes = readJson('data/audio-czasy.json', {});
 const NEW_FORMULA_EXTRA = new Set(['marzec', 'wrzesień', 'grudzień', 'styczeń']);
 const oldFormula = (info) => info.year < 2023 && !NEW_FORMULA_EXTRA.has(info.session);
 
+// rysunek sięga na wysokość stopki „Strona X z Y”: dłuższy wycinek, sama stopka zamalowana na biało
+const FOOTER_OVERLAP = { 'MMAP-P0-100-1605/7': { y1: 815, foot: { x0: 240, x1: 325, y0: 786, y1: 815 }, code: { x0: 500, x1: 560, y0: 796, y1: 815 } } };
+
 // ---------- pliki ----------
 const groups = new Map();
 const skipped = [];
@@ -218,6 +221,8 @@ for (const [examId, g] of groups) {
       for (const f of im.frags) {
         const r = await pageImg(im.src, f.page, info.family);
         const white = whiteouts(im.src.pdf.pages[f.page - 1], info.family);
+        const fix = im.kind === 'zad' ? FOOTER_OVERLAP[`${examId}/${im.key}`] : null;
+        if (fix) { f.y1 = fix.y1; white.push(fix.foot, fix.code); }
         frs.push(cutFragment(r, { ...f, white }));
       }
       const jpg = im.kind === 'odp' ? await composeJpeg(frs, { width: ODP_WIDTH, quality: ODP_QUALITY, sep: 14 }) : await composeJpeg(frs);
