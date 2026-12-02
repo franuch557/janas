@@ -346,5 +346,36 @@
  "MMAP-P0-100-2312-n11-2": [
   "Wartości ujemne są tam, gdzie wykres leży pod osią Ox.",
   "Miejsca zerowe to 2 i 6, a między nimi parabola jest pod osią. W samych miejscach zerowych wartość to 0, więc końce nie należą: (2, 6)."
+ ],
+ "MMAP-P0-100-2203-n5": [
+  "Kąty wierzchołkowe są równe, więc α + β = 2α − β.",
+  "Kąty przyległe dają razem 180°, więc (α + β) + β = 180°, a także (2α − β) + β = 180°.",
+  "Układ B to pierwsza i druga zależność. W układzie E drugie równanie 180° − (2α − β) = β to kąty przyległe zapisane inaczej.",
+  "Odpowiedzi: B i E."
+ ],
+ "MMAP-P0-100-2203-n10-2": [
+  "Miejsca zerowe odczytane z wykresu: −1 i 3.",
+  "Szukamy argumentów, dla których wykres leży pod osią Ox lub na niej. Ramiona paraboli idą w dół, więc to części na lewo od −1 i na prawo od 3.",
+  "Nierówność jest nieostra, więc końce należą: (−∞, −1] ∪ [3, +∞)."
+ ],
+ "MMAP-P0-100-2203-n19": [
+  "19.1: proste równoległe mają ten sam współczynnik kierunkowy, tu −3. Pasuje y = −3x + 2, czyli B.",
+  "19.2: prosta prostopadła ma współczynnik odwrotny i przeciwny. Dla −3 jest to 1/3, bo −3 · 1/3 = −1.",
+  "Pasuje y = 1/3 x + 2, czyli E."
+ ],
+ "MMAP-P0-100-2205-n29": [
+  "Przenosimy wszystko na lewą stronę: 3x² − 2x − 16 ≥ 0.",
+  "Δ = 4 + 192 = 196, √Δ = 14. Miejsca zerowe: (2 − 14)/6 = −2 oraz (2 + 14)/6 = 8/3.",
+  "Ramiona paraboli idą w górę, więc wartości nieujemne są na zewnątrz miejsc zerowych, razem z nimi.",
+  "x ∈ (−∞, −2] ∪ [8/3, +∞)."
+ ],
+ "MMAP-P0-100-2209-n10-1": [
+  "Zbiór wartości odczytujemy z osi Oy: od najniższego do najwyższego punktu wykresu.",
+  "Najniższy punkt ma wartość −4 (dla x = 1), najwyższy 4 (dla x = −1). Oba punkty należą do wykresu i wykres jest linią ciągłą.",
+  "Zbiór wartości: [−4, 4]."
+ ],
+ "MMAP-P0-100-2212-n7-1": [
+  "Ramiona paraboli idą w górę, więc najmniejsza wartość jest w wierzchołku (5, −3) i wynosi −3.",
+  "Funkcja przyjmuje wszystkie wartości od −3 w górę: [−3, +∞)."
  ]
 }

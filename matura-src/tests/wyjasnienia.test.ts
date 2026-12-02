@@ -18,9 +18,9 @@ describe('own explanations for CKE maths tasks', () => {
     expect(steps.length).toBeLessThanOrEqual(4);
     for (const s of steps) expect(s).not.toMatch(/\$|\\|—/);
   });
-  it('every maths task from the 2023-2026 sheets and CKE collections has an explanation', () => {
+  it('every maths task from the 2023-2026 sheets, the 2022 basic sheets and CKE collections has an explanation', () => {
     const missing = tasks
-      .filter((x) => /-2[3456]\d\d$|^INF-|^ZBIOR-/.test(x.id))
+      .filter((x) => /-2[3456]\d\d$|^INF-|^ZBIOR-|^MMAP-P0-100-22/.test(x.id))
       .flatMap((x) => x.ids)
       .filter((id) => !(id in cke) && !(id in own) && !(id in closed));
     expect(missing).toEqual([]);
