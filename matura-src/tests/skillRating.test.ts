@@ -144,7 +144,7 @@ describe('umiejętności zadań CKE', () => {
   it('każde zadanie z matematyki ma umiejętność i trudność', () => {
     setSkillTasks(list, map);
     const math = list.filter((e) => e.subjectId.startsWith('mat')).flatMap((e) => e.tasks);
-    expect(math.length).toBeGreaterThan(1000);
+    expect(math.length).toBeGreaterThan(950);
     const missing = math.filter((t) => !taskInfo(t.id));
     expect(missing.map((t) => t.id)).toEqual([]);
   });

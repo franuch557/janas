@@ -40,7 +40,7 @@ function useMinutesOn() {
 /** Szybkie tryby: jeden rząd przycisków zamiast kilku miejsc z „zacznij”. */
 export function QuickModes() {
   const { d, today } = useStore();
-  const errors = useMemo(() => mistakes(d.active.results).length, [d.active.results]);
+  const errors = useMemo(() => mistakes(d.active.results, d.tasks).length, [d.active.results, d.tasks]);
   const quizDone = quizThisWeek(d.active.results, weekStart(today));
   return (
     <section className="card quick-card" aria-labelledby="mam-chwile">

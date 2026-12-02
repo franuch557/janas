@@ -79,12 +79,12 @@ export function quizThisWeek(results: ResultEvent[], weekStartDate: string): boo
 }
 
 /** Zeszyt błędów: ostatni wynik każdego zadania poniżej maksimum, którego potem nie poprawiono. */
-export function mistakes(results: ResultEvent[]): ResultEvent[] {
+export function mistakes(results: ResultEvent[], known?: { has(id: string): boolean }): ResultEvent[] {
   const last = new Map<string, ResultEvent>();
   for (const r of [...results].sort((a, b) => a.at - b.at)) {
     if (r.max <= 0) continue;
     const key = r.task.startsWith('gen-') ? `gen:${r.subj}:${r.topics[0]}` : r.task;
     last.set(key, r);
   }
-  return [...last.values()].filter((r) => r.pts < r.max).sort((a, b) => b.at - a.at);
+  return [...last.values()].filter((r) => r.pts < r.max && (!known || r.task.startsWith('gen-') || known.has(r.task))).sort((a, b) => b.at - a.at);
 }

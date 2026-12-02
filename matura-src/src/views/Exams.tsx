@@ -223,7 +223,7 @@ export function ExamsView() {
               </tbody>
             </table>
           </div>
-          <p className="small muted">Kliknij wynik, żeby zobaczyć szczegóły i powtórzyć arkusz. Arkusze sprzed 2023 roku są w starej formule.</p>
+          <p className="small muted">Kliknij wynik, żeby zobaczyć szczegóły i powtórzyć arkusz.</p>
         </>
       )}
     </div>

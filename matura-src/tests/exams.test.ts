@@ -55,7 +55,7 @@ describe('zakres lat', () => {
   });
 
   it('lata w bazie', () => {
-    expect(availableYears(data.exams, 'matematyka', 'rozszerzony')).toEqual([2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    expect(availableYears(data.exams, 'matematyka', 'rozszerzony')).toEqual([2022, 2023, 2024, 2025, 2026]);
   });
 });
 
@@ -127,8 +127,8 @@ describe('wszystkie arkusze z importu PDF', () => {
 
   it('jest 16 arkuszy z sesji majowej (4 przedmioty × lata 2023–2026) i arkusze z innych sesji', () => {
     expect(imported.filter((e) => e.session === 'maj' && e.formula === '2023')).toHaveLength(16);
-    // formuła 2015: matematyka podstawowa i rozszerzona, maj 2015–2022
-    expect(imported.filter((e) => e.formula === '2015')).toHaveLength(16);
+    // baza ma tylko zadania zgodne z maturą od 2023 roku
+    expect(imported.filter((e) => e.formula !== '2023')).toEqual([]);
     expect(imported.length).toBeGreaterThanOrEqual(16);
   });
 
@@ -229,8 +229,8 @@ describe('plik exams.json', () => {
       expect(['matematyka', 'polski', 'angielski']).toContain(e.family);
       expect(['podstawowy', 'rozszerzony']).toContain(e.level);
       // arkusze pokazowe, diagnostyczne i próbne formuły 2023 są też z 2022 roku
-      expect(e.year).toBeGreaterThanOrEqual(['zbiór', 'marzec', 'wrzesień', 'grudzień', 'styczeń'].includes(e.session) ? 2022 : e.formula === '2015' ? 2015 : 2023);
-      expect(e.formula).toBe(e.year < 2023 && e.session === 'maj' ? '2015' : '2023');
+      expect(e.year).toBeGreaterThanOrEqual(['zbiór', 'marzec', 'wrzesień', 'grudzień', 'styczeń'].includes(e.session) ? 2022 : 2023);
+      expect(e.formula).toBe('2023');
       expect(Array.isArray(e.tasks)).toBe(true);
       expect(e.sources.length).toBeGreaterThan(0);
     }

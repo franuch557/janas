@@ -312,7 +312,7 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
             <div className="card flush list">
               {history.map((s) => {
                 const e = s.exam ? d.examById.get(s.exam) : undefined;
-                const name = s.mode === 'diagnoza' ? 'Diagnoza' : `Arkusz ${e ? examLabel(e) : ''}${e && s.part ? `, ${partName(e, s.part)?.toLowerCase()}` : ''}`;
+                const name = s.mode === 'diagnoza' ? 'Diagnoza' : `Arkusz ${e ? examLabel(e) : '(usunięty z bazy)'}${e && s.part ? `, ${partName(e, s.part)?.toLowerCase()}` : ''}`;
                 return (
                   <button type="button" className="li" key={s.id} onClick={() => go(s.mode === 'diagnoza' ? { name: 'diagnoza', subject: s.subj } : { name: 'arkusz', examId: s.exam!, partId: s.part })}>
                     <span className="grow">

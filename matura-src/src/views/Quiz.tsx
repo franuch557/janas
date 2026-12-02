@@ -212,7 +212,7 @@ function ClosedQuestion({ t, onDone, onNext }: { t: AppTask; onDone: (pts: numbe
 /** Zeszyt błędów: zadania do poprawy, z podobnym wariantem dla matematyki. */
 export function MistakesView() {
   const { d } = useStore();
-  const list = useMemo(() => mistakes(d.active.results).slice(0, 60), [d.active.results]);
+  const list = useMemo(() => mistakes(d.active.results, d.tasks).slice(0, 60), [d.active.results, d.tasks]);
   return (
     <div className="page stack" style={{ maxWidth: 820 }}>
       <h1 className="ptitle">Moje błędy</h1>

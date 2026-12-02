@@ -61,7 +61,7 @@ for (const f of readdirSync(dir).sort()) {
   const info = parseFileName(f);
   if (!info) { skipped.push(`${f}: nieznana nazwa pliku`); continue; }
   if (info.adapted) { skipped.push(`${f}: arkusz dostosowany (wariant ${info.variant})`); continue; }
-  if (oldFormula(info) && info.family !== 'matematyka') { skipped.push(`${f}: rok ${info.year} przed formułą 2023`); continue; }
+  if (oldFormula(info)) { skipped.push(`${f}: rok ${info.year} przed formułą 2023`); continue; }
   if (only && info.examId !== only) continue;
   if (!groups.has(info.examId)) groups.set(info.examId, { info, arkusz: [], zasady: [], transkrypcja: [], nagranie: [] });
   groups.get(info.examId)[info.kind].push({ file: join(dir, f), name: f, info });

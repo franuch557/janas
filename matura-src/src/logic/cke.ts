@@ -167,8 +167,8 @@ export function normalizeExams(raw: unknown, skillMap?: unknown): CkeExam[] {
   const out: CkeExam[] = [];
   for (const e of list) {
     if (!isObj(e) || typeof e.id !== 'string') continue;
-    // formuła 2015 (2015–2022): tylko matematyka, bo polski i angielski wyglądały zupełnie inaczej
-    if (e.formula != null && e.formula !== '2023' && !(e.formula === '2015' && e.family === 'matematyka')) continue;
+    // tylko zadania zgodne z maturą od 2023 roku
+    if (e.formula != null && e.formula !== '2023') continue;
     const family = e.family as Family;
     const level = e.level as Level;
     const sub = subjectFor(family, level);
