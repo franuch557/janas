@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makiety wyglądu Matura 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Overpass:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#c9ced6;font-family:Onest,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+/* review bar, not a part of the design */
+#bar{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #b9bfc9;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:9px 14px;font-size:14px;color:#1d222b}
+#bar div{display:flex;gap:4px;flex-wrap:wrap}
+#bar button{padding:7px 11px;border-radius:6px;background:#eef0f3}
+#bar button[aria-pressed=true]{background:#1d222b;color:#fff}
+#note{width:100%;color:#4a5361}
+#app{container-type:inline-size;margin:0 auto;min-height:calc(100vh - 90px);position:relative;overflow:hidden}
+#app.tel{width:390px;max-width:100%;min-height:800px;margin:18px auto;border-radius:30px;border:8px solid #1d222b}
+.grow{flex:1;min-width:0}
+.num{font-variant-numeric:tabular-nums}
+.math{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic}
+.math b{font-style:normal;font-weight:400}
+.sheet{background:#fff;color:#14171c;border-radius:6px;padding:20px 22px;font-size:17px;line-height:1.55}
+.sheet .q{font-weight:700}
+svg{display:block;max-width:100%}
+.ic{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ================= 1. OBECNA, POPRAWIONA ================= */
+.m1{--bg:#141b2b;--up:#1f293d;--tx:#f3f6fb;--t2:#c3ccdc;--ac:#73d99f;font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:inherit;font-size:16px;line-height:1.45}
+.m1 .body{padding:26px 18px 110px;max-width:860px}
+.m1 nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:#1a2336;padding:8px 4px 14px}
+.m1 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--t2);padding:6px 0}
+.m1 nav button.on{color:var(--ac);font-weight:600}
+.m1 .logo{display:none}
+.m1 h1{font-size:29px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.m1 h2{font-size:18px;font-weight:600;margin:34px 0 8px}
+.m1 .sub{color:var(--t2);margin-top:6px}
+.m1 .btn{background:var(--ac);color:#0c2216;font-weight:700;border-radius:10px;padding:14px 22px;display:inline-block}
+.m1 .btn2{color:var(--ac);font-weight:600;padding:12px 0}
+.m1 .next{background:var(--up);border-radius:16px;padding:22px;margin-top:22px}
+.m1 .next p{color:var(--t2);margin:4px 0 18px}
+.m1 .next h3{font-size:22px;line-height:1.25;font-weight:600}
+.m1 .row{display:flex;gap:14px;align-items:center;width:100%;padding:13px 0}
+.m1 .row small{display:block;color:var(--t2);font-size:15px}
+.m1 .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.m1 .min{color:var(--t2)}
+.m1 .quick{display:flex;flex-wrap:wrap;gap:4px 26px}
+.m1 .tabs{display:flex;gap:22px;overflow-x:auto;margin:18px 0 6px}
+.m1 .tabs button{padding:8px 0;color:var(--t2);white-space:nowrap;border-bottom:3px solid transparent}
+.m1 .tabs button.on{color:var(--tx);font-weight:600;border-color:var(--ac)}
+.m1 .meter{height:8px;border-radius:4px;background:#2c3850;margin-top:7px;overflow:hidden}
+.m1 .meter i{display:block;height:100%;border-radius:4px}
+.m1 .opts{display:flex;gap:10px;margin:18px 0}
+.m1 .opts button{flex:1;text-align:center;padding:17px 0;border-radius:12px;background:var(--up);font-weight:700;font-size:18px}
+.m1 .opts button.sel{background:var(--ac);color:#0c2216}
+.m1 .opts button.bad{background:#f28b9b;color:#3a0611}
+.m1 .expl{margin-top:22px}
+.m1 .expl li{padding:8px 0;color:var(--tx)}
+.m1 .day{display:grid;grid-template-columns:62px 1fr auto;gap:12px;padding:14px 0}
+.m1 .day.now{background:var(--up);border-radius:14px;padding:14px;margin:0 -14px}
+.m1 .day b{font-weight:600}
+@container (min-width:760px){
+ .m1{display:flex}
+ .m1 nav{position:static;flex-direction:column;width:190px;flex:none;padding:26px 14px;gap:2px;background:none}
+ .m1 nav button{flex:none;flex-direction:row;font-size:16px;gap:12px;padding:10px 12px}
+ .m1 .logo{display:block;font-weight:700;padding:0 12px 22px}
+ .m1 .body{padding:44px 40px 60px;flex:1}
+ .m1 h1{font-size:38px}
+ .m1 .next{display:flex;align-items:center;gap:24px;padding:28px}
+ .m1 .next p{margin-bottom:0}
+ .m1 .two{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;align-items:start}
+ .m1 .two .opts{margin-top:0;flex-direction:column}
+ .m1 .two .opts button{padding:15px 20px;text-align:left}
+}
+
+/* ================= 2. KOREPETYTOR ================= */
+.m2{--pet:#0b5c63;--mist:#e6f2f1;--yel:#ffd447;--ink:#0d2a2e;--t2:#3f5c60;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;background:#fff;color:var(--ink);min-height:inherit;font-size:18px;line-height:1.5}
+.m2 header{background:var(--pet);color:#fff;display:flex;align-items:center;gap:6px;padding:12px 16px}
+.m2 header nav{display:flex;gap:2px;flex:1;justify-content:space-between}
+.m2 header button{padding:9px 10px;border-radius:8px;font-size:16px}
+.m2 header button.on{background:#fff;color:var(--pet);font-weight:700}
+.m2 .body{padding:24px 16px 40px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.m2 .say{background:var(--mist);border-radius:4px 20px 20px 20px;padding:15px 19px;align-self:flex-start;max-width:92%}
+.m2 .say.big{font-size:23px;line-height:1.35;font-weight:700}
+.m2 .me{background:var(--pet);color:#fff;border-radius:20px 20px 4px 20px;padding:13px 19px;align-self:flex-end;max-width:85%}
+.m2 .ans{display:flex;flex-direction:column;align-items:flex-end;gap:9px;margin-top:8px}
+.m2 .ans button{border:2px solid var(--pet);color:var(--pet);border-radius:20px;padding:12px 19px;font-weight:700;background:#fff}
+.m2 .ans button.main{background:var(--yel);border-color:var(--yel);color:var(--ink)}
+.m2 .ans button.sel{background:var(--pet);color:#fff}
+.m2 .sheet{border:2px solid var(--mist);border-radius:4px 20px 20px 20px;align-self:stretch}
+.m2 .when{color:var(--t2);font-size:16px;align-self:center;padding:6px 0}
+.m2 .li{display:flex;gap:14px;padding:9px 0;width:100%;align-items:baseline}
+.m2 .li .grow small{display:block;color:var(--t2);font-size:16px}
+.m2 .bar{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:9px 0}
+.m2 .bar span{grid-column:1/-1;height:12px;background:#fff;border-radius:6px;overflow:hidden}
+.m2 .bar i{display:block;height:100%;background:var(--pet);border-radius:6px}
+.m2 .opts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-top:6px}
+.m2 .opts button{border:2px solid var(--pet);border-radius:16px;text-align:center;padding:15px 0;font-weight:700;font-size:20px;color:var(--pet)}
+.m2 .opts button.sel{background:var(--yel);border-color:var(--yel);color:var(--ink)}
+.m2 .opts button.bad{background:#ffd9d9;border-color:#c62f3b;color:#8d1822}
+.m2 li{padding:4px 0}
+@container (min-width:760px){.m2 header{padding:14px 28px}.m2 header nav{justify-content:flex-start;gap:8px}.m2 .body{padding-top:40px}.m2 .say.big{font-size:28px}}
+
+/* ================= 3. JEDNO NA RAZ ================= */
+.m3{--c:#6a35d9;font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--c);color:#fff;min-height:inherit;font-size:18px;line-height:1.45;display:flex;flex-direction:column;transition:background .25s}
+.m3 .top{display:flex;justify-content:space-between;gap:12px;padding:18px 20px;font-size:17px}
+.m3 .body{flex:1;padding:8px 20px 24px;display:flex;flex-direction:column}
+.m3 h1{font-size:44px;line-height:1.02;font-weight:800;letter-spacing:-.025em;margin-top:auto;max-width:13ch}
+.m3 .lead{font-size:20px;margin:14px 0 26px}
+.m3 .go{background:#fff;color:var(--c);border-radius:18px;padding:22px 24px;font-size:24px;font-weight:700;text-align:center;width:100%;display:block}
+.m3 .alt{padding:15px 0;text-align:center;width:100%;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.m3 .steps{display:flex;gap:6px;margin-top:4px}
+.m3 .steps i{height:8px;flex:1;border-radius:4px;background:rgba(255,255,255,.35)}
+.m3 .steps i.on{background:#fff}
+.m3 nav{display:flex;padding:6px 12px 18px;gap:4px}
+.m3 nav button{flex:1;text-align:center;padding:12px 0;font-weight:500;font-size:17px;border-radius:12px}
+.m3 nav button.on{font-weight:800;background:rgba(255,255,255,.2)}
+.m3 .ttl{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:16px}
+.m3 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.m3 .pick button{border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;font-size:21px;font-weight:700;line-height:1.15}
+.m3 .pick small{font-weight:500;font-size:16px}
+.m3 .white{background:#fff;color:#1a1530;border-radius:22px;padding:20px 22px}
+.m3 .white .r{display:flex;gap:12px;padding:12px 0;width:100%;align-items:baseline}
+.m3 .white .r small{display:block;font-size:16px;color:#544e6b}
+.m3 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.m3 .opts button{background:rgba(255,255,255,.2);border-radius:18px;padding:20px 0;text-align:center;font-size:26px;font-weight:800}
+.m3 .opts button.sel{background:#fff;color:var(--c)}
+.m3 .opts button.bad{background:#2a0f1c;color:#fff}
+.m3 .sheet{border-radius:22px}
+.m3 .ring{display:flex;flex-direction:column;gap:16px}
+.m3 .ring .h{display:flex;justify-content:space-between;font-weight:700}
+.m3 .ring .t{height:26px;border-radius:13px;background:#ece8f7;position:relative;margin-top:6px}
+.m3 .ring .t i{position:absolute;left:0;top:0;bottom:0;border-radius:13px}
+.m3 .ring .t u{position:absolute;top:-5px;bottom:-5px;width:4px;background:#1a1530;border-radius:2px}
+@container (min-width:760px){
+ .m3 .top,.m3 .body,.m3 nav{width:100%;max-width:980px;margin-left:auto;margin-right:auto}
+ .m3 h1{font-size:88px}.m3 .lead{font-size:26px}.m3 .go{width:auto;align-self:flex-start;padding:22px 54px}.m3 .alt{width:auto;align-self:flex-start;text-align:left}
+ .m3 .pick{grid-template-columns:repeat(4,1fr);flex:none}.m3 .pick button{min-height:260px}
+ .m3 .ttl{font-size:52px}.m3 .body{padding-top:24px}
+ .m3 .two{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:start}.m3 .two .opts{margin-top:0;grid-template-columns:1fr 1fr}
+ .m3 nav{justify-content:center}.m3 nav button{flex:none;padding:12px 28px}
+}
+
+/* ================= 4. LINIA ================= */
+.m4{--ink:#10243e;--t2:#465871;--bg:#f2f6fa;--go:#0a63d6;font-family:Overpass,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:inherit;font-size:17px;line-height:1.45}
+.m4 header{background:#10243e;color:#fff;padding:15px 18px 0}
+.m4 header .t{display:flex;justify-content:space-between;font-weight:600}
+.m4 nav{display:flex;gap:22px;margin-top:8px}
+.m4 nav button{padding:11px 0 12px;font-weight:600;color:#c6d3e4;border-bottom:4px solid transparent}
+.m4 nav button.on{color:#fff;border-color:#ffc629}
+.m4 .body{padding:24px 18px 50px;max-width:900px;margin:0 auto}
+.m4 h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
+.m4 .sub{color:var(--t2);margin-top:4px}
+.m4 .line{position:relative;margin:24px 0}
+.m4 .stop{position:relative;padding:0 0 26px 48px;display:block;width:100%}
+.m4 .stop::before{content:"";position:absolute;left:13px;top:8px;bottom:-8px;width:10px;background:var(--l)}
+.m4 .stop:last-child::before{display:none}
+.m4 .stop::after{content:"";position:absolute;left:6px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:6px solid var(--l)}
+.m4 .stop.done::after{background:var(--l)}
+.m4 .stop.now::after{left:1px;top:-3px;width:34px;height:34px;border-width:9px;border-color:#10243e;background:#ffc629}
+.m4 .stop b{font-size:19px;font-weight:700;display:block;line-height:1.3}
+.m4 .stop.now b{font-size:23px;font-weight:800}
+.m4 .stop small{font-size:16px;color:var(--t2)}
+.m4 .go{background:var(--go);color:#fff;border-radius:8px;font-weight:700;font-size:18px;padding:14px 26px;display:inline-block;margin-top:12px}
+.m4 .lnk{color:#084fae;font-weight:700;padding:8px 0}
+.m4 .quick{display:flex;flex-wrap:wrap;gap:4px 28px}
+.m4 .lines button{display:flex;gap:14px;align-items:center;width:100%;padding:13px 0}
+.m4 .no{width:38px;height:38px;border-radius:8px;color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:18px}
+.m4 .lines small{display:block;color:var(--t2);font-size:16px}
+.m4 .time{display:grid;grid-template-columns:78px 1fr auto;gap:12px;padding:13px 12px}
+.m4 .time:nth-child(odd){background:#fff;border-radius:8px}
+.m4 .time.now{background:#ffc629;border-radius:8px}
+.m4 .opts{display:flex;gap:10px;margin:18px 0}
+.m4 .opts button{flex:1;text-align:center;padding:15px 0;border-radius:8px;border:3px solid #10243e;background:#fff;font-weight:800;font-size:20px}
+.m4 .opts button.sel{background:#10243e;color:#fff}
+.m4 .opts button.bad{background:#c9283a;border-color:#c9283a;color:#fff}
+.m4 .expl li{position:relative;padding:0 0 16px 34px}
+.m4 .expl li::before{content:"";position:absolute;left:5px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--go)}
+.m4 .map{overflow-x:auto;margin-top:12px}
+@container (min-width:760px){
+ .m4 header{padding:20px 34px 0}.m4 .body{padding:38px 34px 60px}.m4 h1{font-size:40px}
+ .m4 .two{display:grid;grid-template-columns:1.35fr 1fr;gap:36px;align-items:start}.m4 .two .opts{margin-top:0;flex-direction:column}
+ .m4 .two .opts button{text-align:left;padding:13px 20px}
+ .m4 .side{display:grid;grid-template-columns:1.5fr 1fr;gap:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"><div id="bm"></div><div id="bs"></div><div id="bw"></div><div id="note"></div></div>
+<div id="app"></div>
+<script>
+// Design mockups only. Sample progress data, real app topics and one real CKE task.
+const SUBJ = {
+  mr: { n: 'Matematyka rozszerzona', k: 'mat. r.', all: 212, done: 34, pr: 46, goal: 70, c: '#6a35d9', l: '#b79bff', no: 'R' },
+  mp: { n: 'Matematyka podstawowa', k: 'mat. p.', all: 780, done: 162, pr: 72, goal: 90, c: '#1f55e0', l: '#85aaff', no: 'M' },
+  pl: { n: 'Język polski', k: 'polski', all: 249, done: 41, pr: 58, goal: 75, c: '#c4245f', l: '#f58db2', no: 'P' },
+  en: { n: 'Język angielski', k: 'angielski', all: 167, done: 67, pr: 81, goal: 90, c: '#0a7a50', l: '#7bd9ab', no: 'A' },
+};
+const TODAY = [
+  { s: 'mr', t: 'Teoria: pochodne i optymalizacja', d: 'krótka lekcja z przykładem', m: 12 },
+  { s: 'mr', t: 'Pochodne i optymalizacja', d: '6 zadań', m: 27 },
+  { s: 'mp', t: 'Powtórka: ciągi', d: '1 zadanie', m: 4 },
+];
+const TOPICS = [['Pochodne i optymalizacja', 35, 'teraz'], ['Równania z parametrem', 52], ['Ciągi i granice', 61], ['Geometria analityczna', 44], ['Planimetria', 28], ['Trygonometria', 73], ['Prawdopodobieństwo', 15]];
+const WEEK = [['pon.', 30, 'wolne', 0], ['wt.', 1, 'nauka zrobiona', 0, 'done'], ['śr.', 2, 'Pochodne: teoria, 6 zadań i powtórka', 43, 'now'], ['czw.', 3, 'Matematyka podstawowa: równania, 5 zadań', 45], ['pt.', 4, 'Polski: rozumienie tekstu, 3 zadania', 40], ['sob.', 5, 'Pochodne: 6 zadań', 39], ['niedz.', 6, 'Ciągi: 1 zadanie, fiszki z angielskiego', 20]];
+const LIST = [['CKE 2026, maj, zad. 9', 'otwarte, 4 pkt'], ['CKE 2025, czerwiec, zad. 11', 'otwarte, 5 pkt'], ['CKE 2025, maj, zad. 12', 'otwarte, 6 pkt'], ['CKE 2024, maj, zad. 4', 'otwarte, 3 pkt']];
+const NAV = [['start', 'Dziś'], ['cwicz', 'Ćwicz'], ['plan', 'Plan'], ['postep', 'Postęp']];
+const IC = {
+  start: '<path d="M4 11l8-7 8 7v9H4z"/>', cwicz: '<path d="M5 6h14M5 12h14M5 18h9"/>',
+  plan: '<path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/>', postep: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+};
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const total = TODAY.reduce((a, x) => a + x.m, 0);
+const st = { m: 1, s: 'start', tel: false, sel: null, checked: false, subj: 'mr' };
+const OK = 'A';
+const TASK = `<div class="sheet"><p class="q">Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.</p>
+<p>Równanie <span class="math"><b>2</b>x(x <b>+ 3)(</b>x<sup><b>2</b></sup> <b>+ 25) = 0</b></span> w zbiorze liczb rzeczywistych ma dokładnie</p>
+<p><b>A.</b> dwa rozwiązania: (−3) oraz 0.</p><p><b>B.</b> dwa rozwiązania: (−3) oraz 2.</p><p><b>C.</b> trzy rozwiązania: (−5), (−3) oraz 0.</p><p><b>D.</b> cztery rozwiązania: (−5), (−3), 0 oraz 5.</p></div>`;
+const STEPS = ['Iloczyn jest równy 0, gdy któryś czynnik jest równy 0.', '2x = 0 daje x = 0, a x + 3 = 0 daje x = −3.', 'x² + 25 jest zawsze co najmniej 25, więc tu nie ma rozwiązania.'];
+// number line: the diagram shows why only two points remain
+const axis = (ink, ac, off) => `<svg viewBox="0 0 420 92" role="img" aria-label="Oś liczbowa z zaznaczonymi rozwiązaniami minus 3 i 0" style="width:100%;max-width:420px;margin:14px 0 4px">
+<path d="M10 46H404M396 39l9 7-9 7" stroke="${ink}" stroke-width="2.5" fill="none"/>
+${[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((v) => { const x = 205 + v * 35; const on = v === -3 || v === 0, no = v === -5 || v === 5; return `<path d="M${x} 41v10" stroke="${ink}" stroke-width="2"/><text x="${x}" y="78" text-anchor="middle" font-size="16" fill="${ink}" ${on ? 'font-weight="700"' : ''}>${String(v).replace('-', '−')}</text>${on ? `<circle cx="${x}" cy="46" r="10" fill="${ac}"/>` : ''}${no ? `<path d="M${x - 8} 38l16 16M${x + 8} 38l-16 16" stroke="${off}" stroke-width="3.5"/>` : ''}`; }).join('')}</svg>`;
+const opts = () => `<div class="opts" role="group" aria-label="Odpowiedź">${['A', 'B', 'C', 'D'].map((o) => `<button data-o="${o}" aria-pressed="${st.sel === o}" class="${st.checked ? (o === OK ? 'sel' : o === st.sel ? 'bad' : '') : st.sel === o ? 'sel' : ''}">${o}</button>`).join('')}</div>`;
+const right = () => st.sel === OK;
+const verdict = () => (right() ? 'Dobrze, 1 punkt' : `Nie, poprawna odpowiedź to ${OK}`);
+
+const M = {};
+
+/* 1 */
+M[1] = {
+  name: '1. Obecna, poprawiona',
+  note: 'Ten sam granat i zieleń. Zniknęły ramki w ramkach, szary tekst jest jaśniejszy, na ekranie jest jeden główny przycisk, a menu ma 4 pozycje zamiast 9.',
+  wrap: (b) => `<div class="m1"><nav aria-label="Menu"><span class="logo">Matura 2027</span>${NAV.map(([k, n]) => `<button data-s="${k}" class="${navOn(k)}">${ic(k)}${n}</button>`).join('')}</nav><div class="body">${b}</div></div>`,
+  start: () => `<h1>Dziś ${total} minuty nauki</h1><p class="sub">Środa, 2 grudnia. Do matury 153 dni.</p>
+  <div class="next"><div class="grow"><h3>${TODAY[0].t}</h3><p>${SUBJ.mr.n}, ${TODAY[0].m} min</p></div><button class="btn" data-s="zadanie">Zacznij</button></div>
+  <h2>Potem</h2>${TODAY.slice(1).map((x) => `<button class="row" data-s="zadanie"><i class="dot" style="background:${SUBJ[x.s].l}"></i><span class="grow">${x.t}<small>${SUBJ[x.s].k}, ${x.d}</small></span><span class="min num">${x.m} min</span></button>`).join('')}
+  <h2>Masz tylko chwilę?</h2><div class="quick"><button class="btn2" data-s="zadanie">5 minut</button><button class="btn2" data-s="zadanie">10 minut</button><button class="btn2" data-s="zadanie">W tramwaju</button><button class="btn2" data-s="cwicz">Moje błędy (3)</button></div>`,
+  cwicz: () => `<h1>Ćwicz</h1><div class="tabs">${Object.entries(SUBJ).map(([k, s]) => `<button data-sub="${k}" class="${st.subj === k ? 'on' : ''}">${s.n}</button>`).join('')}</div>
+  <div class="two"><div><h2>Działy</h2>${TOPICS.map(([t, p, n]) => `<button class="row" data-s="zadanie"><span class="grow">${t}<span class="meter" style="display:block"><i style="width:${p}%;background:${n ? 'var(--ac)' : SUBJ[st.subj].l}"></i></span></span><span class="min num">${p}%</span></button>`).join('')}</div>
+  <div><h2>Pochodne i optymalizacja</h2>${LIST.map(([a, b]) => `<button class="row" data-s="zadanie"><span class="grow">${a}<small>${b}</small></span></button>`).join('')}<button class="btn" data-s="zadanie" style="margin-top:12px">Ćwicz ten dział</button></div></div>
+  <h2>Inne materiały</h2><div class="quick"><button class="btn2">Całe arkusze</button><button class="btn2">Fiszki</button><button class="btn2">Lektury</button><button class="btn2">Teoria</button></div>`,
+  zadanie: () => `<p class="sub" style="margin:0 0 14px">Równania i nierówności, CKE 2025, maj, zad. 7</p><div class="two"><div>${TASK}</div><div>${opts()}${st.checked ? `<div class="expl"><h3>${verdict()}</h3>${axis('#f3f6fb', '#73d99f', '#f28b9b')}<ol>${STEPS.map((x) => `<li>${x}</li>`).join('')}</ol><button class="btn" data-next>Następne zadanie</button></div>` : `<button class="btn" data-check>Sprawdź</button> &nbsp; <button class="btn2" data-check>Nie wiem</button>`}</div></div>`,
+  plan: () => `<h1>Plan tygodnia</h1><p class="sub">30 listopada – 6 grudnia. Teraz: nowe działy, do 1 marca.</p><div style="margin-top:20px">${WEEK.map(([d, n, t, m, k]) => `<div class="day ${k === 'now' ? 'now' : ''}"><b>${d} ${n}</b><span>${t}</span><span class="min num">${m ? m + ' min' : ''}</span></div>`).join('')}</div><button class="btn2">Zmień plan</button>`,
+  postep: () => `<h1>Postęp</h1><p class="sub">Prognoza na maj. Kreska pokazuje Twój cel.</p><div style="margin-top:18px">${Object.values(SUBJ).map((s) => `<div class="row"><span class="grow">${s.n}<span class="meter" style="display:block;height:14px;border-radius:7px;position:relative;overflow:visible"><i style="width:${s.pr}%;background:${s.l};border-radius:7px"></i><u style="position:absolute;left:${s.goal}%;top:-4px;bottom:-4px;width:3px;background:#fff"></u></span></span><span class="num">${s.pr}%</span></div>`).join('')}</div>
+  <h2>Co poprawić najpierw</h2>${TOPICS.filter((t) => t[1] < 45).map(([t, p]) => `<button class="row" data-s="zadanie"><span class="grow">${t}<small>mat. r., opanowane w ${p}%</small></span><span class="btn2">Ćwicz</span></button>`).join('')}`,
+};
+
+/* 2 */
+M[2] = {
+  name: '2. Korepetytor',
+  note: 'Aplikacja prowadzi jak rozmowa: mówi, co teraz, a Ty tylko wybierasz odpowiedź. Nie ma kafelków ani list do przeglądania.',
+  wrap: (b) => `<div class="m2"><header><nav aria-label="Menu">${NAV.map(([k, n]) => `<button data-s="${k}" class="${navOn(k)}">${n}</button>`).join('')}</nav></header><div class="body">${b}</div></div>`,
+  start: () => `<p class="when">środa, 2 grudnia</p><div class="say big">Cześć! Na dziś mam dla Ciebie ${total} minuty.</div>
+  <div class="say">Zaczniemy od pochodnych, bo tam tracisz najwięcej punktów. Najpierw krótka lekcja, potem 6 zadań, a na koniec jedno z ciągów do powtórki.</div>
+  <div class="ans"><button class="main" data-s="zadanie">Zaczynamy</button><button data-s="zadanie">Mam tylko 5 minut</button><button data-s="cwicz">Wolę coś innego</button></div>`,
+  cwicz: () => `<div class="say big">Co chcesz poćwiczyć?</div><div class="ans">${Object.entries(SUBJ).map(([k, s]) => `<button data-sub="${k}" class="${st.subj === k ? 'sel' : ''}">${s.n}</button>`).join('')}</div>
+  <div class="say" style="align-self:stretch;max-width:none">W tym przedmiocie najbardziej opłacają się:${TOPICS.filter((t) => t[1] < 55).map(([t, p]) => `<button class="li" data-s="zadanie"><span class="grow"><b>${t}</b><small>umiesz ok. ${p}%</small></span><b style="color:var(--pet)">Ćwicz</b></button>`).join('')}</div>
+  <div class="ans"><button>Cały arkusz</button><button>Fiszki</button><button>Lektury</button></div>`,
+  zadanie: () => `<p class="when">zadanie 1 z 6, CKE 2025, maj</p>${TASK}<div class="say">Która odpowiedź jest poprawna?</div>${opts()}
+  ${st.checked ? `<div class="me">${right() ? 'Odpowiedź ' + st.sel : st.sel ? 'Odpowiedź ' + st.sel : 'Nie wiem'}</div><div class="say big">${verdict()}.</div><div class="say" style="max-width:none;align-self:stretch">${axis('#0d2a2e', '#0b5c63', '#c62f3b')}<ol>${STEPS.map((x) => `<li>${x}</li>`).join('')}</ol></div><div class="ans"><button class="main" data-next>Dalej</button><button>Wyjaśnij inaczej</button></div>` : `<div class="ans"><button class="main" data-check>Sprawdź</button><button data-check>Nie wiem, pokaż</button></div>`}`,
+  plan: () => `<div class="say big">Tak wygląda Twój tydzień.</div><div class="say" style="align-self:stretch;max-width:none">${WEEK.map(([d, n, t, m, k]) => `<div class="li" ${k === 'now' ? 'style="background:var(--yel);border-radius:12px;padding:10px 12px;margin:0 -12px;width:auto"' : ''}><b style="width:74px">${d} ${n}</b><span class="grow">${t}</span><span class="num">${m ? m + ' min' : ''}</span></div>`).join('')}</div>
+  <div class="ans"><button>Za dużo, zmniejsz</button><button>Przełóż dzisiejsze</button></div>`,
+  postep: () => `<div class="say big">Gdyby matura była dziś, wynik wyszedłby mniej więcej taki:</div><div class="say" style="align-self:stretch;max-width:none">${Object.values(SUBJ).map((s) => `<div class="bar"><b>${s.n}</b><b class="num">${s.pr}%</b><span><i style="width:${s.pr}%"></i></span></div>`).join('')}</div>
+  <div class="say">Najszybciej podniesiesz wynik z rozszerzenia. Do celu 70% brakuje 24 punktów procentowych, głównie w prawdopodobieństwie i planimetrii.</div><div class="ans"><button class="main" data-s="zadanie">Ćwicz prawdopodobieństwo</button><button>Pokaż wszystkie działy</button></div>`,
+};
+
+/* 3 */
+M[3] = {
+  name: '3. Jedno na raz',
+  note: 'Na ekranie jest jedna rzecz i jeden duży przycisk. Cały ekran bierze kolor przedmiotu, więc od razu wiesz, czego się uczysz.',
+  wrap: (b) => `<div class="m3" style="--c:${SUBJ[st.s === 'zadanie' ? 'mp' : st.s === 'cwicz' ? st.subj : 'mr'].c}"><div class="top"><span>${st.s === 'zadanie' ? 'Matematyka podstawowa' : 'Matura 2027'}</span>${st.s === 'zadanie' ? '<button data-s="start">Zakończ</button>' : '<span>153 dni</span>'}</div><div class="body">${b}</div>${st.s === 'zadanie' ? '' : `<nav aria-label="Menu">${NAV.map(([k, n]) => `<button data-s="${k}" class="${navOn(k)}">${n}</button>`).join('')}</nav>`}</div>`,
+  start: () => `<div class="steps" role="img" aria-label="Krok 1 z 3">${TODAY.map((x, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div><h1>Pochodne i optymali&shy;zacja</h1><p class="lead">Krótka lekcja, ${TODAY[0].m} minut. Potem jeszcze 6 zadań i powtórka, razem ${total} min.</p><button class="go" data-s="zadanie">Zacznij</button><button class="alt" data-s="zadanie">Mam tylko 5 minut</button>`,
+  cwicz: () => `<p class="ttl">Co ćwiczysz?</p><div class="pick">${Object.entries(SUBJ).map(([k, s]) => `<button data-sub="${k}" style="background:${st.subj === k ? '#fff' : 'rgba(255,255,255,.18)'};color:${st.subj === k ? s.c : '#fff'}">${s.n}<small>${s.done} z ${s.all} zadań</small></button>`).join('')}</div><button class="go" data-s="zadanie" style="margin-top:16px">Losuj zadanie</button><button class="alt" data-s="postep">Wybierz dział sam</button>`,
+  zadanie: () => `<div class="steps" role="img" aria-label="Zadanie 2 z 6">${[1, 1, 0, 0, 0, 0].map((x) => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><div class="two" style="margin-top:18px"><div>${TASK}</div><div>${opts()}${st.checked ? `<div class="white"><b style="font-size:22px">${verdict()}</b>${axis('#1a1530', '#1f55e0', '#c4245f')}<ol>${STEPS.map((x) => `<li style="padding:5px 0">${x}</li>`).join('')}</ol></div><button class="go" data-next style="margin-top:16px;width:100%">Dalej</button>` : `<button class="go" data-check style="width:100%">Sprawdź</button><button class="alt" data-check>Nie wiem</button>`}</div></div>`,
+  plan: () => `<p class="ttl">Ten tydzień</p><div class="white">${WEEK.map(([d, n, t, m, k]) => `<div class="r" ${k === 'now' ? 'style="font-weight:800"' : k === 'done' ? 'style="color:#0a7a50"' : ''}><span style="width:82px">${d} ${n}</span><span class="grow">${t}</span><span class="num">${m ? m + ' min' : ''}</span></div>`).join('')}</div><button class="alt">Zmień plan</button>`,
+  postep: () => `<p class="ttl">Prognoza na maj</p><div class="white ring">${Object.values(SUBJ).map((s) => `<div><div class="h"><span>${s.n}</span><span class="num">${s.pr}%</span></div><div class="t"><i style="width:${s.pr}%;background:${s.c}"></i><u style="left:${s.goal}%"></u></div></div>`).join('')}<small>Czarna kreska to Twój cel.</small></div><button class="go" data-s="zadanie" style="margin-top:16px">Popraw najsłabszy dział</button>`,
+};
+
+/* 4 */
+const lineMap = () => { // one subject line with topics as stops
+  const w = 950, y = 150; const x = (i) => 30 + i * 118;
+  const i0 = 2; const order = [5, 2, 0, 1, 3, 4, 6].map((i) => TOPICS[i]);
+  return `<div class="map"><svg viewBox="0 0 ${w} 190" style="width:${w}px;max-width:none" role="img" aria-label="Linia działów matematyki rozszerzonej"><path d="M${x(0)} ${y}H${x(i0)}" stroke="#6a35d9" stroke-width="12"/><path d="M${x(i0)} ${y}H${x(6)}" stroke="#cfc4ee" stroke-width="12"/>${order.map(([t, p], i) => `<circle cx="${x(i)}" cy="${y}" r="${i === i0 ? 17 : 12}" fill="${i === i0 ? '#ffc629' : i < i0 ? '#6a35d9' : '#fff'}" stroke="${i === i0 ? '#10243e' : i < i0 ? '#6a35d9' : '#8b7bb8'}" stroke-width="6"/><text transform="translate(${x(i) - 2} ${y - 28}) rotate(-32)" font-size="15" font-weight="${i === i0 ? 800 : 600}" fill="#10243e">${t.replace('Pochodne i optymalizacja', 'Pochodne').replace('Równania z parametrem', 'Parametr').replace('Geometria analityczna', 'Geom. analityczna')}</text><text x="${x(i)}" y="${y + 36}" font-size="15" text-anchor="middle" fill="#465871">${p}%</text>`).join('')}</svg></div>`;
+};
+M[4] = {
+  name: '4. Linia',
+  note: 'Nauka jak linia tramwajowa: przedmiot to linia, dział to przystanek, dzień to kilka przystanków. Zawsze widać, gdzie jesteś i ile zostało.',
+  wrap: (b) => `<div class="m4"><header><div class="t"><span>Matura 2027</span><span>za 153 dni</span></div><nav aria-label="Menu">${NAV.map(([k, n]) => `<button data-s="${k}" class="${navOn(k)}">${n}</button>`).join('')}</nav></header><div class="body">${b}</div></div>`,
+  start: () => `<h1>Dziś 3 przystanki, ${total} min</h1><p class="sub">środa, 2 grudnia</p><div class="side"><div class="line">${TODAY.map((x, i) => `<div class="stop ${i === 0 ? 'now' : ''}" style="--l:${SUBJ[x.s].c}"><b>${x.t}</b><small>${SUBJ[x.s].n}, ${x.m} min</small>${i === 0 ? '<br><button class="go" data-s="zadanie">Ruszaj</button>' : ''}</div>`).join('')}<div class="stop done" style="--l:#10243e"><b>Koniec na dziś</b><small>seria: 2 dni</small></div></div>
+  <div><h2 style="font-size:19px">Krótszy kurs</h2><div class="quick"><button class="lnk" data-s="zadanie">5 minut</button><button class="lnk" data-s="zadanie">10 minut</button><button class="lnk" data-s="cwicz">Moje błędy (3)</button></div></div></div>`,
+  cwicz: () => `<h1>Wybierz linię</h1><div class="lines" style="margin-top:12px">${Object.entries(SUBJ).map(([k, s]) => `<button data-sub="${k}"><span class="no" style="background:${s.c}">${s.no}</span><span class="grow"><b>${s.n}</b><small>zrobione ${s.done} z ${s.all} zadań</small></span>${st.subj === k ? '<b>wybrana</b>' : ''}</button>`).join('')}</div>
+  <h2 style="font-size:22px;margin:22px 0 0">Przystanki: ${SUBJ[st.subj].n}</h2><div class="line">${TOPICS.map(([t, p, n]) => `<button class="stop ${n ? 'now' : p > 60 ? 'done' : ''}" style="--l:${SUBJ[st.subj].c}" data-s="zadanie"><b>${t}</b><small>opanowane w ${p}%</small></button>`).join('')}</div>`,
+  zadanie: () => `<p class="sub" style="margin:0 0 14px"><b style="color:#1f55e0">Linia M</b>, równania i nierówności, CKE 2025, maj, zad. 7</p><div class="two"><div>${TASK}</div><div>${opts()}${st.checked ? `<h2 style="font-size:22px">${verdict()}</h2>${axis('#10243e', '#0a63d6', '#c9283a')}<ol class="expl" style="margin-top:12px">${STEPS.map((x) => `<li>${x}</li>`).join('')}</ol><button class="go" data-next>Następny przystanek</button>` : `<button class="go" data-check style="margin:0">Sprawdź</button> &nbsp; <button class="lnk" data-check>Nie wiem</button>`}</div></div>`,
+  plan: () => `<h1>Rozkład jazdy</h1><p class="sub">30 listopada – 6 grudnia</p><div style="margin-top:18px">${WEEK.map(([d, n, t, m, k]) => `<div class="time ${k === 'now' ? 'now' : ''}"><b>${d} ${n}</b><span>${t}</span><span class="num">${m ? m + ' min' : ''}</span></div>`).join('')}</div><button class="lnk" style="margin-top:10px">Zmień plan</button>`,
+  postep: () => `<h1>Gdzie jesteś</h1><p class="sub">Matematyka rozszerzona: prognoza 46%, cel 70%</p>${lineMap()}<h2 style="font-size:20px;margin-top:18px">Pozostałe linie</h2><div class="lines">${Object.entries(SUBJ).filter(([k]) => k !== 'mr').map(([k, s]) => `<button data-sub="${k}"><span class="no" style="background:${s.c}">${s.no}</span><span class="grow"><b>${s.n}</b><small>prognoza ${s.pr}%, cel ${s.goal}%</small></span></button>`).join('')}</div>`,
+};
+
+function navOn(k) { return st.s === k || (st.s === 'zadanie' && k === 'cwicz') ? 'on' : ''; }
+const SC = [['start', 'Dziś'], ['cwicz', 'Zadania'], ['zadanie', 'Ekran zadania'], ['plan', 'Plan'], ['postep', 'Postęp']];
+function draw() {
+  const app = document.getElementById('app');
+  app.className = st.tel ? 'tel' : '';
+  app.innerHTML = M[st.m].wrap(M[st.m][st.s]());
+  document.getElementById('bm').innerHTML = Object.entries(M).map(([k, m]) => `<button data-m="${k}" aria-pressed="${st.m === +k}">${m.name}</button>`).join('');
+  document.getElementById('bs').innerHTML = SC.map(([k, n]) => `<button data-s="${k}" aria-pressed="${st.s === k}">${n}</button>`).join('');
+  document.getElementById('bw').innerHTML = `<button data-w="0" aria-pressed="${!st.tel}">Komputer</button><button data-w="1" aria-pressed="${st.tel}">Telefon</button>`;
+  document.getElementById('note').textContent = M[st.m].note + ' (Liczby postępu i działy są przykładowe.)';
+  try { history.replaceState(null, '', `#${st.m}-${st.s}-${st.tel ? 'tel' : 'komp'}`); } catch {}
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  const before = [st.m, st.s].join();
+  if (d.m) st.m = +d.m;
+  else if (d.w) st.tel = d.w === '1';
+  else if (d.s) { st.s = d.s; st.sel = null; st.checked = false; }
+  else if (d.sub) st.subj = d.sub;
+  else if (d.o) { if (!st.checked) st.sel = d.o; }
+  else if ('check' in d) st.checked = true;
+  else if ('next' in d) { st.sel = null; st.checked = false; }
+  else return;
+  draw();
+  if (before !== [st.m, st.s].join()) scrollTo(0, 0);
+});
+const h = location.hash.slice(1).split('-');
+if (M[h[0]]) { st.m = +h[0]; if (SC.some((x) => x[0] === h[1])) st.s = h[1]; st.tel = h[2] === 'tel'; }
+draw();
+</script>
+</body>
+</html>
