@@ -19,16 +19,18 @@ const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'inherit' });
 writeFileSync(join(dir, '.nojekyll'), '');
 rmSync(join(dir, '.git'), { recursive: true, force: true });
 git('init', '-q', '-b', 'main');
-let base = true;
-try {
-  git('fetch', '-q', '--depth', '1', REPO, 'main');
+// An empty site repo is recognised only by a successful listing. A network error stops the
+// script here, so a broken connection can never lead to overwriting the whole site.
+git('remote', 'add', 'origin', REPO);
+const base = execFileSync('git', ['ls-remote', 'origin', 'refs/heads/main'], { cwd: dir }).toString().trim() !== '';
+if (base) {
+  // file list only, without contents: the site has over 200 MB
+  git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', 'main');
   git('reset', '-q', 'FETCH_HEAD'); // indeks = stan strony na serwerze, status pokaże tylko zmiany
-} catch {
-  base = false; // repo strony jest puste: pierwszy commit
 }
 // duże pliki wysyłam najpierw, partiami do ok. 20 MB: jeden duży push przekracza limit czasu
 // GitHuba, a strona w tym czasie dalej działa na poprzednich plikach (nowe pliki niczego nie psują)
-const PUSH = ['-c', 'http.postBuffer=524288000', 'push', '-q'];
+const PUSH = ['-c', 'http.postBuffer=524288000', 'push', '-q', '--no-thin'];
 // GitHub czasem zrywa wysyłkę (HTTP 408): do 3 prób
 const push = (...extra) => {
   for (let i = 1; ; i++) {
@@ -66,7 +68,7 @@ if (base) {
 }
 git('add', '-A');
 try {
-  git('commit', '-q', '-m', `Strona Matura 2027 (${new Date().toISOString().slice(0, 10)})`);
+  git('-c', 'diff.renames=false', 'commit', '-q', '-m', `Strona Matura 2027 (${new Date().toISOString().slice(0, 10)})`);
 } catch {
   console.log('Bez zmian od ostatniej publikacji.');
 }
