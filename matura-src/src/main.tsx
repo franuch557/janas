@@ -5,6 +5,7 @@ import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '@fontsource-variable/onest/index.css';
 import 'katex/dist/katex.min.css';
 import './styles/app.css';
+import './styles/nowy.css';
 import App from './App';
 import { AppStore } from './store/AppStore';
 import { setStorageScope } from './store/local';

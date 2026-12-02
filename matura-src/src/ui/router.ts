@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { SUBJECT_IDS, type SubjectId } from '../model';
 
+export type NowyTab = 'dzis' | 'cwicz' | 'dzialy' | 'plan' | 'postep';
+
 export type Route =
+  | { name: 'nowy'; tab: NowyTab; subject: SubjectId | null }
   | { name: 'start' }
   | { name: 'plan' }
   | { name: 'zadania'; subject: SubjectId | null; topic: string | null }
@@ -49,6 +52,10 @@ function subjectPrefix(rest: string): { subject: SubjectId | null; tail: string 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '');
   if (!h || h === 'start') return { name: 'start' };
+  if (h === 'nowy' || h.startsWith('nowy-')) {
+    const m = h.match(/^nowy-(cwicz|dzialy|plan|postep)(?:-(.*))?$/);
+    return { name: 'nowy', tab: (m?.[1] as NowyTab) ?? 'dzis', subject: m?.[2] ? subjectPrefix(m[2]).subject : null };
+  }
   if (h === 'plan') return { name: 'plan' };
   if (h === 'arkusze') return { name: 'arkusze' };
   if (h === 'ustawienia') return { name: 'ustawienia' };
@@ -111,6 +118,8 @@ export function parseHash(hash: string): Route {
 
 export function hrefOf(r: Route): string {
   switch (r.name) {
+    case 'nowy':
+      return `#nowy${r.tab === 'dzis' ? '' : `-${r.tab}${r.subject ? `-${r.subject}` : ''}`}`;
     case 'zadania':
       return `#zadania${r.subject ? `-${r.subject}${r.topic ? `-${r.topic}` : ''}` : ''}`;
     case 'zadanie':

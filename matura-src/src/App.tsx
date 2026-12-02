@@ -32,6 +32,8 @@ import { MotifsView } from './views/Motifs';
 import { QuickPlan } from './views/QuickPlan';
 import { FormulaPractice } from './views/FormulaPractice';
 import { EnOralView } from './views/EnOral';
+import { setNewLook, useNewLook } from './views/nowy/look';
+import { NowyShell, NowyView, useScreenSubject } from './views/nowy/Nowy';
 import { TheoryView } from './views/Theory';
 
 const TITLES: Record<string, string> = { plan: 'Plan', zadania: 'Zadania', arkusze: 'Arkusze', postep: 'Postęp', ustawienia: 'Ustawienia', notatki: 'Moje notatki', motywy: 'Motywy', fiszki: 'Fiszki', lektury: 'Lektury', lektura: 'Lektury', ustny: 'Ustny polski', 'ustny-pytanie': 'Ustny polski', 'mapa-pamieci': 'Mapa pamięci', teoria: 'Teoria' };
@@ -53,6 +55,7 @@ const MORE_NAV = [
   { name: 'lektury', label: 'Lektury', icon: 'lektury' },
   { name: 'notatki', label: 'Moje notatki', icon: 'notatka' },
   { name: 'ustawienia', label: 'Ustawienia', icon: 'ustawienia' },
+  { name: 'nowy', label: 'Nowy wygląd (test)', icon: 'graj' },
 ] as const;
 
 export function useSyncInfo() {
@@ -90,6 +93,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
   const { d, data, today, toasts, dismissToast } = useStore();
   const sync = useSyncInfo();
   const [more, setMore] = useState(false);
+  const newLook = useNewLook();
   const work = (d.todayPlan?.items ?? []).filter((i) => i.kind !== 'korepetycje');
   const leftToday = work.filter((i) => !d.doneOf(today, i)).length;
   const cards = data.cards.filter((c) => !c.deleted && c.due <= today && c.reviewedOn !== today).length;
@@ -127,6 +131,13 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
       </>
     );
   }
+  if (newLook) {
+    return (
+      <NowyShell route={route} toasts={toastsEl}>
+        {children}
+      </NowyShell>
+    );
+  }
   return (
     <div className="app with-nav">
       <a href="#tresc" className="skip" onClick={(e) => { e.preventDefault(); document.getElementById('tresc')?.focus(); }}>
@@ -157,6 +168,12 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
             <Icon name={sync.icon} size={18} /> {sync.text}
           </span>
         </div>
+        <a href="#nowy" className="navitem">
+          <span className="pill">
+            <Icon name="graj" />
+          </span>
+          Nowy wygląd (test)
+        </a>
         <a href="#notatki" className="navitem" aria-current={active === 'notatki' ? 'page' : undefined}>
           <span className="pill">
             <Icon name="notatka" />
@@ -224,7 +241,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
   );
 }
 
-function useTheme() {
+function useTheme(newLook: boolean) {
   const { data } = useStore();
   const { theme, textSize, look } = data.stan;
   useEffect(() => {
@@ -246,13 +263,13 @@ function useTheme() {
     // Motyw „systemowy” śledzi ustawienie telefonu/komputera na bieżąco.
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      const dark = theme === 'ciemny' || (theme === 'system' && mq.matches);
+      const dark = !newLook && (theme === 'ciemny' || (theme === 'system' && mq.matches));
       el.setAttribute('data-theme', dark ? 'dark' : 'light');
     };
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [theme, textSize]);
+  }, [theme, textSize, newLook]);
 }
 
 /** Skróty klawiszowe: g s, g p, g z, g a, g o. */
@@ -280,7 +297,17 @@ function useShortcuts(enabled: boolean) {
 export default function App() {
   const route = useRoute();
   const { data, ready, d, today } = useStore();
-  useTheme();
+  const newLook = useNewLook();
+  const screenSubject = useScreenSubject(route);
+  useTheme(newLook);
+  useEffect(() => {
+    if (route.name === 'nowy') setNewLook(true);
+  }, [route.name]);
+  useEffect(() => {
+    const el = document.documentElement;
+    if (newLook) el.setAttribute('data-nowy', screenSubject);
+    else el.removeAttribute('data-nowy');
+  }, [newLook, screenSubject]);
   // historia planu: zaległe zadania wracają w kolejnych dniach
   const todayTasks = (d.todayPlan?.items ?? []).map((i) => i.taskId).filter((x): x is string => !!x).join(',');
   useEffect(() => {
@@ -396,8 +423,11 @@ export default function App() {
     case 'ustny-pytanie':
       view = <OralQuestionView key={route.nr} nr={route.nr} />;
       break;
+    case 'nowy':
+      view = <NowyView tab={route.tab} subject={route.subject} />;
+      break;
     default:
-      view = <StartView />;
+      view = newLook ? <NowyView tab="dzis" subject={null} /> : <StartView />;
   }
   return <Shell route={route}>{view}</Shell>;
 }
