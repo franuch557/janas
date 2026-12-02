@@ -240,5 +240,111 @@
  "MMAP-P0-100-2412-n29": [
   "Suma książek: 4 · 5 + 5 · 8 + 6 · 12 + 7 · 13 + 8 · 12 = 20 + 40 + 72 + 91 + 96 = 319. Średnia = 319/50 = 6,38.",
   "Mediana 50 liczb to średnia 25. i 26. wyniku. Zliczamy: 5, 13, 25, 38. Zatem 25. wynik to 6, a 26. to 7. Mediana = 6,5."
+ ],
+ "INF-MMAP-P0-n15": [
+  "Rozwijamy kwadrat różnicy: (√3 − √2)² = 3 − 2√6 + 2 = 5 − 2√6, więc x = a − 5 + 2√6.",
+  "Liczba x jest wymierna tylko wtedy, gdy a usuwa składnik 2√6, czyli gdy a = liczba wymierna − 2√6.",
+  "B: (√2 − √3)² to to samo co (√3 − √2)², więc x = 0,3. D: x = −2√6 + 12,5 − 5 + 2√6 = 7,5. Obie liczby są wymierne.",
+  "W A i C zostaje 2√6, w E wychodzi −2√6, a w F zostaje √6. Odpowiedzi: B i D."
+ ],
+ "INF-MMAP-P0-n27-3": [
+  "Największa wartość to wysokość najwyższego punktu wykresu: (−3, 6). Największa wartość: 6.",
+  "W przedziale [6, 8] wykres rośnie, więc najmniejsza wartość jest na jego początku: f(6) = 0."
+ ],
+ "INF-MMAP-P0-n28": [
+  "Dziedzina: od −8 (kółko zamalowane) do 6 (kółko puste), czyli [−8, 6).",
+  "Najniższa wartość to f(−8) = −4, najwyższa to 4. Zbiór wartości: [−4, 4].",
+  "Nieujemne znaczy równe 0 lub większe: od x = −4, gdzie f = 0, aż do końca wykresu, czyli [−4, 6).",
+  "f(x) = 4 na całym poziomym odcinku razem z końcami: [0, 4]."
+ ],
+ "INF-MMAP-P0-n65-2": [
+  "Dodajemy wysokości słupków: 1 + 1 + 4 + 7 + 10 + 14 + 13 + 9 + 6 + 3 + 2 + 1 + 1 + 1 + 2 = 75 osób.",
+  "Mediana 75 liczb to wartość 38. po ustawieniu od najmniejszej.",
+  "Zliczamy po kolei: 1, 2, 6, 13, 23, 37, 50. Pierwsze 37 osób zarabia najwyżej 4 tys., więc 38. osoba zarabia 4,5 tys. zł. Mediana: 4,5."
+ ],
+ "ZBIOR-MMAP-P0-n2": [
+  "Wzór na kwadrat sumy: (√2 + √7)² = 2 + 2 · √2 · √7 + 7 = 9 + 2√14.",
+  "Porównujemy z x + y√14: x = 9, y = 2."
+ ],
+ "ZBIOR-MMAP-P0-n5": [
+  "B: √144 + √16 = 12 + 4 = 16, a √16 = 4. Po prawej 2^(4/2) = 2² = 4. Równość prawdziwa.",
+  "A: sześcian sumy to nie suma sześcianów, (√7 + √5)³ jest większe od √7³ + √5³.",
+  "C: lewa strona to (3/2)³ = 27/8, a prawa 2√2 + 1/8 jest niewymierna. D: lewa strona to 4^(1/8), mniej niż 2, a prawa 8³ = 512.",
+  "Odpowiedź B."
+ ],
+ "ZBIOR-MMAP-P0-n7": [
+  "Dodawanie logarytmów to logarytm iloczynu, a odejmowanie to logarytm ilorazu.",
+  "Iloczyn: k · k²/100 = k³/100. Dzielimy przez k³/10: (k³/100) · (10/k³) = 1/10.",
+  "log(1/10) = −1. Odpowiedź C."
+ ],
+ "ZBIOR-MMAP-P0-n18": [
+  "Dziedzina: mianownik nie może być zerem, więc x ≠ 2 i x ≠ 3.",
+  "Licznik: 3x(x − 2)(x − 3)(x + 3) = 0 dla x = 0, x = 2, x = 3 lub x = −3.",
+  "Liczby 2 i 3 odpadają przez dziedzinę. Zostają x = 0 i x = −3. Odpowiedź C."
+ ],
+ "ZBIOR-MMAP-P0-n24": [
+  "Wierzchołek: p = −b/(2a) = −5/2, q = f(−5/2) = 25/4 − 25/2 + 6 = −1/4.",
+  "Postać kanoniczna: y = (x + 5/2)² − 1/4, czyli odpowiedź B.",
+  "Szukamy liczb o sumie 5 i iloczynie 6: to 2 i 3. Zatem x² + 5x + 6 = (x + 2)(x + 3), czyli odpowiedź H."
+ ],
+ "ZBIOR-MMAP-P0-n25-3": [
+  "g(x) > h(x) tam, gdzie prosta g leży nad krzywą h.",
+  "Wykresy przecinają się w x = 1 (wartość 3) i w x = 6 (wartość 0,5). Między nimi prosta jest wyżej.",
+  "Nierówność jest ostra, więc końce nie należą: (1, 6)."
+ ],
+ "ZBIOR-MMAP-P0-n26-1": [
+  "Rysy są wyżej o 2499 − 1000 = 1499 m. Spadek: 14,99 · 0,6 ≈ 8,99 °C, temperatura: 13 − 8,99 ≈ 4,01 °C. To nie przekracza 5 °C, więc prawda.",
+  "Białka jest niżej o 1000 − 650 = 350 m. Wzrost: 3,5 · 0,6 = 2,1 °C, temperatura: 13 + 2,1 = 15,1 °C, a nie 16,5 °C. Fałsz.",
+  "Odpowiedź: P, F."
+ ],
+ "ZBIOR-MMAP-P0-n29": [
+  "Cała praca to 3 ciągniki · 8 godzin = 24 godziny pracy jednego ciągnika.",
+  "1) Prawda: dwa ciągniki potrzebują 24 : 2 = 12 godzin.",
+  "2) Prawda: ciągnik szybszy o połowę pracuje jak 1,5 zwykłego, więc cztery takie to 4 · 1,5 = 6 zwykłych, a 24 : 6 = 4 godziny."
+ ],
+ "ZBIOR-MMAP-P0-n30": [
+  "W ciągu geometrycznym kwadrat środkowego wyrazu jest iloczynem sąsiednich: b² = a · c.",
+  "b² = 16, a · c = 2√2 · 4√2 = 8 · 2 = 16. Zgadza się, więc ciąg jest geometryczny. Odpowiedź: B3.",
+  "Arytmetyczny nie jest, bo (a + c)/2 = 3√2, a to nie 4."
+ ],
+ "ZBIOR-MMAP-P0-n38": [
+  "Środek okręgu opisanego jest równo oddalony od wszystkich trzech wierzchołków (to promień), więc B jest prawdziwe, a A fałszywe.",
+  "Ortocentrum H leży na osi symetrii trójkąta, więc jest równo oddalone od obu końców podstawy.",
+  "Gdyby H było równo oddalone od wszystkich trzech wierzchołków albo boków, pokrywałoby się ze środkiem okręgu opisanego albo wpisanego, a to zachodzi tylko w trójkącie równobocznym. Tak samo odpada C.",
+  "Odpowiedzi: B i D."
+ ],
+ "ZBIOR-MMAP-P0-n39": [
+  "Osiem równych boków dzieli okrąg na 8 równych łuków, więc kąt środkowy oparty na łuku AB to 360° : 8 = 45°.",
+  "Kąt między styczną a cięciwą jest połową kąta środkowego opartego na tym łuku: α = 45° : 2 = 22,5°. Odpowiedź C."
+ ],
+ "MMAP-P0-100-2308-n2": [
+  "Wyłączamy czynnik przed pierwiastek: √45 = 3√5, √20 = 2√5.",
+  "3 · 3√5 − 2√5 = 9√5 − 2√5 = 7√5.",
+  "Pierwiastek to potęga 1/2, więc 7√5 = 7 · 5^(1/2). Odpowiedź D."
+ ],
+ "MMAP-P0-100-2308-n7": [
+  "Zapisujemy x ze wspólnym mianownikiem: x = 2x²/(2x).",
+  "1/(2x) − 2x²/(2x) = (1 − 2x²)/(2x). Odpowiedź C."
+ ],
+ "MMAP-P0-100-2308-n14-2": [
+  "Szukamy części wykresu powyżej poziomu y = 1.",
+  "Dwa lewe kawałki mają wartość 4: cały [−7, −5] oraz od x = −4 dalej. Potem wykres opada i w x = 2 ma wartość dokładnie 1, więc zostaje [−4, 2).",
+  "Prawy kawałek zaczyna się od f(5) = 1, co nie jest większe od 1, więc bierzemy (5, 7].",
+  "Odpowiedź: [−7, −5] ∪ [−4, 2) ∪ (5, 7]."
+ ],
+ "MMAP-P0-100-2308-n29-2": [
+  "Dłuższa przekątna podstawy sześciokąta foremnego to dwa boki: 2 · 6 = 12. Wysokość graniastosłupa: 6.",
+  "Przekątna graniastosłupa z twierdzenia Pitagorasa: √(12² + 6²) = √180 = 6√5.",
+  "Rzutem tej przekątnej na podstawę jest odcinek 12, więc cos α = 12/(6√5) = 2/√5 = 2√5/5."
+ ],
+ "MMAP-R0-100-2306-n13": [
+  "Niech a będzie krawędzią podstawy. |OD| to połowa przekątnej kwadratu, czyli a√2/2. W trójkącie prostokątnym ODH: |OD|² = d² − h², więc a²/2 = d² − h² i a² = 2(d² − h²).",
+  "V(h) = a² · h = 2(d² − h²)h = 2d²h − 2h³. Wysokość jest dodatnia i mniejsza od przeciwprostokątnej d, więc dziedzina to (0, d).",
+  "V′(h) = 2d² − 6h² = 2(d² − 3h²). Zeruje się w dziedzinie dla h = d/√3 = d√3/3.",
+  "Dla h < d√3/3 pochodna jest dodatnia (V rośnie), dla h > d√3/3 ujemna (V maleje), więc tam objętość jest największa. Wysokość: h = d√3/3."
+ ],
+ "MMAP-P0-100-2312-n11-2": [
+  "Wartości ujemne są tam, gdzie wykres leży pod osią Ox.",
+  "Miejsca zerowe to 2 i 6, a między nimi parabola jest pod osią. W samych miejscach zerowych wartość to 0, więc końce nie należą: (2, 6)."
  ]
 }
