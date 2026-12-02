@@ -6,13 +6,15 @@ import { useEffect, useState } from 'react';
 import type { AppTask } from '../store/derived';
 import type { EnglishItem } from '../logic/englishGrade';
 
-type Data = { mat?: string[]; pol?: { p: number; t: string }[]; ang?: EnglishItem[] };
+// Zadania z matematyki bez wzorcowego rozwiązania CKE: własne kroki (wyjasnienia-wlasne.json),
+// wyraźnie podpisane jako opracowanie aplikacji.
+type Data = { mat?: string[]; own?: string[]; pol?: { p: number; t: string }[]; ang?: EnglishItem[] };
 const cache = new Map<string, Promise<Record<string, unknown>>>();
-const load = (name: 'mat' | 'pol' | 'ang') => {
+const load = (name: 'mat' | 'own' | 'pol' | 'ang') => {
   if (!cache.has(name))
     cache.set(
       name,
-      (name === 'mat' ? import('../data/rozwiazania-matematyka.json') : name === 'pol' ? import('../data/wyjasnienia-polski.json') : import('../data/klucze-angielski.json')).then((m) => m.default as Record<string, unknown>),
+      (name === 'mat' ? import('../data/rozwiazania-matematyka.json') : name === 'own' ? import('../data/wyjasnienia-wlasne.json') : name === 'pol' ? import('../data/wyjasnienia-polski.json') : import('../data/klucze-angielski.json')).then((m) => m.default as Record<string, unknown>),
     );
   return cache.get(name)!;
 };
@@ -24,10 +26,16 @@ export function useExplain(t: AppTask): Data | null {
     setD(null);
     if (t.user) return;
     const name = t.subjectId === 'pol-p' ? 'pol' : t.subjectId === 'ang-p' ? 'ang' : 'mat';
-    void load(name).then((m) => {
-      const v = m[t.id];
-      if (alive && v) setD({ [name]: v } as Data);
-    });
+    void (async () => {
+      const v = (await load(name))[t.id];
+      if (v) {
+        if (alive) setD({ [name]: v } as Data);
+        return;
+      }
+      if (name !== 'mat') return;
+      const own = (await load('own'))[t.id];
+      if (alive && own) setD({ own } as Data);
+    })();
     return () => {
       alive = false;
     };
@@ -42,16 +50,16 @@ export function OfflineExplain({ t, open: startOpen = false }: { t: AppTask; ope
   return (
     <section className="card stack-2">
       <div className="row-between">
-        <h3>Wyjaśnienie z materiałów CKE</h3>
+        <h3>{d.own ? 'Wyjaśnienie krok po kroku' : 'Wyjaśnienie z materiałów CKE'}</h3>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? 'Ukryj' : 'Pokaż'}
         </button>
       </div>
-      {open && d.mat ? (
+      {open && (d.mat || d.own) ? (
         <>
-          <p className="small muted">Wzorcowe rozwiązanie z zasad oceniania CKE (sposób I).</p>
+          <p className="small muted">{d.mat ? 'Wzorcowe rozwiązanie z zasad oceniania CKE (sposób I).' : 'Opracowanie własne aplikacji. Wynik zgodny z kluczem CKE.'}</p>
           <ol className="steps">
-            {d.mat.map((s, i) => (
+            {(d.mat ?? d.own ?? []).map((s, i) => (
               <li key={i} style={{ whiteSpace: 'pre-wrap' }}>
                 {s}
               </li>

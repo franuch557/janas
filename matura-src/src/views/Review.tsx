@@ -539,7 +539,7 @@ function AnswerPanel({ t }: { t: AppTask }) {
   const mine = data.memory.filter((m) => !m.deleted && m.subj === t.subjectId && m.topic === t.topics[0]).sort((a, b) => b.count - a.count).slice(0, 3);
   const cke = ex?.ang?.flatMap((x) => x.bad.slice(0, 3).map((b) => `${x.id}: „${b}” – nie zaliczono`)) ?? [];
   const lowPol = ex?.pol?.filter((x) => x.p === 0).slice(0, 2) ?? [];
-  const solution = steps ?? ex?.mat ?? null;
+  const solution = steps ?? ex?.mat ?? ex?.own ?? null;
   const tabs: { id: Tab; label: string; on: boolean }[] = [
     { id: 'odp', label: 'Odpowiedź', on: !t.user || !!t.answer },
     { id: 'rozw', label: 'Rozwiązanie', on: !!solution || !!ex?.pol?.length || !!ex?.ang?.length },

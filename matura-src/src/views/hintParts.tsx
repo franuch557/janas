@@ -1,11 +1,14 @@
 // Podpowiedzi krok po kroku do zadań CKE z matematyki (bez Claude'a): kolejne fragmenty
-// wzorcowego rozwiązania z zasad oceniania. Każda odsłonięta podpowiedź obniża wkład wyniku w biegłość.
+// wzorcowego rozwiązania z zasad oceniania, a gdy go brak, własne kroki aplikacji. Każda odsłonięta podpowiedź obniża wkład wyniku w biegłość.
 
 import { useEffect, useState } from 'react';
 import type { AppTask } from '../store/derived';
 
 let hintsData: Promise<Record<string, string[]>> | null = null;
-const loadHints = () => (hintsData ??= import('../data/rozwiazania-matematyka.json').then((m) => m.default as unknown as Record<string, string[]>));
+const loadHints = () =>
+  (hintsData ??= Promise.all([import('../data/wyjasnienia-wlasne.json'), import('../data/rozwiazania-matematyka.json')]).then(
+    ([own, cke]) => ({ ...own.default, ...cke.default }) as unknown as Record<string, string[]>,
+  ));
 
 export function useHintSteps(t: AppTask): string[] | null {
   const [steps, setSteps] = useState<string[] | null>(null);
@@ -34,7 +37,7 @@ export function HintSteps({ steps, shown, onShow }: { steps: string[]; shown: nu
           ))}
         </ol>
       ) : (
-        <p className="small muted">Utknąłeś? Odsłoń tylko następny krok rozwiązania CKE, a resztę zrób sam.</p>
+        <p className="small muted">Utknąłeś? Odsłoń tylko następny krok rozwiązania, a resztę zrób sam.</p>
       )}
       {shown < steps.length ? (
         <div>

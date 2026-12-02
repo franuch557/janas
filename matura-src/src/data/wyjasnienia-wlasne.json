@@ -1,0 +1,119 @@
+{
+ "MMAP-P0-100-2603-n1": [
+  "Dzielenie z resztą zapisujemy równaniem: x = 20y + 26.",
+  "Dzielimy obie strony przez y: x/y = 20 + 26/y. Odpowiedź D."
+ ],
+ "MMAP-P0-100-2603-n27": [
+  "Skala podobieństwa k = 2. Pola rosną k² razy, a objętości k³ razy.",
+  "Pole: 2² · 12π = 48π, więc zdanie 1. jest prawdziwe.",
+  "Objętość: 2³ · 4π = 32π, więc zdanie 2. jest prawdziwe."
+ ],
+ "MMAP-P0-100-2601-n8": [
+  "Przenosimy wszystko na lewą stronę: (x − 3)(x + 5) > 9, czyli x² + 2x − 15 − 9 > 0, czyli x² + 2x − 24 > 0.",
+  "Liczymy pierwiastki: Δ = 2² − 4 · 1 · (−24) = 100, √Δ = 10, x₁ = (−2 − 10)/2 = −6, x₂ = (−2 + 10)/2 = 4.",
+  "Parabola ma ramiona w górę, więc wartości dodatnie są na zewnątrz pierwiastków: x ∈ (−∞, −6) ∪ (4, +∞)."
+ ],
+ "MMAP-P0-100-2601-n11-2": [
+  "Najwyższy punkt wykresu to (1, 4), z kółkiem zamalowanym. Największa wartość jest równa 4.",
+  "√5 ≈ 2,24, więc rysujemy w myśli poziomą prostą y = √5, trochę powyżej 2.",
+  "Prosta przecina każdą z trzech części wykresu raz: x = √5 − 5 ≈ −2,76, x = √5 − 3 ≈ −0,76, x = (5 − √5)/2 ≈ 1,38. Każda liczba leży w swoim przedziale, więc są 3 rozwiązania."
+ ],
+ "MMAP-P0-100-2601-n11-3": [
+  "Dziedzina to wszystkie argumenty ze wzoru: [−4, −2) ∪ [−2, 1] ∪ (1, 3] = [−4, 3].",
+  "W pierwszej i drugiej części najmniejsza wartość to 1, a szukamy wartości mniejszych od 1, więc tam rozwiązań nie ma.",
+  "W trzeciej części: −2x + 5 < 1, więc −2x < −4, czyli x > 2 (dzielimy przez liczbę ujemną, znak się odwraca).",
+  "Razem z warunkiem x ≤ 3 dostajemy przedział (2, 3]."
+ ],
+ "MMAP-P0-100-2603-n8": [
+  "Przenosimy wszystko na lewą stronę: (x − 3)(x + 5) > 9, czyli x² + 2x − 15 − 9 > 0, czyli x² + 2x − 24 > 0.",
+  "Liczymy pierwiastki: Δ = 2² − 4 · 1 · (−24) = 100, √Δ = 10, x₁ = (−2 − 10)/2 = −6, x₂ = (−2 + 10)/2 = 4.",
+  "Parabola ma ramiona w górę, więc wartości dodatnie są na zewnątrz pierwiastków: x ∈ (−∞, −6) ∪ (4, +∞)."
+ ],
+ "MMAP-P0-100-2603-n11-2": [
+  "Najwyższy punkt wykresu to (1, 4), z kółkiem zamalowanym. Największa wartość jest równa 4.",
+  "√5 ≈ 2,24, więc rysujemy w myśli poziomą prostą y = √5, trochę powyżej 2.",
+  "Prosta przecina każdą z trzech części wykresu raz: x = √5 − 5 ≈ −2,76, x = √5 − 3 ≈ −0,76, x = (5 − √5)/2 ≈ 1,38. Każda liczba leży w swoim przedziale, więc są 3 rozwiązania."
+ ],
+ "MMAP-P0-100-2603-n11-3": [
+  "Dziedzina to wszystkie argumenty ze wzoru: [−4, −2) ∪ [−2, 1] ∪ (1, 3] = [−4, 3].",
+  "W pierwszej i drugiej części najmniejsza wartość to 1, a szukamy wartości mniejszych od 1, więc tam rozwiązań nie ma.",
+  "W trzeciej części: −2x + 5 < 1, więc −2x < −4, czyli x > 2 (dzielimy przez liczbę ujemną, znak się odwraca).",
+  "Razem z warunkiem x ≤ 3 dostajemy przedział (2, 3]."
+ ],
+ "MMAP-P0-100-2605-n10": [
+  "Przenosimy wszystko na lewą stronę: 3x² + 4x − 6x − 8 ≥ 0, czyli 3x² − 2x − 8 ≥ 0.",
+  "Δ = (−2)² − 4 · 3 · (−8) = 4 + 96 = 100, √Δ = 10. Pierwiastki: x₁ = (2 − 10)/6 = −4/3, x₂ = (2 + 10)/6 = 2.",
+  "Ramiona paraboli są w górę, a szukamy wartości ≥ 0, więc bierzemy części na zewnątrz razem z pierwiastkami: x ∈ (−∞, −4/3] ∪ [2, +∞)."
+ ],
+ "MMAP-P0-100-2605-n12-1": [
+  "Na wykresie szukamy punktów o wysokości 3. Pierwsza część: x + 2 = 3, więc x = 1.",
+  "Druga część: −x + 5 = 3 daje x = 2, ale ten punkt ma puste kółko (2 nie należy do (2, 5)). Zostaje jedno rozwiązanie: 1.",
+  "W przedziale [2, 3] mamy f(2) = 4, a za 2 wartości maleją od 3 (bez 3) do 2. Największa wartość: 4."
+ ],
+ "MMAP-P0-100-2605-n12-2": [
+  "Pierwsza część daje wartości od f(−4) = −2 do f(2) = 4, razem z końcami. Druga daje wartości z (0, 3), które już tu są. Zbiór wartości: [−2, 4].",
+  "Wartości większe od 1 w pierwszej części: x + 2 > 1, więc x > −1, czyli (−1, 2].",
+  "W drugiej części: −x + 5 > 1, więc x < 4, czyli (2, 4).",
+  "Łączymy: (−1, 2] ∪ (2, 4) = (−1, 4)."
+ ],
+ "MMAP-P0-100-2605-n17": [
+  "Zapisujemy wyrazy przez a₁ i q: a₃ · a₆ = a₁q² · a₁q⁵ = a₁² · q⁷ = 18.",
+  "Tak samo a₂ · a₇ = a₁q · a₁q⁶ = a₁² · q⁷. To ten sam iloczyn, więc a₂ · a₇ = 18."
+ ],
+ "MMAP-P0-100-2605-n22": [
+  "Dla trójkąta równobocznego promień okręgu opisanego to R = a√3/3.",
+  "Podstawiamy: a√3/3 = 9√3. Dzielimy przez √3: a/3 = 9.",
+  "a = 27."
+ ],
+ "MMAP-P0-100-2606-n12-1": [
+  "Miejsca zerowe to punkty wykresu na osi Ox. Pierwsza część: (4/3)x + 14/3 = 0, więc x = −7/2. Druga: x = −2. Trzecia: −3x + 9 = 0, więc x = 3. Razem 3 miejsca zerowe.",
+  "Najwyższy punkt wykresu to (2, 3), więc największa wartość jest dla argumentu 2."
+ ],
+ "MMAP-P0-100-2606-n12-2": [
+  "Dziedzina to wszystkie argumenty ze wzoru: [−5, −2) ∪ [−2, 2] ∪ (2, 4) = [−5, 4).",
+  "Wartości nieujemne to ≥ 0. W pierwszej części: (4/3)x + 14/3 ≥ 0, więc x ≥ −7/2, czyli [−7/2, −2).",
+  "W drugiej części wartości idą od 0 do 3, więc pasuje całe [−2, 2]. W trzeciej: −3x + 9 ≥ 0, więc x ≤ 3, czyli (2, 3].",
+  "Łączymy: [−7/2, 3]."
+ ],
+ "MMAP-P0-100-2606-n18": [
+  "BD jest średnicą, więc kąt wpisany BAD oparty na średnicy ma 90°.",
+  "W trójkącie ABD: ∠BDA = 180° − 90° − 18° = 72°.",
+  "Kąty BCA i BDA są wpisane i oparte na tym samym łuku AB, więc są równe: ∠BCA = 72°. Odpowiedź C."
+ ],
+ "MMAP-P0-100-2606-n24": [
+  "Środek okręgu to środek średnicy AB: ((1 + 3)/2, (1 + (−1))/2) = (2, 0).",
+  "Promień to odległość środka od A = (1, 1): r² = (1 − 2)² + (1 − 0)² = 2.",
+  "Równanie okręgu: (x − 2)² + y² = 2. Odpowiedź C."
+ ],
+ "MMAP-P0-100-2608-n9": [
+  "Mnożymy i przenosimy na lewą stronę: 3x² − 2x − 1 < 0.",
+  "Δ = (−2)² − 4 · 3 · (−1) = 16, √Δ = 4. Pierwiastki: x₁ = (2 − 4)/6 = −1/3, x₂ = (2 + 4)/6 = 1.",
+  "Ramiona paraboli są w górę, a szukamy wartości ujemnych, więc bierzemy część między pierwiastkami: x ∈ (−1/3, 1)."
+ ],
+ "MMAP-P0-100-2608-n11": [
+  "Najniższy punkt wykresu to (1, −3). Najwyższa wartość to 1, przyjmowana na poziomym odcinku. Zbiór wartości: [−3, 1].",
+  "Wartości ujemne: wykres jest pod osią Ox między miejscami zerowymi −2 i 4. W nich samych jest 0, więc przedział otwarty: (−2, 4).",
+  "Wartość 1 jest na odcinku dla x ∈ (−5, −3]. Dla x = 5 jest puste kółko, więc ten punkt nie pasuje. Odpowiedź: (−5, −3]."
+ ],
+ "MMAP-P0-100-2608-n20": [
+  "W trójkącie prostokątnym równoramiennym przeciwprostokątna to a√2, gdzie a to przyprostokątna.",
+  "a√2 = 8, więc a = 8/√2 = 4√2.",
+  "Obwód: 4√2 + 4√2 + 8 = 8√2 + 8 = 8(√2 + 1). Odpowiedź C."
+ ],
+ "MMAP-P0-100-2608-n29": [
+  "Mediana 120 liczb to średnia 60. i 61. wyniku. Zliczamy po kolei: 6, 10, 24, 60, 98. Zatem 60. wynik to 7, a 61. to 8. Mediana = 7,5.",
+  "Dominanta to wynik, który wystąpił najczęściej: 8 godzin (38 osób).",
+  "10 godzin zadeklarowało 12 osób ze 120, więc prawdopodobieństwo to 12/120 = 1/10."
+ ],
+ "MMAP-R0-100-2606-n6": [
+  "Oznaczamy liczby bochenków: 2n z P₁, 3n z P₂ i 4n z P₃, razem 9n.",
+  "Bochenki razowe: 10% · 2n = 0,2n, 12% · 3n = 0,36n, 15% · 4n = 0,6n. Razem 0,2n + 0,36n + 0,6n = 1,16n.",
+  "Wiemy, że chleb jest razowy, więc patrzymy tylko na bochenki razowe. Prawdopodobieństwo, że jest z P₁: 0,2n/(1,16n) = 20/116 = 5/29."
+ ],
+ "MMAP-R0-100-2606-n13-2": [
+  "Dzielimy licznik przez 2a: P(a) = −a/2 + 2 − 2/a dla a < 0.",
+  "Pochodna: P′(a) = −1/2 + 2/a² = (4 − a²)/(2a²). Mianownik jest dodatni, więc P′(a) = 0 dla a² = 4, a z a < 0 mamy a = −2.",
+  "Dla a < −2 jest P′(a) < 0 (pole maleje), a dla −2 < a < 0 jest P′(a) > 0 (pole rośnie). Zatem dla a = −2 pole jest najmniejsze.",
+  "Prosta o współczynniku −2 przez K = (1, 2): y = −2(x − 1) + 2 = −2x + 4."
+ ]
+}

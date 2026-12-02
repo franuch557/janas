@@ -1713,7 +1713,7 @@ export const GENERATORS: Generator[] = [
       const C = a * b;
       return {
         maxPoints: 1,
-        question: `Oblicz granicę $\\lim\\limits_{x \\to ${a}} \\dfrac{x^2 ${B ? `${sgn(B)}x` : ''} ${C ? sgn(C) : ''}}{x ${sgn(-a)}}$.`,
+        question: `Oblicz granicę $\\lim\\limits_{x \\to ${a}} \\dfrac{x^2 ${B ? `${B < 0 ? '-' : '+'} ${coef(Math.abs(B))}x` : ''} ${C ? sgn(C) : ''}}{x ${sgn(-a)}}$.`,
         key: { levels: [{ points: 1, alts: [`obliczenie granicy: ${num(v)}`] }], answers: [num(v)] },
         steps: [
           { text: `Po podstawieniu $x = ${a}$ dostajemy $\\frac00$, więc rozkładamy licznik: $(x ${sgn(-a)})(x ${b ? sgn(-b) : ''})$.` },
