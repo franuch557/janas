@@ -1484,6 +1484,459 @@ export const GENERATORS: Generator[] = [
       };
     },
   },
+  {
+    id: 'przyblizenie-blad',
+    subjectId: 'mat-p',
+    topic: 'potegi',
+    name: 'Błąd przybliżenia',
+    make: (r) => {
+      const [x, p] = r.pick([[40, 5], [50, 2], [80, 5], [200, 1], [200, 4], [250, 2], [400, 5], [500, 1], [60, 5], [120, 5], [300, 2], [25, 4]]);
+      const d = (x * p) / 100;
+      const a = x + r.pick([d, -d]);
+      return {
+        maxPoints: 1,
+        question: `Liczbę $${x}$ przybliżono liczbą $${a}$. Oblicz błąd względny tego przybliżenia. Wynik podaj w procentach.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie błędu względnego: ${p}%`] }], answers: [`${p}%`] },
+        steps: [
+          { text: `Błąd bezwzględny: $|${x} - ${a}| = {}$.`, blank: String(d) },
+          { text: `Błąd względny: $\\dfrac{${d}}{${x}} \\cdot 100\\% = {}\\%$.`, blank: String(p) },
+        ],
+        answer: `${p}%`,
+      };
+    },
+  },
+  {
+    id: 'funkcja-wykladnicza-wartosc',
+    subjectId: 'mat-p',
+    topic: 'potegi',
+    name: 'Wzrost i rozpad wykładniczy',
+    make: (r) => {
+      const T = r.pick([2, 3, 4, 5]);
+      const k = r.int(2, 4);
+      if (r.pick([true, false])) {
+        const n0 = r.pick([100, 150, 200, 300, 500]);
+        const v = n0 * 2 ** k;
+        return {
+          maxPoints: 1,
+          question: `Liczba bakterii w hodowli rośnie zgodnie ze wzorem $N(t) = ${n0} \\cdot 2^{\\frac{t}{${T}}}$, gdzie $t$ to czas w godzinach. Oblicz, ile bakterii będzie w hodowli po ${k * T} godzinach.`,
+          key: { levels: [{ points: 1, alts: [`obliczenie liczby bakterii: ${v}`] }], answers: [String(v)] },
+          steps: [
+            { text: `Wykładnik: $\\frac{${k * T}}{${T}} = {}$.`, blank: String(k) },
+            { text: `$N(${k * T}) = ${n0} \\cdot 2^{${k}} = ${n0} \\cdot ${2 ** k} = {}$.`, blank: String(v) },
+          ],
+          answer: String(v),
+        };
+      }
+      const m0 = r.pick([64, 80, 96, 160, 320, 480]);
+      const kk = Math.min(k, 3);
+      const v = m0 / 2 ** kk;
+      return {
+        maxPoints: 1,
+        question: `Masa substancji promieniotwórczej maleje zgodnie ze wzorem $m(t) = ${m0} \\cdot \\left(\\frac12\\right)^{\\frac{t}{${T}}}$, gdzie $m$ to masa w gramach, a $t$ to czas w latach. Oblicz masę substancji po ${kk * T} latach.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie masy: ${v}`] }], answers: [String(v)] },
+        steps: [
+          { text: `Wykładnik: $\\frac{${kk * T}}{${T}} = {}$, czyli masa ${kk} razy zmalała o połowę.`, blank: String(kk) },
+          { text: `$m(${kk * T}) = ${m0} \\cdot \\frac{1}{${2 ** kk}} = {}$ g.`, blank: String(v) },
+        ],
+        answer: `${v} g`,
+      };
+    },
+  },
+  {
+    id: 'lokata-kapitalizacja',
+    subjectId: 'mat-p',
+    topic: 'procenty',
+    name: 'Lokata z kapitalizacją roczną',
+    make: (r) => {
+      const k0 = r.pick([10000, 20000, 30000, 40000, 50000]);
+      const p = r.pick([2, 3, 4, 5, 6, 10]);
+      const y1 = (k0 * (100 + p)) / 100;
+      const y2 = (y1 * (100 + p)) / 100;
+      const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ','));
+      return {
+        maxPoints: 2,
+        question: `Pan Adam wpłacił do banku $${k0}$ zł na lokatę dwuletnią oprocentowaną $${p}\\%$ w skali roku, z kapitalizacją co rok. Oblicz, ile złotych będzie na lokacie po dwóch latach (pomijamy podatki).`,
+        key: {
+          levels: [
+            { points: 2, alts: [`obliczenie kwoty po dwóch latach: ${y2}`] },
+            { points: 1, alts: [`obliczenie kwoty po pierwszym roku: ${y1}`] },
+          ],
+        },
+        steps: [
+          { text: `Po roku: $${k0} \\cdot ${fmt(1 + p / 100)} = {}$ zł.`, blank: fmt(y1) },
+          { text: `Po dwóch latach: $${fmt(y1)} \\cdot ${fmt(1 + p / 100)} = {}$ zł.`, blank: fmt(y2) },
+        ],
+        answer: `${fmt(y2)} zł`,
+      };
+    },
+  },
+  {
+    id: 'wyrazenie-wartosc',
+    subjectId: 'mat-p',
+    topic: 'wielomiany',
+    name: 'Upraszczanie wyrażeń',
+    make: (r) => {
+      const a = r.nz(-5, 5);
+      const b = r.int(1, 6);
+      const x0 = r.nz(-9, 9);
+      const c = a * a + b * b;
+      const v = 2 * a * x0 + c;
+      return {
+        maxPoints: 1,
+        question: `Uprość wyrażenie $(x ${sgn(a)})^2 - (x - ${b})(x + ${b})$ i oblicz jego wartość dla $x = ${x0}$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie wartości: ${v}`] }], answers: [String(v)] },
+        steps: [
+          { text: `$(x ${sgn(a)})^2 = x^2 ${sgn(2 * a)}x + ${a * a}$, a $(x - ${b})(x + ${b}) = x^2 - ${b * b}$.` },
+          { text: `Różnica: $${lin(2 * a, c)}$, czyli wyraz wolny to {}.`, blank: String(c) },
+          { text: `Dla $x = ${x0}$: $${2 * a} \\cdot (${x0}) + ${c} = {}$.`, blank: tnum(v) },
+        ],
+        answer: tnum(v),
+      };
+    },
+  },
+  {
+    id: 'przesuniecie-wykresu',
+    subjectId: 'mat-p',
+    topic: 'funkcje',
+    name: 'Przesunięcie wykresu o wektor',
+    make: (r) => {
+      const p = r.nz(-5, 5);
+      const q = r.nz(-6, 6);
+      const x0 = r.int(-4, 4);
+      const sq = r.pick([true, false]);
+      const v = sq ? (x0 - p) ** 2 + q : Math.abs(x0 - p) + q;
+      const f = sq ? 'x^2' : '|x|';
+      const g = sq ? `(x ${sgn(-p)})^2 ${sgn(q)}` : `|x ${sgn(-p)}| ${sgn(q)}`;
+      return {
+        maxPoints: 1,
+        question: `Wykres funkcji $f(x) = ${f}$ przesunięto o wektor $\\vec{u} = [${p}, ${q}]$ i otrzymano wykres funkcji $g$. Oblicz $g(${x0})$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie wartości: ${num(v)}`] }], answers: [num(v)] },
+        steps: [
+          { text: `Przesunięcie o $[p, q]$ daje $g(x) = f(x - p) + q$, czyli $g(x) = ${g}$.` },
+          { text: `$g(${x0}) = {}$.`, blank: tnum(v) },
+        ],
+        answer: tnum(v),
+      };
+    },
+  },
+  {
+    id: 'wartosc-pierwiastek',
+    subjectId: 'mat-p',
+    topic: 'wartosc-bezwzgledna',
+    name: 'Opuszczanie wartości bezwzględnej',
+    make: (r) => {
+      const n = r.pick([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22, 23, 24]);
+      const s = Math.floor(Math.sqrt(n));
+      const m = s - r.int(0, 1);
+      const k = s + 1 + r.int(0, 1);
+      return {
+        maxPoints: 1,
+        question: `Oblicz wartość wyrażenia $|${m} - \\sqrt{${n}}| + |\\sqrt{${n}} - ${k}|$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie wartości: ${k - m}`] }], answers: [String(k - m)] },
+        steps: [
+          { text: `$${s}^2 = ${s * s} < ${n} < ${(s + 1) ** 2} = ${s + 1}^2$, więc $${s} < \\sqrt{${n}} < ${s + 1}$.` },
+          { text: `$${m} - \\sqrt{${n}} < 0$, więc $|${m} - \\sqrt{${n}}| = \\sqrt{${n}} - ${m}$. Podobnie $|\\sqrt{${n}} - ${k}| = ${k} - \\sqrt{${n}}$.` },
+          { text: `Suma: $\\sqrt{${n}} - ${m} + ${k} - \\sqrt{${n}} = {}$.`, blank: String(k - m) },
+        ],
+        answer: String(k - m),
+      };
+    },
+  },
+  {
+    id: 'homograficzna-punkt',
+    subjectId: 'mat-p',
+    topic: 'wymierne',
+    name: 'Funkcja homograficzna przez punkt',
+    make: (r) => {
+      const p = r.int(-4, 4);
+      const q = r.int(-4, 4);
+      const d = r.pick([1, -1, 2, -2]);
+      const m = r.nz(-4, 4);
+      const a = d * m;
+      const x0 = p + d;
+      const y0 = m + q;
+      return {
+        maxPoints: 1,
+        question: `Wykres funkcji $f(x) = \\dfrac{a}{x ${p ? sgn(-p) : ''}} ${q ? sgn(q) : ''}$ przechodzi przez punkt $A = (${x0}, ${y0})$. Oblicz $a$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie: a = ${num(a)}`] }], answers: [num(a)] },
+        steps: [
+          { text: `Podstawiamy punkt: $${y0} = \\dfrac{a}{${x0} ${p ? sgn(-p) : ''}} ${q ? sgn(q) : ''}$, czyli $\\dfrac{a}{${d}} = {}$.`, blank: tnum(m) },
+          { text: `$a = ${m} \\cdot (${d}) = {}$.`, blank: tnum(a) },
+        ],
+        answer: `a = ${tnum(a)}`,
+      };
+    },
+  },
+  {
+    id: 'r-nierownosc-wymierna',
+    subjectId: 'mat-r',
+    topic: 'wymierne',
+    name: 'Nierówność wymierna',
+    make: (r) => {
+      const p = r.int(-6, 6);
+      let q = r.int(-6, 6);
+      if (q === p) q = p + r.pick([2, -3]);
+      const le = r.pick([true, false]);
+      const lo = Math.min(p, q);
+      const hi = Math.max(p, q);
+      const iv = le ? (p < q ? `[${tnum(p)}, ${tnum(q)})` : `(${tnum(q)}, ${tnum(p)}]`) : `(−∞, ${tnum(lo)}) ∪ (${tnum(hi)}, +∞)`;
+      return {
+        maxPoints: 2,
+        question: `Rozwiąż nierówność $\\dfrac{x ${p ? sgn(-p) : ''}}{x ${q ? sgn(-q) : ''}} ${le ? '\\le' : '>'} 0$.`,
+        key: {
+          levels: [
+            { points: 2, alts: [`poprawny zbiór rozwiązań: ${iv}`] },
+            { points: 1, alts: [`obliczenie pierwiastków: x = ${num(p)} oraz x = ${num(q)}`] },
+          ],
+        },
+        steps: [
+          { text: `Dziedzina: $x \\neq ${q}$. Iloraz ma ten sam znak co iloczyn $(x ${p ? sgn(-p) : ''})(x ${q ? sgn(-q) : ''})$.` },
+          { text: `Miejsca zerowe iloczynu: $x = {}$`, blank: tnum(p) },
+          { text: `i $x = {}$.`, blank: tnum(q) },
+          { text: `Parabola ramionami do góry, ${le ? `wartości niedodatnie między pierwiastkami, bez $${q}$ (poza dziedziną)` : 'wartości dodatnie poza pierwiastkami'}: ${iv}.` },
+        ],
+        answer: iv,
+      };
+    },
+  },
+  {
+    id: 'r-granica-funkcji',
+    subjectId: 'mat-r',
+    topic: 'granice-ciagow',
+    name: 'Granica funkcji w punkcie',
+    make: (r) => {
+      const a = r.nz(-5, 5);
+      let b = r.int(-6, 6);
+      if (b === a) b = a + 3;
+      const v = a - b;
+      const B = -(a + b);
+      const C = a * b;
+      return {
+        maxPoints: 1,
+        question: `Oblicz granicę $\\lim\\limits_{x \\to ${a}} \\dfrac{x^2 ${B ? `${sgn(B)}x` : ''} ${C ? sgn(C) : ''}}{x ${sgn(-a)}}$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie granicy: ${num(v)}`] }], answers: [num(v)] },
+        steps: [
+          { text: `Po podstawieniu $x = ${a}$ dostajemy $\\frac00$, więc rozkładamy licznik: $(x ${sgn(-a)})(x ${b ? sgn(-b) : ''})$.` },
+          { text: `Po skróceniu zostaje $x ${b ? sgn(-b) : ''}$, a dla $x \\to ${a}$: $${a} - (${b}) = {}$.`, blank: tnum(v) },
+        ],
+        answer: tnum(v),
+      };
+    },
+  },
+  {
+    id: 'r-kat-podwojony',
+    subjectId: 'mat-r',
+    topic: 'trygonometria',
+    name: 'Sinus i cosinus kąta podwojonego',
+    make: (r) => {
+      const [a, b, c] = r.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]]);
+      const sin = r.pick([true, false]);
+      const v = sin ? frac(2 * a * b, c * c) : frac(b * b - a * a, c * c);
+      return {
+        maxPoints: 2,
+        question: `Kąt $\\alpha$ jest ostry i $\\sin\\alpha = \\frac{${a}}{${c}}$. Oblicz $${sin ? '\\sin' : '\\cos'} 2\\alpha$.`,
+        key: {
+          levels: [
+            { points: 2, alts: [`obliczenie: ${sin ? 'sin' : 'cos'} 2α = ${v.key}`] },
+            { points: 1, alts: [`obliczenie cosinusa: cos α = ${b}/${c}`] },
+          ],
+        },
+        steps: [
+          { text: `Z jedynki trygonometrycznej: $\\cos\\alpha = \\sqrt{1 - \\frac{${a * a}}{${c * c}}} = \\frac{{}}{${c}}$ (kąt ostry).`, blank: String(b) },
+          sin
+            ? { text: `$\\sin 2\\alpha = 2 \\cdot \\frac{${a}}{${c}} \\cdot \\frac{${b}}{${c}} = {}$.`, blank: v.key }
+            : { text: `$\\cos 2\\alpha = \\frac{${b * b}}{${c * c}} - \\frac{${a * a}}{${c * c}} = {}$.`, blank: v.key },
+        ],
+        answer: v.key,
+      };
+    },
+  },
+  {
+    id: 'katy-wielokat-foremny',
+    subjectId: 'mat-p',
+    topic: 'planimetria',
+    name: 'Kąty wielokąta foremnego',
+    make: (r) => {
+      const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]);
+      const ang = ((n - 2) * 180) / n;
+      if (r.pick([true, false]))
+        return {
+          maxPoints: 1,
+          question: `Oblicz miarę kąta wewnętrznego ${n}-kąta foremnego.`,
+          key: { levels: [{ points: 1, alts: [`obliczenie miary kąta: ${ang}°`] }], answers: [`${ang}°`] },
+          steps: [
+            { text: `Suma kątów wewnętrznych: $(${n} - 2) \\cdot 180^\\circ = {}^\\circ$.`, blank: String((n - 2) * 180) },
+            { text: `Jeden kąt: $${(n - 2) * 180}^\\circ : ${n} = {}^\\circ$.`, blank: String(ang) },
+          ],
+          answer: `${ang}°`,
+        };
+      return {
+        maxPoints: 1,
+        question: `Kąt wewnętrzny wielokąta foremnego ma miarę $${ang}^\\circ$. Oblicz, ile boków ma ten wielokąt.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie liczby boków: ${n}`] }], answers: [String(n)] },
+        steps: [
+          { text: `Kąt zewnętrzny: $180^\\circ - ${ang}^\\circ = {}^\\circ$.`, blank: String(180 - ang) },
+          { text: `Kąty zewnętrzne sumują się do $360^\\circ$: $n = 360 : ${180 - ang} = {}$.`, blank: String(n) },
+        ],
+        answer: String(n),
+      };
+    },
+  },
+  {
+    id: 'r-promien-wpisany',
+    subjectId: 'mat-r',
+    topic: 'planimetria',
+    name: 'Promień okręgu wpisanego i opisanego',
+    make: (r) => {
+      const [a0, b0, c0, P0] = r.pick([[13, 14, 15, 84], [5, 12, 13, 30], [6, 8, 10, 24], [9, 10, 17, 36], [7, 15, 20, 42], [13, 20, 21, 126], [10, 13, 13, 60]]);
+      const k = r.pick([1, 1, 2]);
+      const [a, b, c, P] = [a0 * k, b0 * k, c0 * k, P0 * k * k];
+      const p = (a + b + c) / 2;
+      const inner = r.pick([true, false]);
+      const v = inner ? frac(P, p) : frac(a * b * c, 4 * P);
+      return {
+        maxPoints: 2,
+        question: `Trójkąt ma boki długości ${a}, ${b} i ${c}. Oblicz promień okręgu ${inner ? 'wpisanego w ten trójkąt' : 'opisanego na tym trójkącie'}.`,
+        key: {
+          levels: [
+            { points: 2, alts: [`obliczenie promienia: ${inner ? 'r' : 'R'} = ${v.key}`] },
+            { points: 1, alts: [`obliczenie pola trójkąta: P = ${P}`] },
+          ],
+        },
+        steps: [
+          { text: `Połowa obwodu: $p = ${p}$. Wzór Herona: $P = \\sqrt{${p} \\cdot ${p - a} \\cdot ${p - b} \\cdot ${p - c}} = {}$.`, blank: String(P) },
+          inner
+            ? { text: `$r = \\dfrac{P}{p} = \\dfrac{${P}}{${p}} = {}$.`, blank: v.key }
+            : { text: `$R = \\dfrac{abc}{4P} = \\dfrac{${a * b * c}}{${4 * P}} = {}$.`, blank: v.key },
+        ],
+        answer: `${inner ? 'r' : 'R'} = ${v.key}`,
+      };
+    },
+  },
+  {
+    id: 'tales-odcinek',
+    subjectId: 'mat-p',
+    topic: 'podobienstwo',
+    name: 'Twierdzenie Talesa',
+    make: (r) => {
+      const x = r.int(1, 3);
+      const s = r.int(2, 5);
+      let t = r.int(2, 6);
+      if (t === s) t++;
+      const w = r.int(1, 4);
+      const [a, c, b, d] = [x * s, x * t, s * w, t * w];
+      return {
+        maxPoints: 1,
+        question: `Ramiona kąta o wierzchołku $O$ przecięto dwiema prostymi równoległymi. Pierwsza przecina ramiona w punktach $A$ i $C$, druga w punktach $B$ i $D$ (punkt $A$ leży między $O$ i $B$, punkt $C$ między $O$ i $D$). Wiadomo, że $|OA| = ${a}$, $|AB| = ${b}$ i $|OC| = ${c}$. Oblicz $|CD|$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie długości: |CD| = ${d}`] }], answers: [String(d)] },
+        steps: [
+          { text: `Z twierdzenia Talesa: $\\dfrac{|OA|}{|AB|} = \\dfrac{|OC|}{|CD|}$, czyli $\\dfrac{${a}}{${b}} = \\dfrac{${c}}{|CD|}$.` },
+          { text: `$|CD| = \\dfrac{${b} \\cdot ${c}}{${a}} = {}$.`, blank: String(d) },
+        ],
+        answer: `|CD| = ${d}`,
+      };
+    },
+  },
+  {
+    id: 'styczna-odcinek',
+    subjectId: 'mat-p',
+    topic: 'okrag',
+    name: 'Odcinek stycznej',
+    make: (r) => {
+      const [r0, t0, d0] = r.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [7, 24, 25]]);
+      const k = r.int(1, 3);
+      const [R, t, d] = [r0 * k, t0 * k, d0 * k];
+      return {
+        maxPoints: 1,
+        question: `Z punktu $P$ poprowadzono styczną do okręgu o środku $O$ i promieniu ${R}. Punkt styczności to $A$, a $|PO| = ${d}$. Oblicz długość odcinka $PA$.`,
+        key: { levels: [{ points: 1, alts: [`obliczenie długości: |PA| = ${t}`] }], answers: [String(t)] },
+        steps: [
+          { text: `Promień $OA$ jest prostopadły do stycznej, więc trójkąt $OAP$ jest prostokątny z kątem prostym przy $A$.` },
+          { text: `$|PA|^2 = ${d}^2 - ${R}^2 = {}$.`, blank: String(t * t) },
+          { text: `$|PA| = {}$.`, blank: String(t) },
+        ],
+        answer: `|PA| = ${t}`,
+      };
+    },
+  },
+  {
+    id: 'r-przekroj-osiowy',
+    subjectId: 'mat-r',
+    topic: 'stereometria',
+    name: 'Przekrój osiowy walca i stożka',
+    make: (r) => {
+      if (r.pick([true, false])) {
+        const R = r.int(2, 8);
+        const H = r.int(3, 12);
+        const v = 2 * R * H;
+        return {
+          maxPoints: 1,
+          question: `Walec ma promień podstawy ${R} i wysokość ${H}. Oblicz pole jego przekroju osiowego.`,
+          key: { levels: [{ points: 1, alts: [`obliczenie pola: ${v}`] }], answers: [String(v)] },
+          steps: [
+            { text: `Przekrój osiowy walca to prostokąt o bokach $2r = {}$ i $H = ${H}$.`, blank: String(2 * R) },
+            { text: `$P = ${2 * R} \\cdot ${H} = {}$.`, blank: String(v) },
+          ],
+          answer: String(v),
+        };
+      }
+      const [r0, h0, l0] = r.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [6, 8, 10]]);
+      const k = r.int(1, 2);
+      const [R, H, L] = [r0 * k, h0 * k, l0 * k];
+      const v = R * H;
+      return {
+        maxPoints: 2,
+        question: `Stożek ma promień podstawy ${R} i tworzącą długości ${L}. Oblicz pole przekroju osiowego tego stożka.`,
+        key: {
+          levels: [
+            { points: 2, alts: [`obliczenie pola: ${v}`] },
+            { points: 1, alts: [`obliczenie wysokości stożka: H = ${H}`] },
+          ],
+        },
+        steps: [
+          { text: `Wysokość stożka: $H = \\sqrt{${L}^2 - ${R}^2} = {}$.`, blank: String(H) },
+          { text: `Przekrój to trójkąt o podstawie $${2 * R}$ i wysokości $${H}$: $P = \\frac12 \\cdot ${2 * R} \\cdot ${H} = {}$.`, blank: String(v) },
+        ],
+        answer: String(v),
+      };
+    },
+  },
+  {
+    id: 'r-kombinacje-wybor',
+    subjectId: 'mat-r',
+    topic: 'kombinatoryka',
+    name: 'Kombinacje: wybór grupy',
+    make: (r) => {
+      const C = (n: number, k: number) => {
+        let v = 1;
+        for (let i = 1; i <= k; i++) v = (v * (n - k + i)) / i;
+        return Math.round(v);
+      };
+      const g = r.int(4, 8);
+      const bo = r.int(4, 8);
+      const kg = r.int(1, 3);
+      const kb = r.int(1, 3);
+      const cg = C(g, kg);
+      const cb = C(bo, kb);
+      const v = cg * cb;
+      return {
+        maxPoints: 2,
+        question: `W klasie jest ${g} dziewcząt i ${bo} chłopców. Na wycieczkę trzeba wybrać ${kg} ${kg === 1 ? 'dziewczynę' : 'dziewczyny'} i ${kb} ${kb === 1 ? 'chłopca' : 'chłopców'} (kolejność wyboru nie ma znaczenia). Oblicz, na ile sposobów można to zrobić.`,
+        key: {
+          levels: [
+            { points: 2, alts: [`obliczenie liczby sposobów: ${v}`] },
+            { points: 1, alts: [`obliczenie liczby wyborów dziewcząt: ${cg}`] },
+          ],
+        },
+        steps: [
+          { text: `Dziewczęta: $\\binom{${g}}{${kg}} = {}$.`, blank: String(cg) },
+          { text: `Chłopcy: $\\binom{${bo}}{${kb}} = {}$.`, blank: String(cb) },
+          { text: `Z reguły mnożenia: $${cg} \\cdot ${cb} = {}$.`, blank: String(v) },
+        ],
+        answer: String(v),
+      };
+    },
+  },
 ];
 
 export const genById = (id: string) => GENERATORS.find((g) => g.id === id);
