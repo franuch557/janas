@@ -27,6 +27,7 @@ export interface TopicMastery {
 
 export const PRIOR_POINTS = 3;
 const HALF_LIFE_DAYS = 45;
+export const HALF_LIFE_BASE = HALF_LIFE_DAYS;
 const GUESS = 0.25;
 export const DEFAULT_PRIOR = 0.4;
 
@@ -41,10 +42,28 @@ function adjusted(r: ResultEvent): number {
 export const SELF_WEIGHT = 0.7;
 export const gradeWeight = (r: Pick<ResultEvent, 'by'>) => (r.by === 'samoocena' ? SELF_WEIGHT : 1);
 
-function decay(r: ResultEvent, ref: string | undefined): number {
+function decay(r: ResultEvent, ref: string | undefined, halfLife = HALF_LIFE_DAYS): number {
   if (!ref) return gradeWeight(r);
   const age = Math.max(0, diffDays(ref, r.d));
-  return Math.pow(0.5, age / HALF_LIFE_DAYS) * gradeWeight(r);
+  return Math.pow(0.5, age / halfLife) * gradeWeight(r);
+}
+
+/** Udane powtórki wydłużają pamięć: każda (co najmniej 3 dni po poprzedniej) ×1,5, najwyżej 150 dni. */
+export const REVIEW_GAP_DAYS = 3;
+export const REVIEW_GROWTH = 1.5;
+export const MAX_HALF_LIFE = 150;
+export function topicHalfLife(results: ResultEvent[]): number {
+  const days = [...new Set(results.filter((r) => r.max > 0 && adjusted(r) >= 0.6).map((r) => r.d))].sort();
+  let n = 0;
+  let last: string | null = null;
+  for (const d of days) {
+    if (last === null) last = d;
+    else if (diffDays(d, last) >= REVIEW_GAP_DAYS) {
+      n++;
+      last = d;
+    }
+  }
+  return Math.min(MAX_HALF_LIFE, HALF_LIFE_DAYS * Math.pow(REVIEW_GROWTH, n));
 }
 
 /** Ogólny poziom przedmiotu (z poprawkami), ostrożnie ściągnięty do 40% przy małej liczbie danych. */
@@ -66,13 +85,14 @@ export function topicMastery(results: ResultEvent[], subjectId: SubjectId, topic
   if (!mine.length) return { value: null, results: 0, confidence: 0, raw: null };
   const last = [...mine].sort((a, b) => a.at - b.at).slice(-8);
   const ref = until ?? last[last.length - 1].d;
+  const hl = topicHalfLife(mine);
   let p = 0;
   let m = 0;
   let rawP = 0;
   let rawM = 0;
   for (const r of last) {
     const share = r.max / r.topics.length;
-    const w = decay(r, ref);
+    const w = decay(r, ref, hl);
     p += adjusted(r) * share * w;
     m += share * w;
     rawP += r.pts / r.topics.length;

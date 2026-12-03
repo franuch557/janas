@@ -7,11 +7,13 @@
 //   60 dniach – to dowód, że wiedza zostaje w pamięci, a nie tylko „świeżo po ćwiczeniu”,
 // - sprawdzian mieszany: zadanie z tematu wśród innych działów (trzeba samemu rozpoznać metodę);
 //   bezbłędny potwierdza poziom, błąd cofa do „poznany”,
-// - zapominanie: po 40 dniach bez ćwiczenia poziom spada o jeden i temat jest „do odświeżenia”,
+// - zapominanie: po 40 dniach bez ćwiczenia poziom spada o jeden i temat jest „do odświeżenia”;
+//   każda udana powtórka (co ≥ 3 dni) wydłuża ten czas ×1,5 (40 → 60 → 90 → 133 dni),
 // - dla każdego tematu: co zrobić, żeby wejść poziom wyżej.
 
 import type { ResultEvent, SubjectId } from '../model';
 import { diffDays } from './dates';
+import { HALF_LIFE_BASE, topicHalfLife } from './mastery';
 
 export type Level = 'nowy' | 'poznany' | 'ćwiczony' | 'opanowany';
 export const LEVELS: Level[] = ['nowy', 'poznany', 'ćwiczony', 'opanowany'];
@@ -55,7 +57,8 @@ export function levelInfo(results: ResultEvent[], subj: SubjectId, topic: string
   else level = 'poznany';
 
   const last = mine[mine.length - 1].d;
-  const stale = diffDays(today, last) > STALE_DAYS;
+  const staleAfter = Math.round((STALE_DAYS * topicHalfLife(mine)) / HALF_LIFE_BASE);
+  const stale = diffDays(today, last) > staleAfter;
   if (stale) level = level === 'opanowany' ? 'ćwiczony' : level === 'ćwiczony' ? 'poznany' : level;
 
   let next: string;

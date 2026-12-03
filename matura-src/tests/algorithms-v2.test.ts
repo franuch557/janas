@@ -1,7 +1,8 @@
 // Poprawki algorytmów z 2026-12-03: samoocena, zapominanie zależne od powtórek, kalibracja prognozy.
 import { describe, expect, it } from 'vitest';
 import type { ResultEvent } from '../src/model';
-import { topicMastery } from '../src/logic/mastery';
+import { topicHalfLife, topicMastery } from '../src/logic/mastery';
+import { levelInfo } from '../src/logic/levels';
 import { blendTopicMastery, skillRatings, type TaskInfo } from '../src/logic/skillRating';
 
 let at = 0;
@@ -40,5 +41,21 @@ describe('jedna ocena działu w matematyce', () => {
   it('sam poziom z umiejętności, gdy nie ma wyniku z zadań', () => {
     const b = blendTopicMastery(undefined, skill(0.7, 2))!;
     expect(b.value).toBeCloseTo(0.7);
+  });
+});
+
+describe('zapominanie zależne od powtórek', () => {
+  const ok = (d: string, at: number): ResultEvent => ({ at, d, subj: "mat-p", topics: ["ciagi"], pts: 1, max: 1, by: "klucz" } as unknown as ResultEvent);
+  it('bez powtórek 45 dni, każda udana powtórka co ≥ 3 dni ×1,5', () => {
+    expect(topicHalfLife([ok('2026-10-01', 1)])).toBe(45);
+    expect(topicHalfLife([ok('2026-10-01', 1), ok('2026-10-02', 2)])).toBe(45);
+    expect(topicHalfLife([ok('2026-10-01', 1), ok('2026-10-05', 2)])).toBeCloseTo(67.5);
+    expect(topicHalfLife([ok('2026-10-01', 1), ok('2026-10-05', 2), ok('2026-10-12', 3)])).toBeCloseTo(101.25);
+  });
+  it('powtarzany dział później dostaje „do odświeżenia”', () => {
+    const once = [ok('2026-10-01', 1), ok('2026-10-01', 2), ok('2026-10-01', 3)];
+    const reviewed = [ok('2026-09-20', 1), ok('2026-09-25', 2), ok('2026-10-01', 3)];
+    expect(levelInfo(once, 'mat-p', 'ciagi', 0.8, '2026-11-20').stale).toBe(true);
+    expect(levelInfo(reviewed, 'mat-p', 'ciagi', 0.8, '2026-11-20').stale).toBe(false);
   });
 });

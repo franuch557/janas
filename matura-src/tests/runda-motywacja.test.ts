@@ -77,8 +77,8 @@ describe('poziom działu', () => {
     const spaced = [r('2026-11-10'), r('2026-11-12'), r('2026-11-15'), r('2026-11-20')];
     expect(levelInfo(spaced, 'mat-p', 'potegi', 0.9, '2026-11-25').level).toBe('opanowany');
   });
-  it('po 40 dniach przerwy poziom spada i trzeba odświeżyć', () => {
-    const spaced = [r('2026-09-01'), r('2026-09-04'), r('2026-09-08'), r('2026-09-12')];
+  it('po długiej przerwie poziom spada i trzeba odświeżyć (1 powtórka: po 60 dniach)', () => {
+    const spaced = [r('2026-09-01'), r('2026-09-01'), r('2026-09-04'), r('2026-09-04')];
     const i = levelInfo(spaced, 'mat-p', 'potegi', 0.9, '2026-11-25');
     expect(i.stale).toBe(true);
     expect(i.level).toBe('ćwiczony');
