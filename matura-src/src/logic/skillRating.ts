@@ -41,6 +41,8 @@ export interface TaskInfo {
   skills: string[];
   /** trudność w logitach: 0 = typowe zadanie z podstawy, ujemna = łatwe */
   b: number;
+  /** poziom wykonania w CKE (%), gdy jest w sprawozdaniu */
+  cke?: number;
 }
 
 export interface SkillRating {
@@ -69,6 +71,19 @@ export function priorDifficulty(t: { level: 'podstawowy' | 'rozszerzony'; maxPoi
   return clamp(b, -2.5, 3);
 }
 
+/**
+ * Trudność z poziomu wykonania zadania w CKE (odsetek punktów u wszystkich zdających).
+ * Zamknięte: najpierw poprawka na zgadywanie. Podstawa: przeciętny zdający ma θ = 0;
+ * rozszerzenie zdają mocniejsi uczniowie, więc ich przeciętny poziom to θ = 0,5.
+ */
+export function easinessDifficulty(pct: number, level: 'podstawowy' | 'rozszerzony', closed: boolean): number {
+  let p = pct / 100;
+  if (closed) p = (p - GUESS) / (1 - GUESS);
+  p = clamp(p, 0.03, 0.97);
+  const b = Math.log((1 - p) / p) + (level === 'rozszerzony' ? 0.5 : 0);
+  return clamp(b, -3, 3.5);
+}
+
 /** Trudność zadania z generatora: „r-…” to rozszerzenie. */
 export function generatorDifficulty(gen: string): number {
   return gen.startsWith('r-') ? 0.7 : -0.5;
@@ -81,9 +96,10 @@ const TASKS = new Map<string, TaskInfo>();
 type SkillMapRaw = Record<string, Record<string, string[] | { s: string[] }> | string>;
 
 /** Rejestruje umiejętności i trudność zadań CKE z matematyki. */
-export function setSkillTasks(exams: CkeExam[], raw: unknown): void {
+export function setSkillTasks(exams: CkeExam[], raw: unknown, easinessRaw?: unknown): void {
   TASKS.clear();
   const map = (raw ?? {}) as SkillMapRaw;
+  const easy = (easinessRaw ?? {}) as Record<string, Record<string, number> | string>;
   for (const e of exams) {
     const m = map[e.id];
     if (!m || typeof m === 'string') continue;
@@ -92,7 +108,11 @@ export function setSkillTasks(exams: CkeExam[], raw: unknown): void {
       const v = m[t.nr];
       const skills = (Array.isArray(v) ? v : v?.s ?? []).filter((s) => SKILL_BY_ID[s]);
       if (!skills.length) return;
-      TASKS.set(t.id, { skills, b: priorDifficulty({ level: e.level, maxPoints: t.maxPoints, closed: t.type === 'zamknięte', pos: n > 1 && !t.text ? i / (n - 1) : 0.5 }) });
+      const closed = t.type === 'zamknięte';
+      const ex = easy[e.id];
+      const pct = ex && typeof ex === 'object' ? ex[t.nr] : undefined;
+      const b = typeof pct === 'number' ? easinessDifficulty(pct, e.level, closed) : priorDifficulty({ level: e.level, maxPoints: t.maxPoints, closed, pos: n > 1 && !t.text ? i / (n - 1) : 0.5 });
+      TASKS.set(t.id, { skills, b, ...(typeof pct === 'number' ? { cke: pct } : {}) });
     });
   }
 }

@@ -6,9 +6,11 @@ import { setSkillTasks } from '../logic/skillRating';
 
 /** Arkusze CKE; wypełniane przy starcie przez loadData() (store/data.ts), osobny plik zamiast głównego skryptu. */
 export const EXAMS: CkeExam[] = [];
+// poziom wykonania zadań ze sprawozdań CKE (maj 2023-2026): prawdziwa trudność zadań
+const latwoscMods = import.meta.glob('../../data/latwosc-cke.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 export function setExams(raw: unknown, skillMap?: unknown) {
   EXAMS.splice(0, EXAMS.length, ...normalizeExams(raw, skillMap));
-  setSkillTasks(EXAMS, skillMap);
+  setSkillTasks(EXAMS, skillMap, Object.values(latwoscMods)[0]);
 }
 
 // Kryteria samooceny wypracowań; plik może jeszcze nie istnieć.

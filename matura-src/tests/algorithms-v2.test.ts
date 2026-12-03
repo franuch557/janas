@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { ResultEvent, SessionEvent } from '../src/model';
 import { forecast, forecastCalibration, masteryMap, topicHalfLife, topicMastery } from '../src/logic/mastery';
 import { levelInfo } from '../src/logic/levels';
-import { blendTopicMastery, skillRatings, type TaskInfo } from '../src/logic/skillRating';
+import { blendTopicMastery, easinessDifficulty, skillRatings, type TaskInfo } from '../src/logic/skillRating';
+import latwosc from '../data/latwosc-cke.json';
 
 let at = 0;
 function ev(task: string, pts: number, max: number, d = '2027-01-10', extra: Partial<ResultEvent> = {}): ResultEvent {
@@ -77,5 +78,23 @@ describe('prognoza sprawdzana arkuszami próbnymi', () => {
     expect(wide.high! - wide.low!).toBeGreaterThan(plain.high! - plain.low!);
     expect(wide.parts?.widened).toBe(true);
     expect(forecast({ ciagi: 1 }, m, true, { calibration: { n: 1, mae: 25, bias: -25 } }).parts?.widened).toBe(false);
+  });
+});
+
+describe('trudność z poziomu wykonania CKE', () => {
+  it('łatwe zadanie ma ujemną trudność, trudne dodatnią', () => {
+    expect(easinessDifficulty(85, 'podstawowy', false)).toBeLessThan(-1);
+    expect(easinessDifficulty(30, 'podstawowy', false)).toBeGreaterThan(0.5);
+  });
+  it('zamknięte: poprawka na zgadywanie robi je trudniejszym niż otwarte o tym samym wyniku', () => {
+    expect(easinessDifficulty(60, 'podstawowy', true)).toBeGreaterThan(easinessDifficulty(60, 'podstawowy', false));
+  });
+  it('rozszerzenie: ten sam odsetek to trudniejsze zadanie', () => {
+    expect(easinessDifficulty(50, 'rozszerzony', false)).toBeCloseTo(0.5);
+  });
+  it('dane z pliku pokrywają majowe arkusze 2023-2026', () => {
+    const keys = Object.keys(latwosc).filter((k) => k.startsWith('MMAP'));
+    expect(keys.length).toBe(8);
+    for (const k of keys) for (const v of Object.values((latwosc as unknown as Record<string, Record<string, number>>)[k])) expect(v).toBeGreaterThanOrEqual(0), expect(v).toBeLessThanOrEqual(100);
   });
 });

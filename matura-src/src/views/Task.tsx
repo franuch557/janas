@@ -25,6 +25,7 @@ import { nextInFlow, openItem, shortTopic, SwapSheet, typeText, usePlanEdit } fr
 import { CardsFromTask, Explain, OpenGrader, useMemoryWriter, Verdict } from './aiParts';
 import type { GradeResult } from '../logic/ai';
 import type { AppTask } from '../store/derived';
+import { taskInfo } from '../logic/skillRating';
 
 /** Stoper zadania: rusza przy otwarciu, dotknięcie wstrzymuje. */
 export function useStopwatch(running: boolean) {
@@ -220,6 +221,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
   const msg = t.answer && checked ? checkMessage(t.answer, choice) : null;
   const pts = t.auto && t.answer ? scoreClosed(t.answer, choice, t.maxPoints).points : self ?? 0;
   const wrong = checked && pts < t.maxPoints;
+  const ckePct = taskInfo(t.id)?.cke;
   const over = sw.ms > t.minutes * 60_000;
 
   const primary = done ? (
@@ -298,6 +300,7 @@ function Solve({ t, d, today, flow, saveResult, undo, updateStan, toast }: { t: 
               <span className="small muted">{t.label}</span>
               <Tag>{typeText(t)}</Tag>
             </div>
+            {checked && ckePct != null ? <p className="small muted" style={{ margin: 0 }}>Na maturze średni wynik w tym zadaniu: {ckePct}% (sprawozdanie CKE).</p> : null}
             {t.context && wide ? <TaskSheet task={t} level={sub.level} showContext={false} /> : null}
             {t.auto && t.answer ? (
               <>
