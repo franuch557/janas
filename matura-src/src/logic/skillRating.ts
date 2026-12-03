@@ -10,7 +10,7 @@
 //   każda odsłonięta podpowiedź obniża go o 20% (najwyżej o 60%),
 // - K maleje z liczbą danych (pierwsze zadania mocno przesuwają poziom, potem stabilnie),
 // - waga w rośnie z liczbą punktów zadania (√max, najwyżej 2); to samo zadanie powtórzone
-//   w ciągu 60 dni waży połowę (można pamiętać odpowiedź),
+//   w ciągu 60 dni waży połowę (można pamiętać odpowiedź), samoocena waży 0,7,
 // - zapominanie: po 21 dniach bez ćwiczenia poziom powoli wraca do startowego
 //   (połowa różnicy po kolejnych 60 dniach), a pewność wyniku maleje tak samo.
 // Trudność zadań CKE: wstępna ocena z poziomu arkusza, punktów, typu i miejsca w arkuszu.
@@ -19,6 +19,7 @@
 
 import type { ResultEvent } from '../model';
 import { GENERATOR_SKILL, MATH_SKILLS, SKILL_BY_ID } from '../data/skills';
+import { gradeWeight } from './mastery';
 import { diffDays } from './dates';
 import type { CkeExam } from './cke';
 
@@ -171,7 +172,7 @@ export function skillRatings(results: ResultEvent[], opts: RatingOptions): Recor
     const prev = seen.get(r.task);
     const repeat = prev != null && diffDays(r.d, prev) <= REPEAT_DAYS ? 0.5 : 1;
     seen.set(r.task, r.d);
-    const w = Math.min(2, Math.sqrt(r.max)) * repeat;
+    const w = Math.min(2, Math.sqrt(r.max)) * repeat * gradeWeight(r);
     const split = Math.sqrt(ss.length);
     for (const s of ss) {
       const k = K_MIN + (K_MAX - K_MIN) / (1 + s.n / K_HALF);

@@ -7,7 +7,8 @@
 //   przedmiotu, więc z jednego zadania za 1 pkt temat nie dostaje 100%,
 // - zapominanie: starsze wyniki ważą mniej (połowa wagi po 45 dniach),
 // - podpowiedzi obniżają wynik (−20% za każdą, najwyżej −60%),
-// - pewność rośnie z liczbą punktów do zdobycia w temacie.
+// - pewność rośnie z liczbą punktów do zdobycia w temacie,
+// - samoocena waży 0,7: uczniowie zwykle przeceniają własne rozwiązania otwarte.
 // Prognoza przedmiotu: wszystkie działy według wag z arkuszy (bez wyników = poziom ogólny),
 // połączona z wynikami arkuszy próbnych, z przedziałem niepewności.
 
@@ -36,10 +37,14 @@ function adjusted(r: ResultEvent): number {
   return p * (1 - 0.2 * Math.min(3, r.hints ?? 0));
 }
 
+/** Waga oceny: samoocena liczy się słabiej niż ocena z klucza albo Claude'a. */
+export const SELF_WEIGHT = 0.7;
+export const gradeWeight = (r: Pick<ResultEvent, 'by'>) => (r.by === 'samoocena' ? SELF_WEIGHT : 1);
+
 function decay(r: ResultEvent, ref: string | undefined): number {
-  if (!ref) return 1;
+  if (!ref) return gradeWeight(r);
   const age = Math.max(0, diffDays(ref, r.d));
-  return Math.pow(0.5, age / HALF_LIFE_DAYS);
+  return Math.pow(0.5, age / HALF_LIFE_DAYS) * gradeWeight(r);
 }
 
 /** Ogólny poziom przedmiotu (z poprawkami), ostrożnie ściągnięty do 40% przy małej liczbie danych. */
