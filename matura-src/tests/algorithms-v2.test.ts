@@ -1,7 +1,7 @@
 // Poprawki algorytmów z 2026-12-03: samoocena, zapominanie zależne od powtórek, kalibracja prognozy.
 import { describe, expect, it } from 'vitest';
-import type { ResultEvent } from '../src/model';
-import { topicHalfLife, topicMastery } from '../src/logic/mastery';
+import type { ResultEvent, SessionEvent } from '../src/model';
+import { forecast, forecastCalibration, masteryMap, topicHalfLife, topicMastery } from '../src/logic/mastery';
 import { levelInfo } from '../src/logic/levels';
 import { blendTopicMastery, skillRatings, type TaskInfo } from '../src/logic/skillRating';
 
@@ -57,5 +57,25 @@ describe('zapominanie zależne od powtórek', () => {
     const reviewed = [ok('2026-09-20', 1), ok('2026-09-25', 2), ok('2026-10-01', 3)];
     expect(levelInfo(once, 'mat-p', 'ciagi', 0.8, '2026-11-20').stale).toBe(true);
     expect(levelInfo(reviewed, 'mat-p', 'ciagi', 0.8, '2026-11-20').stale).toBe(false);
+  });
+});
+
+describe('prognoza sprawdzana arkuszami próbnymi', () => {
+  const res = (d: string, at: number, pts: number): ResultEvent => ({ id: `r${at}`, k: 'r', at, d, subj: 'mat-p', topics: ['ciagi'], pts, max: 1, by: 'klucz' } as unknown as ResultEvent);
+  const mock = (d: string, pct: number): SessionEvent => ({ id: `s${d}`, k: 's', at: 0, d, mode: 'arkusz', exam: null, part: null, subj: 'mat-p', pts: pct, max: 100, graded: 1, total: 1, sec: 0, perTopic: {}, session: d });
+  const results = Array.from({ length: 12 }, (_, i) => res(`2026-10-${String(1 + i).padStart(2, '0')}`, i + 1, 1));
+  it('porównuje prognozę sprzed arkusza z wynikiem', () => {
+    const cal = forecastCalibration(results, [mock('2026-10-20', 40), mock('2026-11-05', 45)], 'mat-p', { ciagi: 1 });
+    expect(cal?.n).toBe(2);
+    expect(cal!.bias).toBeLessThan(-10);
+    expect(cal!.mae).toBeGreaterThan(10);
+  });
+  it('duży błąd poszerza przedział', () => {
+    const m = masteryMap(results, 'mat-p', ['ciagi']);
+    const plain = forecast({ ciagi: 1 }, m, true);
+    const wide = forecast({ ciagi: 1 }, m, true, { calibration: { n: 3, mae: 25, bias: -25 } });
+    expect(wide.high! - wide.low!).toBeGreaterThan(plain.high! - plain.low!);
+    expect(wide.parts?.widened).toBe(true);
+    expect(forecast({ ciagi: 1 }, m, true, { calibration: { n: 1, mae: 25, bias: -25 } }).parts?.widened).toBe(false);
   });
 });

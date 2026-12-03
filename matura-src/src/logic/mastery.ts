@@ -13,7 +13,7 @@
 // połączona z wynikami arkuszy próbnych, z przedziałem niepewności.
 
 import type { ResultEvent, SessionEvent, SubjectId } from '../model';
-import { diffDays } from './dates';
+import { addDays, diffDays } from './dates';
 
 export interface TopicMastery {
   /** 0..1 albo null, gdy brak wyników. */
@@ -132,7 +132,7 @@ export interface Forecast {
   /** Czego brakuje do prognozy. */
   missing: 'diagnoza' | null;
   /** Z czego składa się prognoza (do wyjaśnienia na ekranie). */
-  parts?: { topicsWithData: number; topicsTotal: number; mocks: number; mockPct: number | null; prior: number };
+  parts?: { topicsWithData: number; topicsTotal: number; mocks: number; mockPct: number | null; prior: number; calibration?: Calibration | null; widened?: boolean };
 }
 
 export const FORECAST_MIN_RESULTS = 8;
@@ -143,6 +143,17 @@ export interface ForecastExtra {
   prior?: number;
   /** Arkusze próbne: wynik 0..1 i wiek w dniach. */
   mocks?: { pct: number; age: number }[];
+  /** Jak trafiały wcześniejsze prognozy (z arkuszy próbnych). */
+  calibration?: Calibration | null;
+}
+
+export interface Calibration {
+  /** ile arkuszy próbnych porównano z prognozą sprzed nich */
+  n: number;
+  /** średni błąd w punktach procentowych */
+  mae: number;
+  /** średnio: wynik arkusza minus prognoza (dodatni: prognoza zaniżała) */
+  bias: number;
 }
 
 /**
@@ -193,7 +204,11 @@ export function forecast(weights: Record<string, number>, mastery: Record<string
   }
   // niepewność: maleje z pewnością działów i arkuszami
   const certainty = Math.min(1, conf / total + mockW * 0.6);
-  const spread = 0.04 + 0.18 * (1 - certainty);
+  const baseSpread = 0.04 + 0.18 * (1 - certainty);
+  let spread = baseSpread;
+  // kalibracja: gdy wcześniejsze prognozy chybiały bardziej niż przedział, przedział się poszerza
+  const cal = extra.calibration && extra.calibration.n >= 2 ? extra.calibration : null;
+  if (cal) spread = Math.max(spread, Math.min(0.3, (cal.mae / 100) * 1.1));
   const pct = Math.round(est * 100);
   return {
     pct,
@@ -202,12 +217,37 @@ export function forecast(weights: Record<string, number>, mastery: Record<string
     coverage,
     results,
     missing: null,
-    parts: { topicsWithData: withData, topicsTotal: Object.values(weights).filter((w) => w > 0).length, mocks: mocks.length, mockPct: mockPct == null ? null : Math.round(mockPct * 100), prior: Math.round(prior * 100) },
+    parts: { topicsWithData: withData, topicsTotal: Object.values(weights).filter((w) => w > 0).length, mocks: mocks.length, mockPct: mockPct == null ? null : Math.round(mockPct * 100), prior: Math.round(prior * 100), calibration: extra.calibration ?? null, widened: spread > baseSpread },
   };
 }
 
 export function isDiagnosed(sessions: SessionEvent[], subjectId: SubjectId): boolean {
   return sessions.some((s) => s.mode === 'diagnoza' && s.subj === subjectId);
+}
+
+/**
+ * Sprawdzenie prognozy: dla każdego arkusza próbnego liczę prognozę z danych sprzed niego
+ * (wyniki do poprzedniego dnia, wcześniejsze arkusze) i porównuję z wynikiem arkusza.
+ */
+export function forecastCalibration(results: ResultEvent[], sessions: SessionEvent[], subjectId: SubjectId, weights: Record<string, number>): Calibration | null {
+  const mocks = sessions
+    .filter((s) => s.subj === subjectId && s.mode === 'arkusz' && s.max > 0 && s.total > 0 && s.graded >= s.total && !s.part)
+    .sort((a, b) => a.d.localeCompare(b.d));
+  const errs: number[] = [];
+  for (const m of mocks) {
+    const until = addDays(m.d, -1);
+    const before = results.filter((r) => r.d <= until);
+    if (!before.length) continue;
+    const mm = masteryMap(before, subjectId, Object.keys(weights), until);
+    const earlier = mockInputs(sessions.filter((s) => s.d <= until), subjectId, until);
+    const f = forecast(weights, mm, true, { prior: subjectPrior(before, subjectId, until), mocks: earlier });
+    if (f.pct == null) continue;
+    errs.push(Math.round((m.pts / m.max) * 100) - f.pct);
+  }
+  if (!errs.length) return null;
+  const mae = errs.reduce((a, e) => a + Math.abs(e), 0) / errs.length;
+  const bias = errs.reduce((a, e) => a + e, 0) / errs.length;
+  return { n: errs.length, mae: Math.round(mae * 10) / 10, bias: Math.round(bias * 10) / 10 };
 }
 
 /** Arkusze próbne przedmiotu do prognozy (oceniony cały arkusz). */

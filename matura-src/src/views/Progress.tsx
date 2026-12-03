@@ -175,6 +175,11 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
               {fc.parts
                 ? `Działy z wynikami: ${fc.parts.topicsWithData} z ${fc.parts.topicsTotal} (pozostałe liczę z poziomu ogólnego: ${fc.parts.prior}%)${fc.parts.mocks ? `, arkusze próbne: ${fc.parts.mocks} (średnio ${fc.parts.mockPct}%)` : ', bez arkuszy próbnych'}. Uwzględniam też zgadywanie w zadaniach zamkniętych, zapominanie i podpowiedzi.`
                 : ''}
+              {fc.parts?.calibration && fc.parts.calibration.n >= 2
+                ? ` Sprawdzenie na ${fc.parts.calibration.n} arkuszach próbnych: prognoza myliła się średnio o ${fc.parts.calibration.mae} pkt proc.${Math.abs(fc.parts.calibration.bias) >= 5 ? (fc.parts.calibration.bias > 0 ? ', zwykle zaniżała wynik' : ', zwykle zawyżała wynik') : ''}${fc.parts.widened ? ', więc przedział jest szerszy' : ''}.`
+                : fc.parts?.mocks === 1
+                  ? ' Po drugim arkuszu próbnym sprawdzę, jak trafna jest ta prognoza.'
+                  : ''}
             </p>
           ) : null}
           {fc.pct != null ? (
