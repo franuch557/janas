@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trzy wersje wyglądu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Karla:wght@400..700&family=Nunito:wght@500..900&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Three distinct directions for the "Dziś" screen, same content:
+   A "Zeszyt"   - warm paper, serif headings, ink pens, notebook margin.
+   B "Gra"      - bold and playful, rounded heavy type, XP, rings, chunky buttons.
+   C "Precyzja" - monochrome, mono numbers, one lime accent, thin rules, dense. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #cfd3d6; font-family: system-ui, sans-serif; color: #222; }
+.pasek { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #b8bec2; font-size: 14px; }
+.pasek strong { margin-right: auto; font-size: 15px; }
+.przelacz { display: inline-flex; border: 1px solid #b8bec2; border-radius: 10px; overflow: hidden; }
+.przelacz button { font: inherit; border: 0; background: #fff; padding: 7px 12px; cursor: pointer; color: #222; }
+.przelacz button[aria-pressed="true"] { background: #222; color: #fff; }
+.scena { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; padding: 22px 16px 60px; }
+.wersja { display: grid; gap: 10px; justify-items: center; }
+.wersja > h2 { margin: 0; font-size: 18px; }
+.wersja > p { margin: 0; max-width: 360px; text-align: center; font-size: 14px; line-height: 1.45; color: #333; }
+.ekran { width: 375px; height: 780px; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .22); }
+.komputer .wersja { width: 100%; }
+.komputer .wersja > p { max-width: 700px; }
+.komputer .ekran { width: min(1100px, calc(100vw - 32px)); height: 680px; border-radius: 14px; }
+
+/* ---------- shared structure ---------- */
+.app { height: 100%; display: flex; flex-direction: column; background: var(--tlo); color: var(--tusz); font-family: var(--f-t); line-height: 1.45; }
+.gora { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 0; }
+.logo { font-family: var(--f-d); font-weight: 600; font-size: 17px; }
+.chipy { display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--grafit); }
+.chip { display: inline-flex; align-items: center; gap: 5px; }
+.tresc { flex: 1; overflow: auto; padding: 18px 20px 28px; }
+.kolumny { display: grid; gap: 24px; }
+.stos { display: grid; gap: 24px; align-content: start; }
+.app h1, .app h3 { margin: 0; font-family: var(--f-d); text-wrap: balance; }
+.data { margin: 0 0 4px; font-size: 14px; color: var(--grafit); }
+.cicho { margin: 0; font-size: 15px; color: var(--grafit); }
+.btn { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 0 22px; border: 0; cursor: pointer; font: 600 16px/1 var(--f-t); white-space: nowrap; }
+.link { justify-self: start; border: 0; background: none; padding: 8px 0; cursor: pointer; font: 500 15px var(--f-t); color: var(--akcent); text-decoration: underline; text-underline-offset: 3px; }
+.teraz { display: grid; gap: 10px; }
+.teraz .przedm { font-size: 13px; font-weight: 600; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; }
+.kolko { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--k); }
+.zrobione .kolko { background: var(--k); }
+.zrobione .tytul { text-decoration: line-through; color: var(--grafit); }
+.tytul { font-weight: 600; }
+.pod { font-size: 14px; color: var(--grafit); }
+.pod b { color: var(--k); font-weight: 600; }
+.czas { font-size: 13px; color: var(--grafit); }
+.kafle { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kafel { display: grid; gap: 2px; padding: 14px; text-decoration: none; color: inherit; }
+.kafel span { font-size: 13px; font-weight: 600; color: var(--k); }
+.kafel b { font-family: var(--f-d); font-size: 26px; line-height: 1.15; }
+.kafel small { font-size: 13px; color: var(--grafit); }
+.dol { display: flex; gap: 4px; padding: 8px 10px 16px; }
+.dol a { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 7px 0; font-size: 12px; font-weight: 600; color: var(--grafit); text-decoration: none; }
+.dol svg { width: 22px; height: 22px; }
+.xp, .cel-dnia, .skroty, .zakladka { display: none; }
+.app :focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .kafel { transition: transform .12s, box-shadow .12s; }
+}
+
+/* ======================= A: ZESZYT ======================= */
+.wA { --tlo: #f5efe3; --kartka: #fffdf8; --tusz: #1f1b16; --grafit: #6b6256; --linia: #e2d8c6; --akcent: #1f4fbf; --margines: #d9534f;
+  --m-p: #1f4fbf; --m-r: #b4531a; --pol: #b3261e; --ang: #2e7d32; --zakr: #ffe58a;
+  --f-d: "Fraunces", Georgia, serif; --f-t: "Karla", system-ui, sans-serif; font-size: 16px; }
+.wA.ciemny { --tlo: #1b1915; --kartka: #24211c; --tusz: #efe7d8; --grafit: #a89f90; --linia: #3a352d; --akcent: #8fb1ff; --margines: #e2736f;
+  --m-p: #8fb1ff; --m-r: #f0a066; --pol: #f28b82; --ang: #8fd19e; --zakr: rgba(255, 214, 90, .3); }
+.wA .logo { font-style: italic; font-weight: 500; }
+.wA .chip.ogien { color: var(--m-r); }
+.wA h1 { font-weight: 500; font-size: 34px; line-height: 1.08; letter-spacing: -.02em; }
+.wA h3 { font-weight: 500; font-size: 20px; }
+.wA .sekcja { display: grid; gap: 4px; }
+.wA .sekcja > h3 { padding-bottom: 6px; border-bottom: 1px solid var(--tusz); }
+.wA .teraz { position: relative; background: var(--kartka); padding: 20px 20px 20px 34px; border: 1px solid var(--linia); box-shadow: 0 1px 0 var(--linia), 0 8px 24px rgba(60, 40, 10, .07);
+  background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--akcent) 12%, transparent) 31px 32px); }
+.wA .teraz::before { content: ""; position: absolute; left: 20px; top: 0; bottom: 0; width: 1.5px; background: var(--margines); opacity: .7; }
+.wA .teraz .przedm { color: var(--m-r); letter-spacing: .02em; }
+.wA .teraz h3 { font-size: 26px; line-height: 1.2; }
+.wA .teraz h3 em { font-style: normal; background: linear-gradient(transparent 55%, var(--zakr) 55% 92%, transparent 92%); }
+.wA .btn { background: var(--tusz); color: var(--tlo); border-radius: 999px; justify-self: start; }
+.wA .btn:hover { transform: translateY(-1px); }
+.wA .btn:active { transform: translateY(1px); }
+.wA .lista li { border-bottom: 1px dashed var(--linia); }
+.wA .kolko { border-radius: 4px; transform: rotate(-3deg); }
+.wA .czas { font-family: var(--f-d); font-style: italic; font-size: 14px; }
+.wA .kafle { gap: 0; border-top: 1px solid var(--tusz); }
+.wA .kafel { padding: 14px 4px; border-bottom: 1px solid var(--linia); }
+.wA .kafel:nth-child(odd) { border-right: 1px solid var(--linia); padding-right: 12px; }
+.wA .kafel:nth-child(even) { padding-left: 14px; }
+.wA .kafel b { font-weight: 500; }
+.wA .dol { border-top: 1px solid var(--linia); background: var(--tlo); }
+.wA .dol a[aria-current] { color: var(--tusz); }
+.wA .dol a[aria-current] span { text-decoration: underline; text-decoration-color: var(--margines); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ======================= B: GRA ======================= */
+.wB { --tlo: #f2f7fc; --kartka: #ffffff; --tusz: #13233a; --grafit: #5a6b80; --linia: #dbe5f0; --akcent: #1f8fff; --na: #ffffff;
+  --m-p: #2d8cff; --m-r: #ff8a1f; --pol: #ff4d6d; --ang: #2fbf5a; --zloto: #ffc22e;
+  --f-d: "Nunito", system-ui, sans-serif; --f-t: "Nunito", system-ui, sans-serif; font-size: 16px; font-weight: 600; }
+.wB.ciemny { --tlo: #0f1b2d; --kartka: #17263c; --tusz: #f1f6ff; --grafit: #93a4bb; --linia: #24364f; --akcent: #4aa8ff; --na: #0f1b2d;
+  --m-p: #4aa0ff; --m-r: #ff9f45; --pol: #ff6b85; --ang: #4fd677; }
+.wB .logo { font-weight: 900; font-size: 18px; }
+.wB .chipy { font-weight: 800; font-size: 15px; }
+.wB .chip { padding: 5px 10px; border-radius: 999px; background: var(--kartka); border: 2px solid var(--linia); color: var(--tusz); }
+.wB .chip.ogien { color: var(--m-r); }
+.wB .xp { display: grid; gap: 6px; }
+.wB .xp-r { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; }
+.wB .xp-r span:last-child { color: var(--grafit); }
+.wB .xp-bar { height: 16px; border-radius: 99px; background: var(--linia); overflow: hidden; }
+.wB .xp-bar i { display: block; width: 60%; height: 100%; border-radius: 99px; background: var(--zloto); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), inset 0 4px 0 rgba(255, 255, 255, .35); }
+.wB h1 { font-weight: 900; font-size: 32px; line-height: 1.05; letter-spacing: -.01em; }
+.wB h3 { font-weight: 900; font-size: 20px; }
+.wB .sekcja { display: grid; gap: 10px; }
+.wB .teraz { --m-r: #e9700c; background: var(--m-r); color: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 6px 0 color-mix(in srgb, var(--m-r) 62%, #000); }
+.wB .teraz .cicho { color: #fff; opacity: .92; }
+.wB .teraz .przedm { text-transform: none; font-weight: 800; }
+.wB .teraz h3 { font-size: 26px; line-height: 1.15; }
+.wB .teraz h3 em { font-style: normal; }
+.wB .btn { border-radius: 16px; font-weight: 900; font-size: 17px; letter-spacing: .02em; min-height: 52px; }
+.wB .teraz .btn { background: #fff; color: var(--m-r); box-shadow: 0 4px 0 color-mix(in srgb, var(--m-r) 55%, #000); }
+.wB .btn:hover { transform: translateY(-1px); }
+.wB .btn:active { transform: translateY(4px); box-shadow: none; }
+.wB .nagroda { justify-self: start; font-size: 14px; font-weight: 800; color: #fff; background: rgba(0, 0, 0, .16); padding: 4px 10px; border-radius: 99px; }
+.wB .lista { display: grid; gap: 10px; }
+.wB .lista li { background: var(--kartka); border: 2px solid var(--linia); border-radius: 18px; padding: 12px 14px; box-shadow: 0 3px 0 var(--linia); }
+.wB .kolko { width: 26px; height: 26px; border-width: 3px; }
+.wB .zrobione .kolko { display: grid; place-items: center; }
+.wB .zrobione .kolko::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 3px 3px; transform: rotate(-45deg) translate(1px, -1px); }
+.wB .czas { font-weight: 800; color: var(--tusz); background: var(--tlo); padding: 4px 8px; border-radius: 10px; }
+.wB .kafel { position: relative; background: var(--kartka); border: 2px solid var(--linia); border-radius: 20px; box-shadow: 0 4px 0 var(--linia); padding: 14px; }
+.wB .kafel:hover { transform: translateY(-2px); }
+.wB .kafel b { font-weight: 900; color: var(--k); }
+.wB .kafel span { color: var(--tusz); padding-right: 38px; }
+.wB .kafel::after { content: ""; position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+  background: conic-gradient(var(--k) calc(var(--p) * 1%), var(--linia) 0); -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
+.wB .link { color: var(--akcent); font-weight: 800; text-decoration: none; text-transform: none; }
+.wB .dol { background: var(--kartka); border-top: 2px solid var(--linia); }
+.wB .dol a { font-weight: 800; border-radius: 14px; }
+.wB .dol a[aria-current] { color: var(--akcent); background: color-mix(in srgb, var(--akcent) 14%, var(--kartka)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--akcent) 40%, transparent); }
+
+/* ======================= C: PRECYZJA ======================= */
+.wC { --tlo: #fafafa; --kartka: #ffffff; --tusz: #0b0b0c; --grafit: #6e6e73; --linia: #e6e6e8; --akcent: #0b0b0c; --lime: #c7f73a;
+  --m-p: #2f6bff; --m-r: #ff6a13; --pol: #e5304f; --ang: #16a34a;
+  --f-d: "Geist", system-ui, sans-serif; --f-t: "Geist", system-ui, sans-serif; --f-m: "Geist Mono", ui-monospace, monospace; font-size: 15px; }
+.wC.ciemny { --tlo: #0b0b0c; --kartka: #141416; --tusz: #f3f3f4; --grafit: #8e8e93; --linia: #26262a; --akcent: #f3f3f4;
+  --m-p: #6c95ff; --m-r: #ff8a45; --pol: #ff5c78; --ang: #3ccf73; }
+.wC .gora { padding-bottom: 12px; border-bottom: 1px solid var(--linia); }
+.wC .logo { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+.wC .logo::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--lime); border-radius: 2px; vertical-align: 0; }
+.wC .chipy { font-family: var(--f-m); font-size: 13px; }
+.wC .data { font-family: var(--f-m); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.wC h1 { font-weight: 500; font-size: 30px; line-height: 1.1; letter-spacing: -.035em; }
+.wC h1 .liczba { font-family: var(--f-m); font-weight: 400; letter-spacing: -.04em; }
+.wC h3 { font-family: var(--f-m); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--grafit); }
+.wC .sekcja { display: grid; gap: 8px; }
+.wC .cel-dnia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.wC .cel-dnia i { height: 4px; border-radius: 2px; background: var(--linia); }
+.wC .cel-dnia i.ok { background: var(--tusz); }
+.wC .teraz { background: #0b0b0c; color: #f3f3f4; border-radius: 12px; padding: 18px; }
+.wC.ciemny .teraz { background: var(--kartka); border: 1px solid var(--linia); }
+.wC .teraz .przedm { font-family: var(--f-m); font-weight: 400; font-size: 12px; color: #a1a1a6; display: flex; align-items: center; gap: 8px; }
+.wC .teraz .przedm::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--m-r); }
+.wC .teraz h3 { font-family: var(--f-d); font-size: 22px; font-weight: 500; text-transform: none; letter-spacing: -.02em; color: #f3f3f4; }
+.wC .teraz h3 em { font-style: normal; }
+.wC .teraz .cicho { color: #a1a1a6; font-size: 14px; }
+.wC .btn { border-radius: 8px; min-height: 42px; font-size: 14px; font-weight: 500; }
+.wC .teraz .btn { background: var(--lime); color: #0b0b0c; justify-self: start; }
+.wC .btn:hover { filter: brightness(.95); }
+.wC .btn:active { transform: translateY(1px); }
+.wC .btn kbd { margin-left: 10px; font: 11px var(--f-m); padding: 2px 5px; border-radius: 4px; background: rgba(0, 0, 0, .12); }
+.wC .lista { border: 1px solid var(--linia); border-radius: 12px; background: var(--kartka); }
+.wC .lista li { grid-template-columns: 14px 1fr auto; padding: 11px 14px; border-bottom: 1px solid var(--linia); }
+.wC .lista li:last-child { border-bottom: 0; }
+.wC .kolko { width: 10px; height: 10px; border-radius: 2px; border-width: 1.5px; }
+.wC .tytul { font-weight: 500; }
+.wC .pod { font-size: 13px; }
+.wC .pod b { font-weight: 500; }
+.wC .czas { font-family: var(--f-m); font-size: 12px; }
+.wC .kafle { gap: 0; border: 1px solid var(--linia); border-radius: 12px; background: var(--kartka); overflow: hidden; }
+.wC .kafel { border-bottom: 1px solid var(--linia); }
+.wC .kafel:nth-child(odd) { border-right: 1px solid var(--linia); }
+.wC .kafel:nth-child(n + 3) { border-bottom: 0; }
+.wC .kafel:hover { background: var(--tlo); }
+.wC .kafel span { font-family: var(--f-m); font-weight: 400; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.wC .kafel b { font-family: var(--f-m); font-weight: 400; font-size: 26px; letter-spacing: -.04em; }
+.wC .kafel small { font-size: 12px; }
+.wC .link { color: var(--tusz); font-size: 14px; text-decoration-color: var(--grafit); }
+.wC .dol { border-top: 1px solid var(--linia); background: var(--tlo); }
+.wC .dol a { font-weight: 500; font-size: 11px; }
+.wC .dol a[aria-current] { color: var(--tusz); }
+.wC .dol a[aria-current] svg { color: var(--tusz); }
+
+/* ---------- desktop variants ---------- */
+.komputer .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.komputer .gora, .komputer .tresc { grid-column: 2; }
+.komputer .dol { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; gap: 2px; padding: 20px 12px; border-top: 0; }
+.komputer .dol::before { content: "Matura 2027"; padding: 0 12px 18px; font: 600 16px var(--f-d); color: var(--tusz); }
+.komputer .dol a { flex: none; display: flex; gap: 10px; align-items: center; padding: 9px 12px; font-size: 15px; }
+.komputer .dol svg { width: 18px; height: 18px; }
+.komputer .gora .logo { visibility: hidden; }
+.komputer .tresc { padding: 24px 44px 40px; }
+.komputer .kolumny { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; max-width: 1000px; }
+.komputer .kafle { grid-template-columns: 1fr 1fr; }
+
+/* A desktop: no sidebar, journal page with top links, centred */
+.komputer .wA { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+.komputer .wA .dol { grid-column: 1; grid-row: 1; flex-direction: row; justify-content: center; gap: 28px; padding: 18px 0 14px; border-bottom: 1px solid var(--linia); }
+.komputer .wA .dol::before { content: none; }
+.komputer .wA .dol svg { display: none; }
+.komputer .wA .dol a { padding: 0; font-family: var(--f-d); font-size: 17px; font-weight: 400; }
+.komputer .wA .gora { grid-column: 1; grid-row: 2; max-width: 1088px; width: 100%; margin: 0 auto; padding: 20px 44px 0; }
+.komputer .wA .gora .logo { visibility: visible; }
+.komputer .wA .tresc { grid-column: 1; grid-row: 3; }
+.komputer .wA .kolumny { margin: 0 auto; }
+.komputer .wA h1 { font-size: 46px; }
+
+/* B desktop: big icon rail + right column of widgets */
+.komputer .wB .dol { background: var(--kartka); border-right: 2px solid var(--linia); }
+.komputer .wB .dol::before { font-weight: 900; }
+.komputer .wB .dol a { font-size: 16px; }
+.komputer .wB .dol svg { width: 22px; height: 22px; }
+.komputer .wB h1 { font-size: 38px; }
+.komputer .wB .kafle { grid-template-columns: 1fr; }
+.komputer .wB .kafel { grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; padding-right: 56px; }
+.komputer .wB .kafel::after { top: 50%; margin-top: -15px; }
+.komputer .wB .kafel small { grid-column: 1 / -1; }
+
+/* C desktop: shortcuts visible */
+.komputer .wC .dol { border-right: 1px solid var(--linia); }
+.komputer .wC .dol::before { font-size: 14px; font-weight: 600; }
+.komputer .wC .dol a { font-size: 14px; border-radius: 6px; padding: 7px 10px; }
+.komputer .wC .dol a[aria-current] { background: var(--linia); }
+.komputer .wC .skroty { display: flex; gap: 16px; font: 12px var(--f-m); color: var(--grafit); }
+.komputer .wC .skroty kbd { font: inherit; padding: 1px 5px; border: 1px solid var(--linia); border-radius: 4px; background: var(--kartka); color: var(--tusz); margin-right: 4px; }
+.komputer .wC .gora { border-bottom: 0; padding: 18px 44px 0; justify-content: flex-end; gap: 28px; }
+.komputer .wC .gora .logo { display: none; }
+.btn kbd { display: none; }
+.komputer .wC .btn kbd { display: inline; }
+</style>
+</head>
+<body>
+<div class="pasek">
+  <strong>Trzy wersje: ekran Dziś</strong>
+  <div class="przelacz" role="group" aria-label="Motyw">
+    <button type="button" data-motyw="jasny" aria-pressed="true">Jasny</button>
+    <button type="button" data-motyw="ciemny" aria-pressed="false">Ciemny</button>
+  </div>
+  <div class="przelacz" role="group" aria-label="Urządzenie">
+    <button type="button" data-urz="telefon" aria-pressed="true">Telefon</button>
+    <button type="button" data-urz="komputer" aria-pressed="false">Komputer</button>
+  </div>
+</div>
+
+<div class="scena" id="scena">
+  <div class="wersja"><h2>A. Zeszyt</h2><p>Ciepły papier, nagłówki szeryfowe jak w książce, kolory jak długopisy, margines jak w zeszycie. Spokojnie, do długiej nauki.</p><div class="ekran" data-w="wA"></div></div>
+  <div class="wersja"><h2>B. Gra</h2><p>Grube zaokrąglone litery, punkty doświadczenia i poziomy, kółka postępu, mocne kolory. Motywuje jak gra.</p><div class="ekran" data-w="wB"></div></div>
+  <div class="wersja"><h2>C. Precyzja</h2><p>Czarno-biało, jeden limonkowy akcent, liczby jak w kodzie, cienkie linie, dużo treści na ekranie. Na komputerze skróty klawiszowe.</p><div class="ekran" data-w="wC"></div></div>
+</div>
+
+<template id="dzis">
+  <div class="app">
+    <div class="gora"><span class="logo">Matura 2027</span>
+      <span class="chipy"><span class="chip ogien" title="Dni nauki z rzędu"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3-1-3 0-6 .5-9z"/></svg>4</span><span class="chip">152 dni</span></span>
+      <span class="skroty"><span><kbd>N</kbd>następne</span><span><kbd>/</kbd>szukaj</span></span>
+    </div>
+    <div class="tresc"><div class="kolumny">
+      <div class="stos">
+        <div><p class="data">Środa, 3 grudnia</p><h1>Na dziś <span class="liczba">58</span> minut</h1></div>
+        <div class="xp"><div class="xp-r"><span>Poziom 3</span><span>240 / 400 XP</span></div><div class="xp-bar"><i></i></div></div>
+        <div class="cel-dnia" aria-label="1 z 3 zrobione"><i class="ok"></i><i></i><i></i></div>
+        <section class="teraz">
+          <span class="przedm">Matematyka rozszerzona</span>
+          <h3><em>Sprawdź, co umiesz z&nbsp;rozszerzenia</em></h3>
+          <p class="cicho">12 zadań, około 40 minut. Potem plan ustawi się pod twoje braki.</p>
+          <span class="nagroda xp-tylko">+120 XP</span>
+          <button class="btn" type="button">Zacznij diagnozę<kbd>Enter</kbd></button>
+        </section>
+        <section class="sekcja"><h3>Potem</h3>
+          <ul class="lista">
+            <li style="--k: var(--m-p)"><span class="kolko"></span><div><div class="tytul">Ciągi arytmetyczne</div><div class="pod"><b>Matematyka</b>, 6 zadań</div></div><span class="czas">12 min</span></li>
+            <li style="--k: var(--ang)"><span class="kolko"></span><div><div class="tytul">Słówka: praca i zawody</div><div class="pod"><b>Angielski</b>, 15 fiszek</div></div><span class="czas">6 min</span></li>
+            <li class="zrobione" style="--k: var(--pol)"><span class="kolko"></span><div><div class="tytul">Lalka, rozdziały 1–5</div><div class="pod"><b>Polski</b>, quiz</div></div><span class="czas">gotowe</span></li>
+          </ul>
+        </section>
+      </div>
+      <div class="stos">
+        <section class="sekcja"><h3>Twoje przedmioty</h3>
+          <div class="kafle">
+            <a class="kafel" href="#" style="--k: var(--m-p); --p: 68"><span>Mat. podstawowa</span><b>68%</b><small>prognoza</small></a>
+            <a class="kafel" href="#" style="--k: var(--m-r); --p: 0"><span>Mat. rozszerzona</span><b>?</b><small>po diagnozie</small></a>
+            <a class="kafel" href="#" style="--k: var(--pol); --p: 14"><span>Polski</span><b>3 z 21</b><small>lektur</small></a>
+            <a class="kafel" href="#" style="--k: var(--ang); --p: 40"><span>Angielski</span><b>120</b><small>słówek</small></a>
+          </div>
+        </section>
+        <button class="link" type="button">Mam tylko 5 minut</button>
+      </div>
+    </div></div>
+    <nav class="dol"><a href="#" aria-current="page">Dziś</a><a href="#">Ćwicz</a><a href="#">Plan</a><a href="#">Postęp</a></nav>
+  </div>
+</template>
+
+<script>
+const ikony = { 'Dziś': '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>', 'Ćwicz': '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>', 'Plan': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 'Postęp': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+const szablon = document.getElementById('dzis');
+document.querySelectorAll('.ekran').forEach((e) => {
+  const kopia = szablon.content.cloneNode(true);
+  kopia.querySelector('.app').classList.add(e.dataset.w);
+  if (e.dataset.w !== 'wB') kopia.querySelector('.nagroda').remove();
+  kopia.querySelectorAll('.dol a').forEach((a) => { const t = a.textContent; a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ikony[t]}</svg><span>${t}</span>`; });
+  e.append(kopia);
+});
+const scena = document.getElementById('scena');
+document.querySelectorAll('[data-motyw]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-motyw]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('.app').forEach((a) => a.classList.toggle('ciemny', b.dataset.motyw === 'ciemny'));
+}));
+document.querySelectorAll('[data-urz]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-urz]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  scena.classList.toggle('komputer', b.dataset.urz === 'komputer');
+}));
+</script>
+</body>
+</html>

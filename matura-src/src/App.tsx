@@ -55,7 +55,7 @@ const MORE_NAV = [
   { name: 'lektury', label: 'Lektury', icon: 'lektury' },
   { name: 'notatki', label: 'Moje notatki', icon: 'notatka' },
   { name: 'ustawienia', label: 'Ustawienia', icon: 'ustawienia' },
-  { name: 'nowy', label: 'Nowy wygląd (test)', icon: 'graj' },
+  { name: 'nowy', label: 'Nowy wygląd', icon: 'graj' },
 ] as const;
 
 export function useSyncInfo() {
@@ -172,7 +172,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
           <span className="pill">
             <Icon name="graj" />
           </span>
-          Nowy wygląd (test)
+          Nowy wygląd
         </a>
         <a href="#notatki" className="navitem" aria-current={active === 'notatki' ? 'page' : undefined}>
           <span className="pill">
@@ -263,7 +263,7 @@ function useTheme(newLook: boolean) {
     // Motyw „systemowy” śledzi ustawienie telefonu/komputera na bieżąco.
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      const dark = !newLook && (theme === 'ciemny' || (theme === 'system' && mq.matches));
+      const dark = (theme === 'ciemny' || (theme === 'system' && mq.matches));
       el.setAttribute('data-theme', dark ? 'dark' : 'light');
     };
     apply();
