@@ -267,7 +267,7 @@ export function ProgressView({ subject }: { subject: SubjectId | null }) {
           ))}
         </div>
         <p className="small muted">
-          {isMath ? 'Kliknij dział, żeby zobaczyć jego umiejętności. ' : ''}Poziom liczę z wyniku (z poprawką na zgadywanie i podpowiedzi), pewności oceny, utrwalenia (dobre wyniki w różne dni) i sprawdzianów mieszanych. Po 40 dniach bez ćwiczenia poziom spada o jeden. {isMath ? '' : 'Kliknij temat, żeby ćwiczyć.'}
+          {isMath ? 'Kliknij dział, żeby zobaczyć jego umiejętności. ' : ''}Poziom liczę z wyniku (z poprawką na zgadywanie i podpowiedzi), pewności oceny, utrwalenia (dobre wyniki w różne dni) i sprawdzianów mieszanych. Po 40 dniach bez ćwiczenia poziom spada o jeden; każda udana powtórka (co najmniej 3 dni po poprzedniej) wydłuża ten czas o połowę. {isMath ? '' : 'Kliknij temat, żeby ćwiczyć.'}
         </p>
       </section>
 
