@@ -14,7 +14,7 @@ import { memoryBoost } from '../logic/memory';
 import { computeWeights, topicPriority, topicStats } from '../logic/weights';
 import { currentStage, targetFactor, tierFactor } from '../logic/tiers';
 import { GENERATORS } from '../logic/variants';
-import { skillNeedMap, skillRatings, taskInfo, type SkillRating } from '../logic/skillRating';
+import { blendTopicMastery, skillNeedMap, skillRatings, taskInfo, topicFromSkills, type SkillRating } from '../logic/skillRating';
 
 /** Tematy z wariantami zadań (dla planu). */
 const PRACTICE_TOPICS: Partial<Record<SubjectId, string[]>> = {};
@@ -131,6 +131,13 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     const w = computeWeights(topicStats(ex, topics), 'bazowo');
     weights[s.id] = w;
     const m = masteryMap(active.results, s.id, topics.map((t) => t.id));
+    // matematyka: jedna ocena działu, z zadań i z umiejętności (Elo) razem
+    if (s.family === 'matematyka') {
+      for (const t of topics) {
+        const b = blendTopicMastery(m[t.id], topicFromSkills(skills, t.id, s.level === 'rozszerzony' ? 'R' : 'P'));
+        if (b) m[t.id] = b;
+      }
+    }
     mastery[s.id] = m;
     const p: Record<string, number> = {};
     // matematyka: kolejność działów z tier-list matemaks.pl (etapy, następny po opanowaniu poprzedniego)

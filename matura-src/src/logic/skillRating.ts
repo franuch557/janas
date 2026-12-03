@@ -222,6 +222,18 @@ export function topicFromSkills(ratings: Record<string, SkillRating>, topicId: s
   return { value: covered ? num / den : null, confidence: skills.length ? conf / skills.length : 0, covered, total: skills.length };
 }
 
+/**
+ * Jedna ocena działu w matematyce: wynik z zadań (mastery) i poziom z umiejętności (Elo)
+ * ważone pewnością. Bez danych o umiejętnościach zostaje sam wynik z zadań.
+ */
+export function blendTopicMastery<T extends { value: number | null; confidence?: number }>(m: T | undefined, skill: TopicSkillMastery): T | undefined {
+  if (!skill.covered || skill.value == null) return m;
+  const sw = Math.max(0.1, skill.confidence) * (skill.covered / Math.max(1, skill.total));
+  if (!m || m.value == null) return { ...(m ?? ({ results: 0 } as unknown as T)), value: skill.value, confidence: sw };
+  const mw = Math.max(0.1, m.confidence ?? 0.3);
+  return { ...m, value: (m.value * mw + skill.value * sw) / (mw + sw), confidence: Math.min(1, Math.max(mw, sw)) };
+}
+
 // ---------- poziom do pokazania i do planu ----------
 
 /** Odniesienie: typowe zadanie z podstawy (0) albo z rozszerzenia (1). */
