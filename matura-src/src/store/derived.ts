@@ -196,6 +196,7 @@ export function derive(data: Pick<LocalData, 'stan' | 'events' | 'memory' | 'car
     blocks: readBlocks() as Partial<Record<SubjectId, { topic: string; start: string }>>,
     skillOf: (id) => taskInfo(id)?.skills ?? [],
     skillNeed: { 'mat-p': skillNeedMap(skills, 'P'), 'mat-r': skillNeedMap(skills, 'R') },
+    lastEssayPlan: active.ticks.filter((t) => t.ref.startsWith('pw:') && t.d < today).reduce<string | null>((a, t) => (!a || t.d > a ? t.d : a), null),
     lastQuiz: active.results.filter((r) => r.src === 'sprawdzian' && r.d <= today).reduce<string | null>((a, r) => (!a || r.d > a ? r.d : a), null),
   });
 

@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta Matura 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=STIX+Two+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* Style B "Gra" (chosen by the user): heavy rounded Nunito, day progress and rings (no XP: user removed it), chunky pressable cards and buttons,
+   strong subject colours. Same look on phone and desktop; desktop adds a sidebar and two columns. No violet. */
+:root {
+  --tlo: #f2f7fc; --kartka: #ffffff; --pow: #e4ecf5; --tusz: #13233a; --grafit: #5a6b80; --linia: #dbe5f0;
+  --akcent: #1f8fff; --na-kolorze: #ffffff; --zloto: #ffc22e;
+  --m-p: #2d8cff; --m-r: #e9700c; --pol: #ff4d6d; --ang: #2fb355;
+  --zakreslacz: #ffe27a;
+  --f-display: "Nunito", system-ui, sans-serif;
+  --f-text: "Nunito", system-ui, sans-serif;
+  --f-mono: "Nunito", system-ui, sans-serif;
+  --f-arkusz: "STIX Two Text", "Times New Roman", serif;
+  --r-karta: 20px; --r-btn: 16px;
+  color-scheme: light;
+}
+.ciemny {
+  --tlo: #0f1b2d; --kartka: #17263c; --pow: #22344d; --tusz: #f1f6ff; --grafit: #93a4bb; --linia: #24364f;
+  --akcent: #4aa8ff; --na-kolorze: #ffffff;
+  --m-p: #3b8eff; --m-r: #e9700c; --pol: #f0456a; --ang: #2fb355;
+  --zakreslacz: rgba(255, 220, 90, .32);
+  color-scheme: dark;
+}
+
+/* ---------- mockup chrome (not part of the app) ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: #c9cfd4; font-family: "Figtree", system-ui, sans-serif; color: #1f3038; }
+.pasek { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #b9c1c6; font-size: 14px; }
+.pasek strong { font-size: 15px; margin-right: auto; }
+.przelacz { display: inline-flex; border: 1px solid #b9c1c6; border-radius: 10px; overflow: hidden; }
+.przelacz button { font: inherit; border: 0; background: #fff; padding: 7px 12px; cursor: pointer; color: #1f3038; }
+.przelacz button[aria-pressed="true"] { background: #1f3038; color: #fff; }
+.opis { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; font-size: 15px; line-height: 1.5; color: #2b3a42; }
+.scena { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 18px 16px 60px; }
+.ekran-wrap { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ekran-wrap > span { font-size: 13px; color: #34444c; }
+.ekran { width: 375px; height: 780px; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 40px rgba(20, 35, 45, .25); }
+.komputer .ekran { width: min(1100px, calc(100vw - 32px)); height: 720px; border-radius: 14px; }
+.komputer .ekran-wrap { width: 100%; }
+
+/* ---------- app: shared ---------- */
+.app { height: 100%; background: var(--tlo); color: var(--tusz); display: flex; flex-direction: column; font-family: var(--f-text); font-size: 16px; font-weight: 600; line-height: 1.45; }
+.tresc { flex: 1; overflow: auto; padding: 16px 20px 28px; }
+.stos { display: grid; gap: 22px; align-content: start; }
+.app h1, .app h2 { font-family: var(--f-display); font-weight: 900; text-wrap: balance; margin: 0; }
+.app h1 { font-size: 32px; line-height: 1.05; letter-spacing: -.01em; }
+.app h2 { font-size: 20px; }
+.cicho { color: var(--grafit); font-size: 15px; margin: 0; }
+.liczba { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.etyk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: var(--k, var(--grafit)); }
+.etyk::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.zakresl { background: linear-gradient(transparent 14%, var(--zakreslacz) 14%, var(--zakreslacz) 86%, transparent 86%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .15em; margin: 0 -.15em; }
+.naglowek { display: grid; gap: 4px; }
+.sekcja { display: grid; gap: 10px; }
+
+.gora { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; }
+.gora b { font-family: var(--f-display); font-weight: 900; font-size: 18px; }
+.chipy { display: flex; gap: 8px; font-size: 15px; font-weight: 800; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; background: var(--kartka); border: 2px solid var(--linia); color: var(--tusz); }
+.chip.ogien { color: var(--m-r); }
+.postep-dnia { display: grid; gap: 6px; }
+.postep-dnia-r { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; }
+.postep-dnia-r span:last-child { color: var(--grafit); }
+.postep-dnia-bar { height: 16px; border-radius: 99px; background: var(--pow); overflow: hidden; }
+.postep-dnia-bar i { display: block; width: 25%; height: 100%; border-radius: 99px; background: var(--ang); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), inset 0 4px 0 rgba(255, 255, 255, .35); }
+
+.btn { --kol: var(--k, var(--akcent)); display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 0; border-radius: var(--r-btn);
+  font: 900 17px/1 var(--f-text); letter-spacing: .01em; cursor: pointer; white-space: nowrap; background: var(--kol); color: var(--na-kolorze);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--kol) 60%, #000); transition: transform .12s, box-shadow .12s, filter .12s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 color-mix(in srgb, var(--kol) 60%, #000); filter: brightness(1.04); }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.btn.pelny { width: 100%; }
+.btn.jasny { background: var(--na-kolorze); color: var(--kol); box-shadow: 0 4px 0 color-mix(in srgb, var(--kol) 55%, #000); }
+.link { justify-self: start; background: none; border: 0; padding: 10px 0; font: 800 15px var(--f-text); color: var(--akcent); cursor: pointer; text-decoration: none; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.app :focus-visible { outline: 3px solid color-mix(in srgb, var(--akcent) 60%, transparent); outline-offset: 2px; }
+
+.karta { background: var(--kartka); border: 2px solid var(--linia); border-radius: var(--r-karta); box-shadow: 0 4px 0 var(--linia); }
+a.karta, .karta.klik { text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; box-shadow: 0 3px 0 var(--linia); }
+a.karta:hover, .karta.klik:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--linia); }
+
+/* bottom nav */
+.dol { display: flex; gap: 6px; border-top: 2px solid var(--linia); background: var(--kartka); padding: 8px 10px 16px; }
+.dol a { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 7px 0; border-radius: 14px; font-size: 12px; font-weight: 800; color: var(--grafit); text-decoration: none; }
+.dol a[aria-current] { color: var(--akcent); background: color-mix(in srgb, var(--akcent) 14%, var(--kartka)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--akcent) 40%, transparent); }
+
+/* Dziś */
+.teraz { --k: var(--m-r); background: var(--k); color: var(--na-kolorze); border-radius: 24px; padding: 20px; display: grid; gap: 10px; box-shadow: 0 5px 0 color-mix(in srgb, var(--k) 60%, #000); }
+.teraz .etyk, .teraz .cicho { color: var(--na-kolorze); }
+.teraz .cicho { opacity: .9; }
+.teraz h2 { font-size: 26px; line-height: 1.15; }
+.teraz .zakresl { background: none; padding: 0; margin: 0; }
+.teraz .btn { margin-top: 6px; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lista li { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; background: var(--kartka); border: 2px solid var(--linia); border-radius: 18px; box-shadow: 0 3px 0 var(--linia); }
+.kolko { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--k); display: grid; place-items: center; }
+.kolko.pelne { background: var(--k); }
+.kolko.pelne::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 3px 3px; transform: rotate(-45deg) translate(1px, -1px); }
+.lista .tytul { font-weight: 800; }
+.lista .pod { font-size: 14px; color: var(--grafit); }
+.lista .pod b { color: var(--k); font-weight: 800; }
+.lista .czas { font-size: 13px; font-weight: 800; color: var(--tusz); background: var(--tlo); padding: 4px 8px; border-radius: 10px; }
+.zrobione .tytul { color: var(--grafit); text-decoration: line-through; }
+.kafle { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kafel { position: relative; background: var(--kartka); color: var(--tusz); border: 2px solid var(--linia); border-radius: var(--r-karta); padding: 14px; display: grid; gap: 2px; text-decoration: none; box-shadow: 0 4px 0 var(--linia); transition: transform .15s, box-shadow .15s; }
+.kafel:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--linia); }
+.kafel:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--linia); }
+.kafel span { font-size: 13px; font-weight: 800; padding-right: 38px; }
+.kafel b { font-family: var(--f-display); font-weight: 900; font-size: 28px; line-height: 1.15; color: var(--k); }
+.kafel small { font-size: 13px; color: var(--grafit); }
+.kafel::after { content: ""; position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+  background: conic-gradient(var(--k) calc(var(--p, 0) * 1%), var(--pow) 0); -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
+
+/* Ćwicz */
+.zakladki { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 6px; scrollbar-width: none; }
+.zakladki button { flex: none; font: 800 14px var(--f-text); padding: 9px 14px; border-radius: 999px; border: 2px solid var(--linia); background: var(--kartka); color: var(--tusz); cursor: pointer; }
+.zakladki button small { font-family: var(--f-mono); font-weight: 400; font-size: 12px; color: var(--grafit); margin-left: 4px; }
+.zakladki button[aria-selected="true"] { background: var(--k); border-color: var(--k); color: var(--na-kolorze); }
+.zakladki button[aria-selected="true"] small { color: var(--na-kolorze); opacity: .85; }
+.podsum { --k: var(--m-r); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.podsum b { display: block; font-family: var(--f-display); font-weight: 900; font-size: 30px; line-height: 1; color: var(--k); }
+.podsum span { font-size: 14px; color: var(--grafit); }
+.podsum .btn { min-height: 44px; }
+.szukaj { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 2px solid var(--linia); border-radius: var(--r-btn); background: var(--kartka); color: var(--grafit); font-size: 15px; }
+.dzialy { --k: var(--m-r); list-style: none; margin: 0; padding: 4px 16px; }
+.dzialy li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 13px 0; border-bottom: 1px solid var(--linia); }
+.dzialy li:last-child { border-bottom: 0; }
+.dzialy .nazwa { font-weight: 800; }
+.dzialy .ile { font-family: var(--f-mono); font-size: 13px; color: var(--grafit); }
+.pasek-p { grid-column: 1 / -1; height: 10px; border-radius: 10px; background: var(--pow); overflow: hidden; }
+.pasek-p i { display: block; height: 100%; border-radius: 10px; background: var(--k); }
+.dzialy .uwaga { grid-column: 1 / -1; font-size: 13px; color: var(--grafit); }
+
+/* Zadanie */
+.gora-z { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 2px solid var(--linia); background: var(--kartka); }
+.gora-z .x { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; font-size: 22px; color: var(--grafit); border: 0; background: none; cursor: pointer; }
+.gora-z b { flex: 1; font-family: var(--f-display); font-weight: 900; font-size: 17px; }
+.gora-z .liczba { font-size: 14px; color: var(--grafit); }
+.uklad-z { display: grid; gap: 18px; }
+.przyklej { position: sticky; top: -16px; z-index: 2; background: var(--tlo); margin: -16px -20px 0; padding: 14px 20px 12px; border-bottom: 2px solid var(--linia); display: grid; gap: 10px; }
+.meta { display: flex; justify-content: space-between; align-items: center; }
+.meta .etyk { --k: var(--m-r); }
+.ikony { display: flex; gap: 2px; }
+.ikony button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--grafit); cursor: pointer; }
+.ikony button:hover { background: var(--pow); }
+.arkusz { background: #fff; color: #111; border: 1px solid var(--linia); border-radius: 6px; padding: 18px 18px 14px; max-height: 250px; overflow: auto;
+  font-family: var(--f-arkusz); font-size: 19px; font-weight: 400; line-height: 1.55; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.ciemny .arkusz { background: #eef1f4; border-color: #eef1f4; }
+.arkusz .nr { font-weight: 700; margin: 0 0 8px; }
+.arkusz p { margin: 0; }
+.arkusz .katex { font-size: 1.05em; }
+.egz { border-collapse: collapse; margin: 14px 0 0 auto; font: 11px/1.25 Arial, sans-serif; color: #111; }
+.egz th, .egz td { border: 1px solid #111; padding: 4px 6px; text-align: center; font-weight: 400; }
+.egz th { background: #d9d9d9; text-align: left; }
+.egz td.puste { height: 26px; min-width: 60px; }
+.stopka-ark { display: none; }
+.krok { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; }
+.krok span { font-size: 15px; color: var(--grafit); }
+label.etykieta { font-family: var(--f-display); font-weight: 900; font-size: 18px; }
+textarea { width: 100%; min-height: 230px; resize: vertical; border: 2px solid var(--linia); border-radius: var(--r-btn); padding: 14px 16px; background: var(--kartka); color: var(--tusz); font: 600 17px/1.6 var(--f-text); }
+textarea:focus { outline: none; border-color: var(--akcent); }
+textarea::placeholder { color: var(--grafit); }
+.pomoc { font-size: 14px; color: var(--grafit); margin: 0; }
+.uklad-z .odp { display: grid; gap: 10px; padding-bottom: 240px; }
+
+/* Postęp */
+.wyniki { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wynik-k { padding: 14px; display: grid; gap: 4px; align-content: start; border-color: color-mix(in srgb, var(--k) 35%, var(--linia)); }
+.wynik-k b { font-family: var(--f-display); font-weight: 900; font-size: 28px; line-height: 1.1; color: var(--k); }
+.wynik-k b.pusto { color: var(--grafit); }
+.wynik-k small { font-size: 13px; color: var(--grafit); }
+.skala { position: relative; height: 10px; border-radius: 10px; background: var(--pow); margin: 6px 0 2px; }
+.skala .zakres { position: absolute; inset: 0 auto 0 0; border-radius: 10px; background: var(--k); }
+.skala .cel { position: absolute; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: var(--tusz); }
+.babelki { display: flex; gap: 5px; margin: 6px 0 2px; }
+.babelki i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--k); }
+.babelki i.pelne { background: var(--k); }
+.slaby { --k: var(--m-p); padding: 18px; display: grid; gap: 8px; border-color: color-mix(in srgb, var(--k) 35%, var(--linia)); }
+.slaby h2 { font-size: 22px; }
+.mapa { padding: 14px 16px; display: grid; gap: 12px; }
+.mapa-w { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; }
+.mapa-w > span { font-size: 13px; font-weight: 600; color: var(--k); }
+.kwadraty { display: flex; flex-wrap: wrap; gap: 4px; }
+.kwadraty i { width: 16px; height: 16px; border-radius: 5px; background: var(--pow); }
+.legenda { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; color: var(--grafit); }
+.legenda i { width: 12px; height: 12px; border-radius: 3px; }
+.kalendarz { padding: 14px 16px; display: grid; gap: 12px; }
+#kal { max-width: 300px; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 4px; }
+#kal i { aspect-ratio: 1; border-radius: 4px; background: var(--pow); }
+.seria-l { display: flex; gap: 22px; font-size: 14px; color: var(--grafit); }
+.seria-l b { font-weight: 900; color: var(--tusz); font-size: 20px; }
+.dwie { display: grid; gap: 22px; }
+
+/* screen content enters once */
+@media (prefers-reduced-motion: no-preference) {
+  .tresc > * { animation: wejdz .45s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes wejdz { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .kafel, a.karta { transition: none; } }
+
+/* ---------- desktop: same B look, sidebar + two columns ---------- */
+.komputer .app { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.komputer .app:not(:has(.dol)) { grid-template-columns: minmax(0, 1fr); }
+.komputer .app > .gora, .komputer .app > .tresc { grid-column: -2; }
+.komputer .app > .gora { padding: 18px 44px 0; }
+.komputer .app > .gora b { visibility: hidden; }
+.komputer .tresc { padding: 20px 44px 40px; }
+.komputer .stos, .komputer .dwie { max-width: 1000px; }
+.komputer .dol { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; gap: 4px; border-top: 0; border-right: 2px solid var(--linia); padding: 22px 14px; }
+.komputer .dol::before { content: "Matura 2027"; font: 900 18px var(--f-display); padding: 0 12px 18px; }
+.komputer .dol a { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; font-size: 16px; }
+.komputer .app h1 { font-size: 38px; }
+.komputer .dzis { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px; align-items: start; max-width: 1000px; }
+.komputer .dzis .kafle { grid-template-columns: 1fr; }
+.komputer .dzis .kafel { grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; padding-right: 56px; }
+.komputer .dzis .kafel::after { top: 50%; margin-top: -15px; }
+.komputer .dzis .kafel small { grid-column: 1 / -1; }
+.komputer .btn.pelny { width: auto; justify-self: start; padding: 0 28px; }
+.komputer .teraz .btn.pelny { justify-self: stretch; }
+.komputer .wyniki { grid-template-columns: repeat(2, 1fr); }
+.komputer .dwie { grid-template-columns: 1.25fr 1fr; gap: 36px; align-items: start; }
+.komputer .uklad-z { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; max-width: 1100px; margin: 0 auto; align-items: start; }
+.komputer .przyklej { top: -20px; margin: -20px 0 0; padding: 20px 0 0; border-bottom: 0; }
+.komputer .arkusz { max-height: none; padding: 32px 32px 18px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .06); }
+.komputer .stopka-ark { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 8px; border-top: 1px solid #bbb; font: 11px Arial, sans-serif; color: #444; }
+.komputer .zwin { display: none; }
+.komputer .uklad-z .odp { padding: 20px 0 0; }
+.komputer .gora-z { padding: 10px 24px; }
+</style>
+</head>
+<body>
+<div class="pasek">
+  <strong>Makieta Matura 2027</strong>
+  <div class="przelacz" role="group" aria-label="Motyw">
+    <button type="button" data-motyw="jasny" aria-pressed="true">Jasny</button>
+    <button type="button" data-motyw="ciemny" aria-pressed="false">Ciemny</button>
+  </div>
+  <div class="przelacz" role="group" aria-label="Urządzenie">
+    <button type="button" data-urz="telefon" aria-pressed="true">Telefon</button>
+    <button type="button" data-urz="komputer" aria-pressed="false">Komputer</button>
+  </div>
+</div>
+<p class="opis">Styl B „Gra” na wszystkich ekranach. Na komputerze ten sam wygląd, plus menu z boku i dwie kolumny. Treść zadania nadal jak kartka z arkusza CKE. Liczby są przykładowe.</p>
+
+<div class="scena" id="scena">
+
+  <!-- Dziś -->
+  <div class="ekran-wrap"><span>Dziś</span>
+  <div class="ekran"><div class="app">
+    <div class="gora"><b>Matura 2027</b>
+      <span class="chipy"><span class="chip ogien" title="Seria dni nauki"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3-1-3 0-6 .5-9z"/></svg>4</span><span class="chip">152 dni</span></span></div>
+    <div class="tresc"><div class="stos dzis"><div class="stos">
+      <div class="naglowek"><p class="cicho">Środa, 3 grudnia</p><h1>Na dziś 58 minut</h1></div>
+      <div class="postep-dnia" role="img" aria-label="Zrobione 1 z 4"><div class="postep-dnia-r"><span>Plan na dziś</span><span>1 z 4 zrobione</span></div><div class="postep-dnia-bar"><i></i></div></div>
+      <section class="teraz" aria-label="Teraz">
+        <span class="etyk">Matematyka rozszerzona</span>
+        <h2><span class="zakresl">Sprawdź, co umiesz z&nbsp;rozszerzenia</span></h2>
+        <p class="cicho">12 zadań, około 40 minut. Potem plan ustawi się pod twoje braki.</p>
+        <button class="btn jasny pelny" type="button">Zacznij diagnozę</button>
+      </section>
+      <section class="sekcja"><h2>Potem</h2>
+        <ul class="lista">
+          <li style="--k: var(--m-p)"><span class="kolko"></span><div><div class="tytul">Ciągi arytmetyczne</div><div class="pod"><b>Matematyka</b>, 6 zadań</div></div><span class="czas">12 min</span></li>
+          <li style="--k: var(--ang)"><span class="kolko"></span><div><div class="tytul">Słówka: praca i zawody</div><div class="pod"><b>Angielski</b>, 15 fiszek</div></div><span class="czas">6 min</span></li>
+          <li class="zrobione" style="--k: var(--pol)"><span class="kolko pelne"></span><div><div class="tytul">Lalka, rozdziały 1–5</div><div class="pod"><b>Polski</b>, quiz</div></div><span class="czas">gotowe</span></li>
+        </ul>
+      </section>
+    </div><div class="stos">
+      <section class="sekcja"><h2>Twoje przedmioty</h2>
+        <div class="kafle">
+          <a class="kafel" style="--k: var(--m-p); --p: 68" href="#"><span>Mat. podstawowa</span><b>68%</b><small>prognoza</small></a>
+          <a class="kafel" style="--k: var(--m-r)" href="#"><span>Mat. rozszerzona</span><b>?</b><small>po diagnozie</small></a>
+          <a class="kafel" style="--k: var(--pol); --p: 14" href="#"><span>Polski</span><b>3 z 21</b><small>lektur powtórzonych</small></a>
+          <a class="kafel" style="--k: var(--ang); --p: 40" href="#"><span>Angielski</span><b>120</b><small>słówek umiesz</small></a>
+        </div>
+      </section>
+      <button class="link" type="button">Mam tylko 5 minut</button>
+    </div></div></div>
+    <nav class="dol"><a href="#" aria-current="page">Dziś</a><a href="#">Ćwicz</a><a href="#">Plan</a><a href="#">Postęp</a></nav>
+  </div></div></div>
+
+  <!-- Ćwicz -->
+  <div class="ekran-wrap"><span>Ćwicz</span>
+  <div class="ekran"><div class="app">
+    <div class="gora"><b>Ćwicz</b><span class="chipy"><span class="chip">232 zadania</span></span></div>
+    <div class="tresc"><div class="stos">
+      <div class="zakladki" role="tablist" aria-label="Przedmiot">
+        <button role="tab" aria-selected="false" style="--k: var(--m-p)">Mat. podstawowa<small>1/780</small></button>
+        <button role="tab" aria-selected="true" style="--k: var(--m-r)">Mat. rozszerzona<small>29/232</small></button>
+        <button role="tab" aria-selected="false" style="--k: var(--pol)">Polski<small>0/249</small></button>
+        <button role="tab" aria-selected="false" style="--k: var(--ang)">Angielski<small>0/167</small></button>
+      </div>
+      <section class="podsum karta"><div><b>29</b><span>z 232 zadań zrobione</span></div><button class="btn" type="button">Losuj zadanie</button></section>
+      <div class="szukaj"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj zadania albo działu</div>
+      <ul class="dzialy karta">
+        <li><span class="nazwa"><span class="zakresl">Optymalizacja z pochodną</span></span><span class="ile">3/25</span><span class="pasek-p"><i style="width:12%"></i></span><span class="uwaga">Najsłabszy dział, w planie na jutro</span></li>
+        <li><span class="nazwa">Funkcja kwadratowa z parametrem</span><span class="ile">9/16</span><span class="pasek-p"><i style="width:56%"></i></span></li>
+        <li><span class="nazwa">Wielomiany</span><span class="ile">4/9</span><span class="pasek-p"><i style="width:44%"></i></span></li>
+        <li><span class="nazwa">Funkcje wymierne</span><span class="ile">0/6</span><span class="pasek-p"><i style="width:0"></i></span></li>
+        <li><span class="nazwa">Trygonometria</span><span class="ile">11/24</span><span class="pasek-p"><i style="width:46%"></i></span></li>
+        <li><span class="nazwa">Geometria analityczna</span><span class="ile">2/18</span><span class="pasek-p"><i style="width:11%"></i></span></li>
+        <li><span class="nazwa">Dowody i rozumowanie</span><span class="ile">0/23</span><span class="pasek-p"><i style="width:0"></i></span></li>
+      </ul>
+    </div></div>
+    <nav class="dol"><a href="#">Dziś</a><a href="#" aria-current="page">Ćwicz</a><a href="#">Plan</a><a href="#">Postęp</a></nav>
+  </div></div></div>
+
+  <!-- Zadanie -->
+  <div class="ekran-wrap"><span>Zadanie</span>
+  <div class="ekran"><div class="app">
+    <div class="gora-z"><button class="x" type="button" aria-label="Zamknij">×</button><b>Funkcje wymierne</b><span class="liczba">04:12</span></div>
+    <div class="tresc"><div class="uklad-z">
+      <div class="przyklej">
+        <div class="meta"><span class="etyk">Mat. rozszerzona, 3 pkt</span>
+          <div class="ikony">
+            <button type="button" class="zwin" aria-label="Zwiń treść"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+            <button type="button" aria-label="Karta wzorów"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
+            <button type="button" aria-label="Zapisz zadanie"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg></button>
+          </div></div>
+        <div class="arkusz">
+          <p class="nr">Zadanie 6. (0–3)</p>
+          <p class="m">Wykres funkcji $f(x) = \dfrac{a}{x-p} + q$ ma asymptoty o równaniach $x = 2$ oraz $y = -3$ i przechodzi przez punkt $(4, 0)$. Wyznacz $a$, $p$ i $q$, a następnie rozwiąż nierówność $f(x) \ge -1$.</p>
+          <table class="egz" aria-label="Kratka na punkty">
+            <tr><th rowspan="2">Wypełnia<br>egzaminator</th><td>Nr zadania</td><td>Maks. liczba pkt</td><td>Uzyskana liczba pkt</td></tr>
+            <tr><td>6.</td><td>3</td><td class="puste"></td></tr>
+          </table>
+          <div class="stopka-ark"><span>Zadanie własne aplikacji, nie z arkusza CKE</span><span>Strona 7 z 24</span></div>
+        </div>
+      </div>
+      <div class="odp">
+        <div class="krok karta"><span>Utknąłeś?</span><button class="link" type="button">Pokaż pierwszy krok z 4</button></div>
+        <label class="etykieta" for="odp">Twoje rozwiązanie</label>
+        <textarea id="odp" name="rozwiazanie" placeholder="np.&#10;p = 2, q = −3&#10;a = 6…"></textarea>
+        <p class="pomoc">Każdy krok w nowej linii. Pierwiastek √ albo sqrt(), potęga ^, ułamek /.</p>
+        <button class="btn pelny" type="button">Sprawdź</button>
+        <button class="link" type="button">Pokaż rozwiązanie</button>
+      </div>
+    </div></div>
+  </div></div></div>
+
+  <!-- Postęp -->
+  <div class="ekran-wrap"><span>Postęp</span>
+  <div class="ekran"><div class="app">
+    <div class="gora"><b>Postęp</b><span class="chipy"><span class="chip">152 dni</span></span></div>
+    <div class="tresc"><div class="dwie">
+      <div class="stos">
+        <div class="naglowek"><h1>Prognoza na maj</h1><p class="cicho">Pas to przedział, w którym najpewniej będzie twój wynik. Kreska to cel.</p></div>
+        <div class="wyniki">
+          <div class="wynik-k karta" style="--k: var(--m-p)"><span class="etyk">Mat. podstawowa</span><b>62–74%</b>
+            <div class="skala"><span class="zakres" style="left:62%;width:12%"></span><span class="cel" style="left:80%"></span></div><small>cel 80%, brakuje ok. 6 pkt</small></div>
+          <div class="wynik-k karta" style="--k: var(--m-r)"><span class="etyk">Mat. rozszerzona</span><b class="pusto">?</b>
+            <div class="babelki"><i class="pelne"></i><i></i><i></i><i></i><i></i></div><small>jeszcze 4 zadania</small></div>
+          <div class="wynik-k karta" style="--k: var(--pol)"><span class="etyk">Polski</span><b class="pusto">?</b>
+            <div class="babelki"><i></i><i></i><i></i><i></i><i></i></div><small>jeszcze 5 zadań</small></div>
+          <div class="wynik-k karta" style="--k: var(--ang)"><span class="etyk">Angielski</span><b class="pusto">?</b>
+            <div class="babelki"><i></i><i></i><i></i><i></i><i></i></div><small>jeszcze 5 zadań</small></div>
+        </div>
+        <section class="sekcja"><h2>Mapa działów</h2>
+          <p class="cicho">Każdy kwadrat to jeden dział. Im mocniejszy kolor, tym lepiej go umiesz.</p>
+          <div class="mapa karta" id="mapa"></div></section>
+      </div>
+      <div class="stos">
+        <section class="slaby karta">
+          <span class="etyk">Najsłabszy dział, mat. podstawowa</span>
+          <h2><span class="zakresl">Ciągi arytmetyczne i geometryczne</span></h2>
+          <p class="cicho">2 z 7 zadań dobrze w ostatnich dwóch tygodniach.</p>
+          <button class="btn pelny" type="button">Popraw ten dział</button>
+        </section>
+        <section class="sekcja"><h2>Ostatnie 10 tygodni</h2>
+          <div class="kalendarz karta"><div id="kal"></div><div class="seria-l"><span><b>4</b> dni z rzędu</span><span><b>23</b> dni nauki</span></div></div></section>
+        <button class="link" type="button">Postęp w każdym dziale</button>
+      </div>
+    </div></div>
+    <nav class="dol"><a href="#">Dziś</a><a href="#">Ćwicz</a><a href="#">Plan</a><a href="#" aria-current="page">Postęp</a></nav>
+  </div></div></div>
+
+</div>
+<script>
+const ikony = { 'Dziś': '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>', 'Ćwicz': '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>', 'Plan': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 'Postęp': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+document.querySelectorAll('.dol a').forEach((a) => { const t = a.textContent; a.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ikony[t]}</svg><span>${t}</span>`; });
+
+const scena = document.getElementById('scena');
+document.querySelectorAll('[data-motyw]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-motyw]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('.app').forEach((a) => a.classList.toggle('ciemny', b.dataset.motyw === 'ciemny'));
+}));
+document.querySelectorAll('[data-urz]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-urz]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  scena.classList.toggle('komputer', b.dataset.urz === 'komputer');
+}));
+
+let ziarno = 7;
+const los = () => (ziarno = (ziarno * 9301 + 49297) % 233280) / 233280;
+const odcien = (k, v) => v === 0 ? 'var(--pow)' : `color-mix(in srgb, var(${k}) ${[0, 25, 50, 75, 100][v]}%, var(--pow))`;
+const mapa = document.getElementById('mapa');
+[['Mat. P', '--m-p', 30, .7], ['Mat. R', '--m-r', 22, .2], ['Polski', '--pol', 18, .15], ['Angielski', '--ang', 14, .3]].forEach(([n, k, ile, p]) => {
+  const w = document.createElement('div'); w.className = 'mapa-w'; w.style.setProperty('--k', `var(${k})`);
+  w.innerHTML = `<span>${n}</span><div class="kwadraty">${Array.from({ length: ile }, () => { const v = los() < p ? 1 + Math.floor(los() * 4) : 0; return `<i style="background:${odcien(k, v)}"></i>`; }).join('')}</div>`;
+  mapa.append(w);
+});
+mapa.insertAdjacentHTML('beforeend', `<div class="legenda">nie ruszane ${[0, 1, 2, 3, 4].map((v) => `<i style="background:${odcien('--akcent', v)}"></i>`).join('')} opanowane</div>`);
+document.getElementById('kal').innerHTML = Array.from({ length: 70 }, (_, i) => { const v = i > 52 ? (los() < .7 ? 1 + Math.floor(los() * 4) : 0) : (los() < .2 ? 1 + Math.floor(los() * 2) : 0); return `<i style="background:${odcien('--akcent', i > 66 ? 0 : v)}"></i>`; }).join('');
+
+window.addEventListener('load', () => {
+  if (!window.katex) return;
+  document.querySelectorAll('.m').forEach((el) => {
+    el.innerHTML = el.textContent.replace(/\$([^$]+)\$/g, (_, f) => katex.renderToString(f, { throwOnError: false }));
+  });
+});
+</script>
+</body>
+</html>

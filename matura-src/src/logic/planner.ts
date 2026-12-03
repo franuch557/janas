@@ -44,7 +44,17 @@ export const MIN_GAP = 3;
 export const MAX_SUBJECTS_PER_DAY = 2;
 export const MAX_TASKS_PER_DAY = 6;
 const SIM_PCT = 75;
-const ESSAY_EVERY = 10;
+/**
+ * Wypracowanie co tyle dni: polski (wypracowanie to ponad połowa punktów arkusza) raz w tygodniu,
+ * od fazy powtórki co 4 dni; angielski co 10, potem co 7 dni. Pisania uczy tylko pisanie z oceną.
+ */
+export const ESSAY_EVERY: Record<'polski' | 'angielski', [number, number]> = { polski: [7, 4], angielski: [10, 7] };
+/** Między wypracowaniami z polskiego: plan wypracowania na czas (15 min), najwyżej co 3 dni. */
+export const ESSAY_PLAN_EVERY = 3;
+export const ESSAY_PLAN_MINUTES = 15;
+export function essayPlanRef(date: string): string {
+  return `pw:${date}`;
+}
 
 export type Phase = 'nowe tematy' | 'powtórka' | 'arkusze' | 'przegląd' | 'po egzaminie';
 
@@ -132,6 +142,8 @@ export interface PlannerInput {
   blocks?: Partial<Record<SubjectId, { topic: string; start: string }>>;
   /** Dzień ostatniego sprawdzianu mieszanego (test kontrolny co 2 tygodnie). */
   lastQuiz?: string | null;
+  /** Dzień ostatniego planu wypracowania na czas (polski). */
+  lastEssayPlan?: string | null;
   /** Umiejętności zadania (matematyka). */
   skillOf?: (taskId: string) => string[];
   /** Potrzeba ćwiczenia sprawdzonych umiejętności (0..1); brak wpisu = umiejętność niesprawdzona. */
@@ -220,6 +232,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
   const blockedBefore = new Map<SubjectId, Set<string>>();
   for (const [sid, b] of Object.entries(input.blocks ?? {})) if (b) block[sid as SubjectId] = { topic: b.topic, start: b.start, tasks: 0 };
   let lastQuiz = input.lastQuiz ?? null;
+  let lastEssayPlan = input.lastEssayPlan ?? null;
   let todayBlocks: PlanResult['todayBlocks'] = {};
   /** Wybór działu tygodnia: najwyższy priorytet spośród działów jeszcze nie ćwiczonych, z zadaniami albo wariantami. */
   const pickBlock = (sid: SubjectId, date: string, pool: SimTask[]) => {
@@ -463,7 +476,13 @@ export function buildPlan(input: PlannerInput): PlanResult {
         const p = lessonSubj.has(s.id) ? s.priority * LESSON_WEIGHT : s.priority;
         // zaległe zadania z przedmiotu: przedmiot idzie przed inne
         const behind = (bySubject.get(s.id) ?? []).some((st) => missedLeft.has(st.task.id));
-        return { s: { ...s, priority: p }, score: p * (1 + gap) * (behind ? 3 : 1) };
+        // termin wypracowania: przedmiot idzie przed inne (pisanie nie może czekać na wolny dzień)
+        const essayDue = !light && (s.family === 'polski' || s.family === 'angielski') && (() => {
+          const last = lastEssay[s.id];
+          const every = ESSAY_EVERY[s.family][phase.get(s.id) === 'nowe tematy' ? 0 : 1];
+          return (!last || diffDays(date, last) >= every) && (bySubject.get(s.id) ?? []).some((st) => st.task.essay && gapOk(st, date));
+        })();
+        return { s: { ...s, priority: p }, score: p * (1 + gap) * (behind || essayDue ? 3 : 1) };
       })
       .sort((a, b) => b.score - a.score || b.s.priority - a.s.priority)
       .slice(0, slots)
@@ -524,15 +543,24 @@ export function buildPlan(input: PlannerInput): PlanResult {
         }
       }
 
-      // 1. Wypracowanie co ESSAY_EVERY dni (polski i angielski).
-      if (s.family !== 'matematyka' && !light) {
+      // 1. Wypracowanie co ESSAY_EVERY dni (polski i angielski), między nimi plan wypracowania (polski).
+      if ((s.family === 'polski' || s.family === 'angielski') && !light) {
         const last = lastEssay[s.id];
-        if (!last || diffDays(date, last) >= ESSAY_EVERY) {
+        const every = ESSAY_EVERY[s.family][ph === 'nowe tematy' ? 0 : 1];
+        let wrote = false;
+        if (!last || diffDays(date, last) >= every) {
           const essay = pool
             .filter((st) => st.task.essay && gapOk(st, date))
             .sort((a, b) => (a.lastTouched ?? '').localeCompare(b.lastTouched ?? ''))[0];
           if (essay && essay.task.minutes <= free() && countTasks() < MAX_TASKS_PER_DAY) {
-            place(essay, 'wypracowanie', s.family === 'polski' ? 'Wypracowanie co półtora tygodnia.' : 'Wypowiedź pisemna co półtora tygodnia.');
+            wrote = place(essay, 'wypracowanie', s.family === 'polski' ? (every === 7 ? 'Wypracowanie raz w tygodniu.' : 'Wypracowanie co kilka dni: przed maturą częściej.') : `Wypowiedź pisemna co ${every} dni.`);
+          }
+        }
+        const sinceEssay = last ? diffDays(date, last) : null;
+        if (!wrote && s.family === 'polski' && ph !== 'przegląd' && sinceEssay != null && sinceEssay >= 2 && (!lastEssayPlan || diffDays(date, lastEssayPlan) >= ESSAY_PLAN_EVERY) && fits(ESSAY_PLAN_MINUTES)) {
+          if (push(item({ ref: essayPlanRef(date), kind: 'plan-wypracowania', subjectId: s.id, minutes: ESSAY_PLAN_MINUTES, reason: 'Plan wypracowania na czas: teza, argumenty z lektur, kontekst. Ćwiczy myślenie bez pisania całości.' }))) {
+            spent += ESSAY_PLAN_MINUTES;
+            lastEssayPlan = date;
           }
         }
       }

@@ -350,3 +350,24 @@ describe('umiejętności w planie (matematyka)', () => {
     expect(a.days.flatMap((d) => d.items).some((i) => i.reason.startsWith('Sprawdzenie'))).toBe(false);
   });
 });
+
+describe('wypracowania i plany wypracowań', () => {
+  const essays = (n: number): PlanTask[] => Array.from({ length: n }, (_, i) => ({ ...planTask(`pol-ess-${i}`, 'pol-p', 'pol-wypracowanie'), essay: true, minutes: 60 }));
+  const many = { dayMinutes: [90, 90, 90, 90, 90, 90, 90] };
+
+  it('polski: wypracowanie co 7 dni do marca, między nimi plan wypracowania', () => {
+    const plan = buildPlan(input({ ...many, tasks: [...bank(), ...essays(12)], noLightDay: true }));
+    const dates = plan.days.flatMap((d) => d.items.filter((i) => i.kind === 'wypracowanie' && i.subjectId === 'pol-p').map(() => d.date));
+    expect(dates.length).toBeGreaterThanOrEqual(4);
+    for (let i = 1; i < dates.length; i++) expect(diffDays(dates[i], dates[i - 1])).toBeLessThanOrEqual(8);
+    const plans = plan.days.filter((d) => d.items.some((i) => i.kind === 'plan-wypracowania'));
+    expect(plans.length).toBeGreaterThan(0);
+    for (const d of plans) expect(d.items.some((i) => i.kind === 'wypracowanie')).toBe(false);
+  });
+
+  it('od fazy powtórki polski pisze częściej (co 4 dni)', () => {
+    const plan = buildPlan(input({ ...many, today: '2027-03-02', until: '2027-04-01', tasks: [...bank(), ...essays(20)], noLightDay: true }));
+    const dates = plan.days.flatMap((d) => d.items.filter((i) => i.kind === 'wypracowanie' && i.subjectId === 'pol-p').map(() => d.date));
+    expect(dates.length).toBeGreaterThanOrEqual(6);
+  });
+});

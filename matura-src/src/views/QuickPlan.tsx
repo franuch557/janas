@@ -13,7 +13,7 @@ import { EMPTY_PLAN, EssayPlanForm, planAsNote, planChecks, topicText, type Essa
 const LIMIT = 15 * 60_000;
 
 export function QuickPlan() {
-  const { d } = useStore();
+  const { d, today, tick } = useStore();
   const topics = useMemo(() => [...d.tasks.values()].filter((t) => t.essay && t.subjectId === 'pol-p' && t.summary), [d.tasks]);
   const [id, setId] = useState(() => topics[Math.floor(Math.random() * topics.length)]?.id ?? null);
   const [plan, setPlan] = useState<EssayPlan>(EMPTY_PLAN);
@@ -28,7 +28,12 @@ export function QuickPlan() {
   const ok = checks.filter((c) => c.ok).length;
   const finish = () => {
     setDone(true);
-    if (planAsNote(plan).trim()) save(`Plan: ${topicText(t).slice(0, 80)}`, { text: planAsNote(plan) });
+    if (planAsNote(plan).trim()) {
+      save(`Plan: ${topicText(t).slice(0, 80)}`, { text: planAsNote(plan) });
+      // plan wypracowania z planu dnia: gotowy plan odhacza pozycję
+      const it = d.todayPlan?.items.find((i) => i.kind === 'plan-wypracowania');
+      if (it && !d.doneOf(today, it)) tick(it.ref);
+    }
   };
   const next = () => {
     const others = topics.filter((x) => x.id !== id);

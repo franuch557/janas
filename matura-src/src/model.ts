@@ -51,7 +51,8 @@ export type PlanKind =
   | 'fiszki'
   | 'ćwiczenie'
   | 'teoria'
-  | 'test';
+  | 'test'
+  | 'plan-wypracowania';
 
 /** Pozycja planu. `ref` jest tożsamością pozycji (nadpisania, odhaczanie). */
 export interface PlanItem {
