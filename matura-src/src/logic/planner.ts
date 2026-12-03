@@ -159,6 +159,12 @@ const WEAK = 0.5;
 export const BLOCK_DAYS = 7;
 export const BLOCK_TASKS = 16;
 export const BLOCK_SHARE = 0.7;
+/**
+ * Po tylu zadaniach w dziale tygodnia przeplatanie rośnie do połowy czasu (do 3 działów naraz):
+ * najpierw trzeba poznać dział, potem zadania mieszane uczą wybierać metodę (Rohrer i in. 2020).
+ */
+export const BLOCK_INTRO_TASKS = 6;
+export const BLOCK_SHARE_LATER = 0.5;
 export const QUIZ_EVERY = 14;
 
 export interface PlanResult {
@@ -588,7 +594,7 @@ export function buildPlan(input: PlannerInput): PlanResult {
       const prio = input.priorities[s.id] ?? {};
 
       // 3a. Dział tygodnia (faza „nowe tematy”): najpierw teoria, potem zadania od najłatwiejszych,
-      // ok. 70% czasu przedmiotu. Reszta (30%) to po jednym zadaniu z wcześniejszych działów.
+      // ok. 70% czasu przedmiotu, a po BLOCK_INTRO_TASKS zadaniach połowa. Reszta to po jednym zadaniu z wcześniejszych działów.
       const blk = ph === 'nowe tematy' ? pickBlock(s.id, date, pool) : null;
       if (blk) {
         const tref = `th:${s.id}:${blk.topic}`;
@@ -596,7 +602,8 @@ export function buildPlan(input: PlannerInput): PlanResult {
         if (!theoryDone && input.theory?.[s.id]?.includes(blk.topic) && fits(12)) {
           if (push(item({ ref: tref, kind: 'teoria', subjectId: s.id, topicId: blk.topic, minutes: 12, reason: 'Nowy dział tygodnia: najpierw lekcja teorii z przykładem, potem zadania.' }))) spent += 12;
         }
-        const blockBudget = Math.max(15, Math.round(budget * BLOCK_SHARE));
+        const known = blk.tasks >= BLOCK_INTRO_TASKS;
+        const blockBudget = Math.max(15, Math.round(budget * (known ? BLOCK_SHARE_LATER : BLOCK_SHARE)));
         const inBlock = pool
           // nieudane powtórki obsługuje krok 2 (inne zadanie z tematu), a niezaplanowane jeszcze powtórki czekają na swój termin
           .filter((st) => !st.task.essay && st.task.topics[0] === blk.topic && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
@@ -616,16 +623,19 @@ export function buildPlan(input: PlannerInput): PlanResult {
             blk.tasks++;
           }
         }
-        // przeplatanie: po jednym zadaniu z działów już ćwiczonych (najdawniej i najsłabiej)
+        // przeplatanie: po jednym zadaniu z działów już ćwiczonych (najdawniej i najsłabiej);
+        // z takiego działu może przyjść też nowe zadanie, nie tylko powtórka (inaczej po pierwszym dniu brakuje zadań)
+        const practicedTopics = new Set([...(input.practiced?.[s.id] ?? []), ...pool.filter((st) => st.lastTouched && st.lastTouched < date).map((st) => st.task.topics[0])]);
+        practicedTopics.delete(blk.topic);
         const review = pool
-          .filter((st) => !st.task.essay && st.task.topics[0] && st.task.topics[0] !== blk.topic && st.lastTouched && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
-          .sort((a, b) => need(b) - need(a) || (a.srs.lastPct ?? 100) - (b.srs.lastPct ?? 100) || (a.lastTouched ?? '').localeCompare(b.lastTouched ?? ''));
+          .filter((st) => !st.task.essay && st.task.topics[0] && practicedTopics.has(st.task.topics[0]) && !has(taskRef(st.task.id)) && gapOk(st, date) && st.srs.status !== 'zrobione' && (st.srs.status !== 'do powtórki' || (isDue(st.srs, date) && (st.srs.lastPct ?? 0) >= 50)))
+          .sort((a, b) => Number(isDue(b.srs, date)) - Number(isDue(a.srs, date)) || need(b) - need(a) || (a.srs.lastPct ?? 100) - (b.srs.lastPct ?? 100) || (a.lastTouched ?? '').localeCompare(b.lastTouched ?? ''));
         const seenTopic = new Set<string>();
         for (const st of review) {
           if (seenTopic.has(st.task.topics[0]) || !fits(st.task.minutes)) continue;
           seenTopic.add(st.task.topics[0]);
           place(st, 'powtórka', need(st) >= WEAK ? 'Przeplatanie: słabsza albo dawno ćwiczona umiejętność z wcześniejszego działu.' : 'Przeplatanie: zadanie z wcześniejszego działu, żeby wiedza się utrwalała.');
-          if (seenTopic.size >= 2) break;
+          if (seenTopic.size >= (known ? 3 : 2)) break;
         }
         probe(blk.topic);
         // brak działów do powtórki (początek nauki): czas przedmiotu dopełniają zadania z działu tygodnia

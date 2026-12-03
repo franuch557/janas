@@ -371,3 +371,21 @@ describe('wypracowania i plany wypracowań', () => {
     expect(dates.length).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('przeplatanie rośnie po poznaniu działu', () => {
+  it('po pierwszych zadaniach działu tygodnia więcej zadań z innych działów', () => {
+    const only = { 'mat-p': true, 'mat-r': false, 'pol-p': false, 'ang-p': false };
+    const tasks = ['logarytmy', 'ciagi', 'planimetria', 'potegi', 'funkcje'].flatMap((t) => Array.from({ length: 20 }, (_, i) => planTask(`mp-${t}-${i}`, 'mat-p', t)));
+    // wcześniejsze działy już ćwiczone (mają ślad w powtórkach), dział tygodnia: logarytmy
+    const srs = new Map(tasks.filter((t) => !t.topics.includes('logarytmy') && t.id.endsWith('-0')).map((t) => [t.id, { status: 'do powtórki' as const, step: 2, nextReview: '2026-11-20', lastDate: '2026-11-10', lastPct: 70, attempts: 1 }]));
+    const plan = buildPlan(input({ today: '2026-11-23', until: '2026-11-29', tasks, srs, enabled: only, noLightDay: true, dayMinutes: [80, 80, 80, 80, 80, 80, 80], blocks: { 'mat-p': { topic: 'logarytmy', start: '2026-11-23' } }, priorities: { 'mat-p': { logarytmy: 1, ciagi: 0.5, planimetria: 0.4, potegi: 0.3, funkcje: 0.2 } } }));
+    const share = (d: (typeof plan.days)[number]) => {
+      const ts = d.items.filter((i) => i.taskId);
+      return ts.length ? ts.filter((i) => i.topicId !== 'logarytmy').length / ts.length : 0;
+    };
+    // dzień 2: jeszcze poznawanie działu (70/30); dni 3-5: po 6 zadaniach więcej innych działów
+    const later = plan.days.filter((d) => d.date >= '2026-11-25' && d.date <= '2026-11-27');
+    for (const d of later) expect(share(d)).toBeGreaterThanOrEqual(0.3);
+    expect(share(plan.days[1])).toBeLessThan(0.3);
+  });
+});
